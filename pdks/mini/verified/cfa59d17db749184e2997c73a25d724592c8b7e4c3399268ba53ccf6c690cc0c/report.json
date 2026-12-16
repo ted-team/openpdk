@@ -1,0 +1,168 @@
+{
+  "revision": "cfa59d17db749184e2997c73a25d724592c8b7e4c3399268ba53ccf6c690cc0c",
+  "pdk": "mini",
+  "status": "PASS",
+  "requests": [
+    "00-base.json",
+    "10-resistor.json",
+    "20-enclosure.json",
+    "30-corners.json",
+    "40-vt.json",
+    "50-mom.json"
+  ],
+  "virtuoso": [
+    "sub-version  IC6.1.8-64b.500.8"
+  ],
+  "ngspice": [
+    "******",
+    "** ngspice-39 : Circuit level simulation program"
+  ],
+  "rules": {
+    "OD.W": [
+      "below rejected",
+      "equal accepted",
+      "above accepted"
+    ],
+    "PO.W": [
+      "below rejected",
+      "equal accepted",
+      "above accepted"
+    ],
+    "CT.W": [
+      "below rejected",
+      "equal accepted",
+      "above accepted"
+    ],
+    "M1.W": [
+      "below rejected",
+      "equal accepted",
+      "above accepted"
+    ],
+    "NW.W": [
+      "below rejected",
+      "equal accepted",
+      "above accepted"
+    ],
+    "M1.S": [
+      "below rejected",
+      "equal accepted",
+      "above accepted"
+    ],
+    "RES.W": [
+      "below rejected",
+      "equal accepted",
+      "above accepted"
+    ],
+    "M1.ENC.CT": [
+      "below rejected",
+      "equal accepted",
+      "above accepted"
+    ],
+    "M2.W": [
+      "below rejected",
+      "equal accepted",
+      "above accepted"
+    ]
+  },
+  "delay": {
+    "svt": {
+      "tt": {
+        "rise_pre_ps": 21.812929999999998,
+        "rise_post_ps": 24.14656,
+        "pre_ps": 21.81291,
+        "post_ps": 24.14655
+      },
+      "ff": {
+        "rise_pre_ps": 18.03995,
+        "rise_post_ps": 19.8769,
+        "pre_ps": 18.039930000000002,
+        "post_ps": 19.87688
+      },
+      "ss": {
+        "rise_pre_ps": 27.55966,
+        "rise_post_ps": 30.65779,
+        "pre_ps": 27.55965,
+        "post_ps": 30.65779
+      }
+    },
+    "lvt": {
+      "tt": {
+        "rise_pre_ps": 18.22739,
+        "rise_post_ps": 20.134929999999997,
+        "pre_ps": 18.22738,
+        "post_ps": 20.134919999999997
+      },
+      "ff": {
+        "rise_pre_ps": 15.24923,
+        "rise_post_ps": 16.76538,
+        "pre_ps": 15.249209999999998,
+        "post_ps": 16.76537
+      },
+      "ss": {
+        "rise_pre_ps": 22.73876,
+        "rise_post_ps": 25.24484,
+        "pre_ps": 22.73875,
+        "post_ps": 25.24483
+      }
+    },
+    "hvt": {
+      "tt": {
+        "rise_pre_ps": 26.85379,
+        "rise_post_ps": 29.80707,
+        "pre_ps": 26.85379,
+        "post_ps": 29.80706
+      },
+      "ff": {
+        "rise_pre_ps": 21.89967,
+        "rise_post_ps": 24.19764,
+        "pre_ps": 21.89966,
+        "post_ps": 24.19763
+      },
+      "ss": {
+        "rise_pre_ps": 34.465920000000004,
+        "rise_post_ps": 38.43593,
+        "pre_ps": 34.465920000000004,
+        "post_ps": 38.43593
+      }
+    }
+  },
+  "resistance_ohm": {
+    "test_rpoly_2": {
+      "tt": 200.0,
+      "ff": 180.0,
+      "ss": 220.0
+    },
+    "test_rpoly_4": {
+      "tt": 400.0,
+      "ff": 360.0,
+      "ss": 440.0
+    }
+  },
+  "capacitance_ff": {
+    "test_mom_l2_m4": {
+      "tt": 0.9600000167283936,
+      "ff": 0.9600000167283936,
+      "ss": 0.9600000167283936
+    },
+    "test_mom_l4_m4": {
+      "tt": 2.159999958061414,
+      "ff": 2.159999958061414,
+      "ss": 2.159999958061414
+    },
+    "test_mom_l4_m2": {
+      "tt": 0.7199999329688237,
+      "ff": 0.7199999329688237,
+      "ss": 0.7199999329688237
+    },
+    "test_mom_l4_m5": {
+      "tt": 2.879999413565409,
+      "ff": 2.879999413565409,
+      "ss": 2.879999413565409
+    },
+    "test_mom_l4_m8": {
+      "tt": 5.039999371626823,
+      "ff": 5.039999371626823,
+      "ss": 5.039999371626823
+    }
+  }
+}

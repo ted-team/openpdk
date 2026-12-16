@@ -1,0 +1,9 @@
+
+envSetVal("asimenv.startup" "projectDir" 'string strcat(getWorkingDir() "/simulation"))
+foreach(cell '("inv_svt" "inv_lvt" "inv_hvt" "test_rpoly_2" "test_rpoly_4" "test_mom_l2_m4" "test_mom_l4_m4" "test_mom_l4_m2" "test_mom_l4_m5" "test_mom_l4_m8")
+ simulator('spectre)
+ design("mini" cell "schematic")
+ resultsDir("./results")
+ printf("NETLIST %L\n" createNetlist(?recreateAll t))
+)
+exit()

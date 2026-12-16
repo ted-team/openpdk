@@ -1,0 +1,2 @@
+load("build.il")
+exit()

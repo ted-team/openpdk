@@ -1,0 +1,94 @@
+import io
+import json
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+import shutil
+import tempfile
+from unittest import TestCase
+from unittest.mock import patch
+from subprocess import CompletedProcess
+
+from pdksdk import __main__ as cli, health
+
+
+class HealthTests(TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.pdk = self.root / "pdks/mini"
+        for key in ("requests", "manual"):
+            shutil.copytree(cli.PDKS / "mini" / key, self.pdk / key)
+        self.spec = cli.load(self.pdk / "requests")
+        for k, v in (("ROOT", self.root), ("PDKS", self.pdk.parent)):
+            m = patch.object(cli, k, v)
+            m.start()
+            self.addCleanup(m.stop)
+
+    def query(self, action, *extra, fail=False):
+        buf = io.StringIO()
+        with patch(
+            "sys.argv", ["pdksdk", action, "mini", "--json", *extra]
+        ), redirect_stdout(buf):
+            if fail:
+                with self.assertRaises(SystemExit) as error:
+                    cli.main()
+                self.assertEqual(error.exception.code, 1)
+            else:
+                cli.main()
+        return json.loads(buf.getvalue())
+
+    def test_device_and_rule_filters(self):
+        result = self.query("coverage", "--device", "mom")
+        self.assertEqual(list(result["devices"]), ["mom"])
+        self.assertEqual(
+            result["devices"]["mom"]["parameters"]["m"]["netlist"], "nfinger"
+        )
+        self.assertEqual({r["scope"] for r in result["rows"]}, {"mom"})
+        rules = self.query("coverage", "--drc", "--missing")
+        self.assertEqual(len(rules["rows"]), len(self.spec["rules"]))
+        self.assertTrue(all(r["status"] == "untested" for r in rules["rows"]))
+        self.assertFalse(self.query("consistency", "--missing")["rows"])
+
+    def test_document_and_version(self):
+        old = self.query("audit")
+        (self.pdk / "manual/drc/M2.S.svg").unlink()
+        current = self.query("audit", "--missing", fail=True)
+        self.assertNotEqual(old["revision"], current["revision"])
+        self.assertTrue(any("M2.S.svg" in r["detail"] for r in current["rows"]))
+        self.assertFalse((self.pdk / "verified").exists())
+
+    def test_stale_or_incomplete_acceptance(self):
+        result = self.query("audit")
+        rev = result["revision"]
+        dest = self.pdk / "verified" / rev
+        stage = dest / "generated"
+        cli.generate(self.spec, "mini", stage)
+        cli.write(stage / "gate.json", health.gate_inputs(self.root, self.pdk))
+        cli.write(
+            dest / "report.json",
+            dict(pdk="mini", revision=rev, status="PASS", preflight={"unit_tests": 1}),
+        )
+        (dest.parent / "ACCEPTED").write_text(rev)
+        self.assertIn("fail", self.query("coverage", "--gate", fail=True)["summary"])
+        (stage / "build.il").write_text("")
+        self.assertEqual(self.query("audit", fail=True)["evidence"], "验收快照损坏")
+        (self.pdk / "manual/overview.md").write_text("test")
+        self.assertEqual(set(self.query("coverage", "--gate")["summary"]), {"untested"})
+
+    def test_direct_gate_must_pass_units(self):
+        pointer = self.pdk / "verified/ACCEPTED"
+        pointer.parent.mkdir()
+        pointer.write_text("old")
+        for code, stderr in [(1, "FAILED"), (0, "Ran 0 tests in 0s")]:
+            with patch("sys.argv", ["pdksdk", "gate", "mini"]), patch.object(
+                cli.subprocess,
+                "run",
+                return_value=CompletedProcess([], code, "", stderr),
+            ), patch.object(cli, "run") as run:
+                with redirect_stderr(io.StringIO()), self.assertRaisesRegex(
+                    ValueError, "单测"
+                ):
+                    cli.main()
+                run.assert_not_called()
+                self.assertEqual(pointer.read_text(), "old")

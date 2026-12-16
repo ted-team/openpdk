@@ -1,0 +1,15 @@
+{
+  "goal": "保留原型单指反相器与标称角",
+  "source": "原创流程示例，未标定",
+  "layers": ["OD","PO","CT","M1","NW"],
+  "mos": {"svt": {"marker": null, "vto": 0.35}},
+  "corners": {"tt": {"kp": 1, "dv": 0, "r": 1}},
+  "rules": {
+    "OD.W": ["width","OD",0.5],
+    "PO.W": ["width","PO",0.18],
+    "CT.W": ["width","CT",0.19],
+    "M1.W": ["width","M1",0.3],
+    "NW.W": ["width","NW",0.5],
+    "M1.S": ["spacing","M1",0.15]
+  }
+}

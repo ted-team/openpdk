@@ -1,0 +1,5 @@
+{
+  "goal":"为全部原语生成带 CDF 的 OA 符号和停止视图，验证反相器与无源器件原理图",
+  "source":"原创符号和连线，调用本机 Cadence basic 引脚及原生网表工具",
+  "schematic":{"enabled":true}
+}

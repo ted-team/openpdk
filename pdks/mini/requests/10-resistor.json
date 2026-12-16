@@ -1,0 +1,7 @@
+{
+  "goal": "增加双端条形电阻，验证两个长宽比的阻值",
+  "source": "原创矩形测试结构，方阻为假设值",
+  "layers": ["RES"],
+  "resistors": {"rpoly": {"marker":"RES", "sheet":100}},
+  "rules": {"RES.W":["width","RES",0.4]}
+}

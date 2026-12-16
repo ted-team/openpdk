@@ -1,0 +1,716 @@
+[
+  {
+    "scope": "nch",
+    "check": "oa.layout",
+    "status": "pass",
+    "detail": "默认和改参几何、编辑与恢复",
+    "category": "gate"
+  },
+  {
+    "scope": "nch",
+    "check": "layout.pin",
+    "status": "pass",
+    "detail": "OA 引脚与端口，MOS B 为逻辑接入点",
+    "category": "gate"
+  },
+  {
+    "scope": "nch",
+    "check": "characterization",
+    "status": "pass",
+    "detail": "27°C 各角曲线与独立公式比对",
+    "category": "gate"
+  },
+  {
+    "scope": "nch",
+    "check": "oa.netlist",
+    "status": "pass",
+    "detail": "vlink JSON/CDL 与 OA 比对",
+    "category": "gate"
+  },
+  {
+    "scope": "nch",
+    "check": "native.tt",
+    "status": "pass",
+    "detail": "OCEAN、SI 及 Spectre TT 电路测试",
+    "category": "gate"
+  },
+  {
+    "scope": "nch",
+    "check": "fixture.tt",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "nch",
+    "check": "fixture.ff",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "nch",
+    "check": "fixture.ss",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "pch",
+    "check": "oa.layout",
+    "status": "pass",
+    "detail": "默认和改参几何、编辑与恢复",
+    "category": "gate"
+  },
+  {
+    "scope": "pch",
+    "check": "layout.pin",
+    "status": "pass",
+    "detail": "OA 引脚与端口，MOS B 为逻辑接入点",
+    "category": "gate"
+  },
+  {
+    "scope": "pch",
+    "check": "characterization",
+    "status": "pass",
+    "detail": "27°C 各角曲线与独立公式比对",
+    "category": "gate"
+  },
+  {
+    "scope": "pch",
+    "check": "oa.netlist",
+    "status": "pass",
+    "detail": "vlink JSON/CDL 与 OA 比对",
+    "category": "gate"
+  },
+  {
+    "scope": "pch",
+    "check": "native.tt",
+    "status": "pass",
+    "detail": "OCEAN、SI 及 Spectre TT 电路测试",
+    "category": "gate"
+  },
+  {
+    "scope": "pch",
+    "check": "fixture.tt",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "pch",
+    "check": "fixture.ff",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "pch",
+    "check": "fixture.ss",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_lvt",
+    "check": "oa.layout",
+    "status": "pass",
+    "detail": "默认和改参几何、编辑与恢复",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_lvt",
+    "check": "layout.pin",
+    "status": "pass",
+    "detail": "OA 引脚与端口，MOS B 为逻辑接入点",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_lvt",
+    "check": "characterization",
+    "status": "pass",
+    "detail": "27°C 各角曲线与独立公式比对",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_lvt",
+    "check": "oa.netlist",
+    "status": "pass",
+    "detail": "vlink JSON/CDL 与 OA 比对",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_lvt",
+    "check": "native.tt",
+    "status": "pass",
+    "detail": "OCEAN、SI 及 Spectre TT 电路测试",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_lvt",
+    "check": "fixture.tt",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_lvt",
+    "check": "fixture.ff",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_lvt",
+    "check": "fixture.ss",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_lvt",
+    "check": "oa.layout",
+    "status": "pass",
+    "detail": "默认和改参几何、编辑与恢复",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_lvt",
+    "check": "layout.pin",
+    "status": "pass",
+    "detail": "OA 引脚与端口，MOS B 为逻辑接入点",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_lvt",
+    "check": "characterization",
+    "status": "pass",
+    "detail": "27°C 各角曲线与独立公式比对",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_lvt",
+    "check": "oa.netlist",
+    "status": "pass",
+    "detail": "vlink JSON/CDL 与 OA 比对",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_lvt",
+    "check": "native.tt",
+    "status": "pass",
+    "detail": "OCEAN、SI 及 Spectre TT 电路测试",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_lvt",
+    "check": "fixture.tt",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_lvt",
+    "check": "fixture.ff",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_lvt",
+    "check": "fixture.ss",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_hvt",
+    "check": "oa.layout",
+    "status": "pass",
+    "detail": "默认和改参几何、编辑与恢复",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_hvt",
+    "check": "layout.pin",
+    "status": "pass",
+    "detail": "OA 引脚与端口，MOS B 为逻辑接入点",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_hvt",
+    "check": "characterization",
+    "status": "pass",
+    "detail": "27°C 各角曲线与独立公式比对",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_hvt",
+    "check": "oa.netlist",
+    "status": "pass",
+    "detail": "vlink JSON/CDL 与 OA 比对",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_hvt",
+    "check": "native.tt",
+    "status": "pass",
+    "detail": "OCEAN、SI 及 Spectre TT 电路测试",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_hvt",
+    "check": "fixture.tt",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_hvt",
+    "check": "fixture.ff",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "nch_hvt",
+    "check": "fixture.ss",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_hvt",
+    "check": "oa.layout",
+    "status": "pass",
+    "detail": "默认和改参几何、编辑与恢复",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_hvt",
+    "check": "layout.pin",
+    "status": "pass",
+    "detail": "OA 引脚与端口，MOS B 为逻辑接入点",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_hvt",
+    "check": "characterization",
+    "status": "pass",
+    "detail": "27°C 各角曲线与独立公式比对",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_hvt",
+    "check": "oa.netlist",
+    "status": "pass",
+    "detail": "vlink JSON/CDL 与 OA 比对",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_hvt",
+    "check": "native.tt",
+    "status": "pass",
+    "detail": "OCEAN、SI 及 Spectre TT 电路测试",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_hvt",
+    "check": "fixture.tt",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_hvt",
+    "check": "fixture.ff",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "pch_hvt",
+    "check": "fixture.ss",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "rpoly",
+    "check": "oa.layout",
+    "status": "pass",
+    "detail": "默认和改参几何、编辑与恢复",
+    "category": "gate"
+  },
+  {
+    "scope": "rpoly",
+    "check": "layout.pin",
+    "status": "pass",
+    "detail": "OA 引脚与端口，MOS B 为逻辑接入点",
+    "category": "gate"
+  },
+  {
+    "scope": "rpoly",
+    "check": "characterization",
+    "status": "pass",
+    "detail": "27°C 各角曲线与独立公式比对",
+    "category": "gate"
+  },
+  {
+    "scope": "rpoly",
+    "check": "oa.netlist",
+    "status": "pass",
+    "detail": "vlink JSON/CDL 与 OA 比对",
+    "category": "gate"
+  },
+  {
+    "scope": "rpoly",
+    "check": "native.tt",
+    "status": "pass",
+    "detail": "OCEAN、SI 及 Spectre TT 电路测试",
+    "category": "gate"
+  },
+  {
+    "scope": "rpoly",
+    "check": "fixture.tt",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "rpoly",
+    "check": "fixture.ff",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "rpoly",
+    "check": "fixture.ss",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "mom",
+    "check": "oa.layout",
+    "status": "pass",
+    "detail": "默认和改参几何、编辑与恢复",
+    "category": "gate"
+  },
+  {
+    "scope": "mom",
+    "check": "layout.pin",
+    "status": "pass",
+    "detail": "OA 引脚与端口，MOS B 为逻辑接入点",
+    "category": "gate"
+  },
+  {
+    "scope": "mom",
+    "check": "characterization",
+    "status": "pass",
+    "detail": "27°C 各角曲线与独立公式比对",
+    "category": "gate"
+  },
+  {
+    "scope": "mom",
+    "check": "oa.netlist",
+    "status": "pass",
+    "detail": "vlink JSON/CDL 与 OA 比对",
+    "category": "gate"
+  },
+  {
+    "scope": "mom",
+    "check": "native.tt",
+    "status": "pass",
+    "detail": "OCEAN、SI 及 Spectre TT 电路测试",
+    "category": "gate"
+  },
+  {
+    "scope": "mom",
+    "check": "fixture.tt",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "mom",
+    "check": "fixture.ff",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "mom",
+    "check": "fixture.ss",
+    "status": "pass",
+    "detail": "ngspice 固定结构电气回归",
+    "category": "gate"
+  },
+  {
+    "scope": "@circuit/inv_svt",
+    "check": "exports",
+    "status": "pass",
+    "detail": "原理图导出及原生电气测试",
+    "category": "gate"
+  },
+  {
+    "scope": "@circuit/inv_lvt",
+    "check": "exports",
+    "status": "pass",
+    "detail": "原理图导出及原生电气测试",
+    "category": "gate"
+  },
+  {
+    "scope": "@circuit/inv_hvt",
+    "check": "exports",
+    "status": "pass",
+    "detail": "原理图导出及原生电气测试",
+    "category": "gate"
+  },
+  {
+    "scope": "@circuit/test_rpoly_2",
+    "check": "exports",
+    "status": "pass",
+    "detail": "原理图导出及原生电气测试",
+    "category": "gate"
+  },
+  {
+    "scope": "@circuit/test_rpoly_4",
+    "check": "exports",
+    "status": "pass",
+    "detail": "原理图导出及原生电气测试",
+    "category": "gate"
+  },
+  {
+    "scope": "@circuit/test_mom_l2_m4",
+    "check": "exports",
+    "status": "pass",
+    "detail": "原理图导出及原生电气测试",
+    "category": "gate"
+  },
+  {
+    "scope": "@circuit/test_mom_l4_m4",
+    "check": "exports",
+    "status": "pass",
+    "detail": "原理图导出及原生电气测试",
+    "category": "gate"
+  },
+  {
+    "scope": "@circuit/test_mom_l4_m2",
+    "check": "exports",
+    "status": "pass",
+    "detail": "原理图导出及原生电气测试",
+    "category": "gate"
+  },
+  {
+    "scope": "@circuit/test_mom_l4_m5",
+    "check": "exports",
+    "status": "pass",
+    "detail": "原理图导出及原生电气测试",
+    "category": "gate"
+  },
+  {
+    "scope": "@circuit/test_mom_l4_m8",
+    "check": "exports",
+    "status": "pass",
+    "detail": "原理图导出及原生电气测试",
+    "category": "gate"
+  },
+  {
+    "scope": "@layer/OD",
+    "check": "gds",
+    "status": "pass",
+    "detail": "GDS 往返与 vlink 逐层核对",
+    "category": "gate"
+  },
+  {
+    "scope": "@layer/PO",
+    "check": "gds",
+    "status": "pass",
+    "detail": "GDS 往返与 vlink 逐层核对",
+    "category": "gate"
+  },
+  {
+    "scope": "@layer/CT",
+    "check": "gds",
+    "status": "pass",
+    "detail": "GDS 往返与 vlink 逐层核对",
+    "category": "gate"
+  },
+  {
+    "scope": "@layer/M1",
+    "check": "gds",
+    "status": "pass",
+    "detail": "GDS 往返与 vlink 逐层核对",
+    "category": "gate"
+  },
+  {
+    "scope": "@layer/NW",
+    "check": "gds",
+    "status": "pass",
+    "detail": "GDS 往返与 vlink 逐层核对",
+    "category": "gate"
+  },
+  {
+    "scope": "@layer/RES",
+    "check": "gds",
+    "status": "pass",
+    "detail": "GDS 往返与 vlink 逐层核对",
+    "category": "gate"
+  },
+  {
+    "scope": "@layer/LVT",
+    "check": "gds",
+    "status": "pass",
+    "detail": "GDS 往返与 vlink 逐层核对",
+    "category": "gate"
+  },
+  {
+    "scope": "@layer/HVT",
+    "check": "gds",
+    "status": "pass",
+    "detail": "GDS 往返与 vlink 逐层核对",
+    "category": "gate"
+  },
+  {
+    "scope": "@layer/M2",
+    "check": "gds",
+    "status": "pass",
+    "detail": "GDS 往返与 vlink 逐层核对",
+    "category": "gate"
+  },
+  {
+    "scope": "@layer/MOM",
+    "check": "gds",
+    "status": "pass",
+    "detail": "GDS 往返与 vlink 逐层核对",
+    "category": "gate"
+  },
+  {
+    "scope": "@layer/V1",
+    "check": "gds",
+    "status": "pass",
+    "detail": "GDS 往返与 vlink 逐层核对",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/OD.W",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/PO.W",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/CT.W",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/M1.W",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/NW.W",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/M1.S",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/RES.W",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/M1.ENC.CT",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/M2.W",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/M2.S",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/V1.W",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/V1.S",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/M1.ENC.V1",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@rule/M2.ENC.V1",
+    "check": "boundary",
+    "status": "pass",
+    "detail": "规则限值下方、等于、上方",
+    "category": "gate"
+  },
+  {
+    "scope": "@pdk",
+    "check": "lvs",
+    "status": "pass",
+    "detail": "跨库电流镜与命名实例连通图，开短路及体端反例",
+    "category": "gate"
+  },
+  {
+    "scope": "@pdk",
+    "check": "pex",
+    "status": "pass",
+    "detail": "M1/V1/M2 分段 RC、耦合基准和电流镜前后仿",
+    "category": "gate"
+  },
+  {
+    "scope": "@pdk",
+    "check": "release",
+    "status": "pass",
+    "detail": "mini 来源白名单、MIT 源码包与独立目录重建",
+    "category": "gate"
+  }
+]

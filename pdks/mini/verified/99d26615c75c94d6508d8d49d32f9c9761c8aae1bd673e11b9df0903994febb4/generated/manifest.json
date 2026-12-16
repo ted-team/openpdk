@@ -1,0 +1,492 @@
+{
+  "schematic": {
+    "enabled": true
+  },
+  "technology": {
+    "dbu": 1000,
+    "grid_um": 0.005,
+    "display": {
+      "OD": [
+        1,
+        0,
+        "#79cdb4",
+        "solid"
+      ],
+      "PO": [
+        2,
+        0,
+        "#f29976",
+        "solid"
+      ],
+      "CT": [
+        3,
+        0,
+        "#b2bccc",
+        "solid"
+      ],
+      "M1": [
+        10,
+        0,
+        "#72b7ef",
+        "stripe"
+      ],
+      "NW": [
+        5,
+        0,
+        "#d4e6fd",
+        "outline"
+      ],
+      "RES": [
+        20,
+        1,
+        "#8751ba",
+        "outline"
+      ],
+      "LVT": [
+        21,
+        1,
+        "#9751b6",
+        "outline"
+      ],
+      "HVT": [
+        22,
+        1,
+        "#bf6142",
+        "outline"
+      ],
+      "M2": [
+        12,
+        0,
+        "#55a5e4",
+        "stripe"
+      ],
+      "MOM": [
+        23,
+        1,
+        "#8751ba",
+        "outline"
+      ],
+      "V1": [
+        11,
+        0,
+        "#edbc45",
+        "solid"
+      ]
+    },
+    "routes": {
+      "M1": {
+        "direction": "horizontal",
+        "spacing": "M1.S"
+      },
+      "M2": {
+        "direction": "vertical",
+        "spacing": 0.2
+      }
+    },
+    "vias": {
+      "VIA12": {
+        "bottom": "M1",
+        "cut": "V1",
+        "top": "M2"
+      }
+    }
+  },
+  "layers": [
+    "OD",
+    "PO",
+    "CT",
+    "M1",
+    "NW",
+    "RES",
+    "LVT",
+    "HVT",
+    "M2",
+    "MOM",
+    "V1"
+  ],
+  "rules": {
+    "OD.W": [
+      "width",
+      "OD",
+      0.5
+    ],
+    "PO.W": [
+      "width",
+      "PO",
+      0.18
+    ],
+    "CT.W": [
+      "width",
+      "CT",
+      0.19
+    ],
+    "M1.W": [
+      "width",
+      "M1",
+      0.3
+    ],
+    "NW.W": [
+      "width",
+      "NW",
+      0.5
+    ],
+    "M1.S": [
+      "spacing",
+      "M1",
+      0.15
+    ],
+    "RES.W": [
+      "width",
+      "RES",
+      0.4
+    ],
+    "M1.ENC.CT": [
+      "enclosure",
+      "M1",
+      "CT",
+      0.08
+    ],
+    "M2.W": [
+      "width",
+      "M2",
+      0.3
+    ],
+    "V1.W": [
+      "width",
+      "V1",
+      0.2
+    ],
+    "V1.S": [
+      "spacing",
+      "V1",
+      0.2
+    ],
+    "M1.ENC.V1": [
+      "enclosure",
+      "M1",
+      "V1",
+      0.1
+    ],
+    "M2.ENC.V1": [
+      "enclosure",
+      "M2",
+      "V1",
+      0.1
+    ]
+  },
+  "corners": {
+    "tt": {
+      "kp": 1,
+      "dv": 0,
+      "r": 1
+    },
+    "ff": {
+      "kp": 1.2,
+      "dv": -0.03,
+      "r": 0.9
+    },
+    "ss": {
+      "kp": 0.8,
+      "dv": 0.03,
+      "r": 1.1
+    }
+  },
+  "mos": {
+    "svt": {
+      "marker": null,
+      "vto": 0.35
+    },
+    "lvt": {
+      "marker": "LVT",
+      "vto": 0.25
+    },
+    "hvt": {
+      "marker": "HVT",
+      "vto": 0.45
+    }
+  },
+  "resistors": {
+    "rpoly": {
+      "marker": "RES",
+      "sheet": 100
+    }
+  },
+  "capacitors": {
+    "mom": {
+      "marker": "MOM",
+      "edge_ff_um": 0.2
+    }
+  },
+  "history": {
+    "00-base.json": {
+      "goal": "保留原型单指反相器与标称角",
+      "source": "原创流程示例，未标定",
+      "layers": [
+        "OD",
+        "PO",
+        "CT",
+        "M1",
+        "NW"
+      ],
+      "mos": {
+        "svt": {
+          "marker": null,
+          "vto": 0.35
+        }
+      },
+      "corners": {
+        "tt": {
+          "kp": 1,
+          "dv": 0,
+          "r": 1
+        }
+      },
+      "rules": {
+        "OD.W": [
+          "width",
+          "OD",
+          0.5
+        ],
+        "PO.W": [
+          "width",
+          "PO",
+          0.18
+        ],
+        "CT.W": [
+          "width",
+          "CT",
+          0.19
+        ],
+        "M1.W": [
+          "width",
+          "M1",
+          0.3
+        ],
+        "NW.W": [
+          "width",
+          "NW",
+          0.5
+        ],
+        "M1.S": [
+          "spacing",
+          "M1",
+          0.15
+        ]
+      }
+    },
+    "10-resistor.json": {
+      "goal": "增加双端条形电阻，验证两个长宽比的阻值",
+      "source": "原创矩形测试结构，方阻为假设值",
+      "layers": [
+        "RES"
+      ],
+      "resistors": {
+        "rpoly": {
+          "marker": "RES",
+          "sheet": 100
+        }
+      },
+      "rules": {
+        "RES.W": [
+          "width",
+          "RES",
+          0.4
+        ]
+      }
+    },
+    "20-enclosure.json": {
+      "goal": "金属对接触孔四边至少包围 0.08 微米",
+      "source": "原创测试限制",
+      "rules": {
+        "M1.ENC.CT": [
+          "enclosure",
+          "M1",
+          "CT",
+          0.08
+        ]
+      }
+    },
+    "30-corners.json": {
+      "goal": "快慢角覆盖全部器件，比较传播延迟和电阻",
+      "source": "流程假设值，非统计分布",
+      "corners": {
+        "ff": {
+          "kp": 1.2,
+          "dv": -0.03,
+          "r": 0.9
+        },
+        "ss": {
+          "kp": 0.8,
+          "dv": 0.03,
+          "r": 1.1
+        }
+      }
+    },
+    "40-vt.json": {
+      "goal": "增加 LVT/HVT NMOS 和 PMOS，通过标记层区分，验证延迟排序",
+      "source": "原创流程示例，未标定",
+      "layers": [
+        "LVT",
+        "HVT"
+      ],
+      "mos": {
+        "lvt": {
+          "marker": "LVT",
+          "vto": 0.25
+        },
+        "hvt": {
+          "marker": "HVT",
+          "vto": 0.45
+        }
+      }
+    },
+    "50-mom.json": {
+      "goal": "双端 MOM 电容，验证实际指长 l 和总指数量 m 对电容的影响",
+      "source": "原创单层示例，边缘电容系数是假设值，未标定",
+      "layers": [
+        "M2",
+        "MOM"
+      ],
+      "capacitors": {
+        "mom": {
+          "marker": "MOM",
+          "edge_ff_um": 0.2
+        }
+      },
+      "rules": {
+        "M2.W": [
+          "width",
+          "M2",
+          0.3
+        ]
+      }
+    },
+    "60-technology.json": {
+      "goal": "定义制造网格、GDS 映射、显示包与双层布线，并验证标准通孔及 GDS 往返",
+      "source": "mini 独立流程示例，映射、颜色与尺寸仅用于本库",
+      "layers": [
+        "V1"
+      ],
+      "rules": {
+        "V1.W": [
+          "width",
+          "V1",
+          0.2
+        ],
+        "V1.S": [
+          "spacing",
+          "V1",
+          0.2
+        ],
+        "M1.ENC.V1": [
+          "enclosure",
+          "M1",
+          "V1",
+          0.1
+        ],
+        "M2.ENC.V1": [
+          "enclosure",
+          "M2",
+          "V1",
+          0.1
+        ]
+      },
+      "technology": {
+        "dbu": 1000,
+        "grid_um": 0.005,
+        "display": {
+          "OD": [
+            1,
+            0,
+            "#79cdb4",
+            "solid"
+          ],
+          "PO": [
+            2,
+            0,
+            "#f29976",
+            "solid"
+          ],
+          "CT": [
+            3,
+            0,
+            "#b2bccc",
+            "solid"
+          ],
+          "M1": [
+            10,
+            0,
+            "#72b7ef",
+            "stripe"
+          ],
+          "NW": [
+            5,
+            0,
+            "#d4e6fd",
+            "outline"
+          ],
+          "RES": [
+            20,
+            1,
+            "#8751ba",
+            "outline"
+          ],
+          "LVT": [
+            21,
+            1,
+            "#9751b6",
+            "outline"
+          ],
+          "HVT": [
+            22,
+            1,
+            "#bf6142",
+            "outline"
+          ],
+          "M2": [
+            12,
+            0,
+            "#55a5e4",
+            "stripe"
+          ],
+          "MOM": [
+            23,
+            1,
+            "#8751ba",
+            "outline"
+          ],
+          "V1": [
+            11,
+            0,
+            "#edbc45",
+            "solid"
+          ]
+        },
+        "routes": {
+          "M1": {
+            "direction": "horizontal",
+            "spacing": "M1.S"
+          },
+          "M2": {
+            "direction": "vertical",
+            "spacing": 0.2
+          }
+        },
+        "vias": {
+          "VIA12": {
+            "bottom": "M1",
+            "cut": "V1",
+            "top": "M2"
+          }
+        }
+      }
+    },
+    "70-schematic.json": {
+      "goal": "为全部原语生成带 CDF 的 OA 符号和停止视图，验证反相器与无源器件原理图",
+      "source": "原创符号和连线，调用本机 Cadence basic 引脚及原生网表工具",
+      "schematic": {
+        "enabled": true
+      }
+    }
+  }
+}

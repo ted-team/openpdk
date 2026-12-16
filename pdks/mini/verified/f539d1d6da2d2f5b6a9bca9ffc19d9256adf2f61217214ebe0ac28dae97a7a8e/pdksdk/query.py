@@ -1,0 +1,233 @@
+"""Read-only inventory from a request set or a verified manifest."""
+import argparse
+import json
+from pathlib import Path
+import sys
+from .spec import model, load, check
+
+MODULES = {
+    "symbol": "原理图符号、CDF 参数与停止视图",
+    "pcell": "器件、端口、参数和标记层",
+    "model": "模型参数和工艺角",
+    "drc": "矩形规则、层和限值（µm）",
+    "lvs": "测试结构的器件识别和比对条件",
+    "corner": "工艺角倍率和阈值偏移",
+    "layer": "OA 层号、GDS 映射与显示",
+    "tech": "制造网格、布线约束与标准 Via",
+    "all": "跨模块搜索",
+}
+
+
+def parse():
+    parser = argparse.ArgumentParser(
+        prog="python3 -m pdksdk",
+        description="OpenPDK 开发与验证",
+        epilog="逐层查看帮助：query -h → query pcell -h → query pcell mini mom",
+    )
+    sub = parser.add_subparsers(dest="action", required=True)
+    for cmd, desc in dict(
+        init="从双管基线建库",
+        add="导入新 JSON 请求",
+        check="校验配置与规则边界",
+        build="生成预览",
+        test="完整 OA 与仿真回归，保存通过版本",
+        ensure="已有则跳过，缺少时导入内置器件请求",
+    ).items():
+        p = sub.add_parser(cmd, help=desc, description=desc)
+        p.add_argument("pdk", help="目标库，例如 mini")
+        if cmd == "add":
+            p.add_argument("request", type=Path, help="带递增数字前缀的 JSON 文件")
+        if cmd == "ensure":
+            p.add_argument(
+                "device", choices=["mom"], type=str.lower, help="单层插指 MOM 电容"
+            )
+            p.add_argument("--test", action="store_true", help="无论是否新增都执行完整回归")
+    doc = sub.add_parser("doc", help="检查模块资料并汇总 PDK.md")
+    doc.add_argument("pdk", help="目标库名")
+    doc.add_argument("--check", action="store_true", help="仅检查说明和插图")
+    doc.add_argument("--json", action="store_true", help="输出 JSON 诊断")
+    q = sub.add_parser("query", help="只读查询模块", description="选择模块，用 query 模块 -h 查看参数和示例")
+    kinds = q.add_subparsers(dest="module", required=True)
+    for name, desc in MODULES.items():
+        example = dict(drc="M1", corner="tt", layer="M1", tech="VIA12").get(name, "mom")
+        k = kinds.add_parser(
+            name,
+            help=desc,
+            description=desc,
+            epilog=f"示例：python3 -m pdksdk query {name} mini {example} --json。无匹配退出 1，参数或配置错误退出 2。",
+        )
+        k.add_argument("pdk", help="库名，如 mini")
+        k.add_argument("term", nargs="?", default="", help="名称或属性子串，忽略大小写；省略列出全部")
+        k.add_argument("--exact", action="store_true", help="只匹配完整条目名")
+        k.add_argument("--verified", action="store_true", help="读取最近通过的版本，默认读取工作区")
+        k.add_argument("--json", action="store_true", help="输出机器可读结果")
+        if name == "model":
+            k.add_argument("--corner", type=str.lower, help="只查指定工艺角，如 ff")
+    argv = sys.argv[1:]
+    if argv[:1] == ["help"]:
+        argv = argv[1:] + ["-h"]
+    if (
+        not argv
+        or argv == ["query"]
+        or (len(argv) == 2 and argv[0] == "query" and argv[1] in MODULES)
+    ):
+        argv += ["-h"]
+    return parser.parse_args(argv)
+
+
+def catalog(spec, kind, corner=None):
+    for src, req in spec["history"].items():
+        if kind == "symbol" and req.get("schematic"):
+            from .schematic import devices, defaults, geometry, VIEWS
+
+            for name, family in devices(spec):
+                yield name, src, dict(
+                    ports=list(geometry(family)[0]),
+                    views=VIEWS,
+                    cdf=dict(defaults(family)),
+                    model=name,
+                )
+        if kind == "layer":
+            for layer in req.get("layers", []):
+                info = dict(number=spec["layers"].index(layer) + 1)
+                if spec.get("technology"):
+                    gds, datatype, color, fill = spec["technology"]["display"][layer]
+                    info.update(
+                        mapping_request=next(
+                            f
+                            for f, r in spec["history"].items()
+                            if layer in r.get("technology", {}).get("display", {})
+                        ),
+                        purpose="drawing",
+                        gds=gds,
+                        datatype=datatype,
+                        color=color,
+                        fill=fill,
+                    )
+                yield layer, src, info
+        if kind == "tech" and req.get("technology"):
+            from .technology import resolve
+
+            t = spec["technology"]
+            change = req["technology"]
+            if "grid_um" in change:
+                yield "grid", src, dict(grid_um=t["grid_um"], dbu=t["dbu"])
+            routes, vias = resolve(spec)
+            for k in change.get("routes", {}):
+                v = routes[k]
+                yield k, src, dict(type="route", unit="um", **v)
+            for k in change.get("vias", {}):
+                v = vias[k]
+                yield k, src, dict(type="via", unit="um", **v)
+        if kind == "corner":
+            for key, c in req.get("corners", {}).items():
+                yield key, src, c
+        if kind == "drc":
+            for key, r in req.get("rules", {}).items():
+                yield key, src, dict(operator=r[0], layers=r[1:-1], min_um=r[-1])
+        if kind not in ("model", "lvs", "pcell"):
+            continue
+        for group, family, ports, recognition in [
+            ("mos", "MOS", "D G S B", "OD × PO，NW 判极性，阈值标记，CT/M1 连通，体端隐式，比较 W/L 与固定端口"),
+            ("resistors", "电阻 resistor", "A B", "PO 宽度、两个 CT 中心距、M1 分离及标记，比较 W/L"),
+            (
+                "capacitors",
+                "MOM 电容 capacitor",
+                "A B",
+                "M2 双母线与交错金属指，标记覆盖，比较实际指长 l 与总指数量 m",
+            ),
+        ]:
+            for key, d in req.get(group, {}).items():
+                for name in (
+                    [model(pol, key) for pol in "np"] if group == "mos" else [key]
+                ):
+                    item = dict(family=family, marker=d["marker"])
+                    if kind == "pcell":
+                        if group == "capacitors":
+                            item.update(
+                                ports=ports,
+                                params_um=["l"],
+                                params_int=["m"],
+                                parameters={
+                                    "l": "母线内沿到指尖的长度，单位 µm，> 0.4，默认 4",
+                                    "m": "两端合计指数量，整数 >= 2，默认 4",
+                                },
+                            )
+                        else:
+                            item.update(ports=ports, params_um=["w", "l"])
+                    elif kind == "lvs":
+                        item.update(recognition=recognition, scope="fixture")
+                    else:
+                        values = {}
+                        for cname, c in spec["corners"].items():
+                            if corner and corner != cname:
+                                continue
+                            if group == "mos":
+                                n = name[0] == "n"
+                                values[cname] = dict(
+                                    level=1,
+                                    vto_V=(1 if n else -1) * (d["vto"] + c["dv"]),
+                                    kp_u=(100 if n else 50) * c["kp"],
+                                    lambda_per_V=0.02,
+                                )
+                            elif group == "resistors":
+                                values[cname] = dict(rsh_ohm=d["sheet"] * c["r"])
+                            else:
+                                values[cname] = dict(
+                                    edge_ff_um=d["edge_ff_um"],
+                                    formula="C_fF = (m-1) * (l-0.4) * edge_ff_um",
+                                    spice={"l": "l_um", "m": "nfinger"},
+                                )
+                        item.update(corners=values)
+                    yield name, src, item
+
+
+def query(pdk, args):
+    revision = None
+    if args.verified:
+        base = pdk / "verified"
+        revision = (base / "LATEST").read_text().strip()
+        spec = json.loads((base / revision / "generated/manifest.json").read_text())
+    else:
+        spec = load(pdk / "requests")
+    corner = getattr(args, "corner", None)
+    check(not corner or corner in spec["corners"], "unknown corner")
+    check(not args.exact or args.term, "--exact requires a name")
+    matches = []
+    term = args.term.casefold()
+    for kind in MODULES:
+        if kind == "all" or args.module not in ("all", kind):
+            continue
+        for name, src, info in catalog(spec, kind, corner):
+            record = dict(module=kind, name=name, request=src, **info)
+            if (
+                not term
+                or term == name.casefold()
+                or (
+                    not args.exact
+                    and term.replace(" ", "")
+                    in json.dumps([name, info], ensure_ascii=False)
+                    .casefold()
+                    .replace(" ", "")
+                )
+            ):
+                matches.append(record)
+    if args.json:
+        print(
+            json.dumps(
+                dict(pdk=pdk.name, revision=revision, matches=matches),
+                ensure_ascii=False,
+            )
+        )
+    else:
+        print(pdk.name, revision or "工作区", len(matches), "条")
+        for item in matches:
+            print(
+                item.pop("module"),
+                item.pop("name"),
+                json.dumps(item, ensure_ascii=False),
+            )
+        if not matches:
+            print("未找到匹配项。可用 query all 跨模块查询，或用 ensure -h 查看可添加项。")
+    if not matches:
+        raise SystemExit(1)

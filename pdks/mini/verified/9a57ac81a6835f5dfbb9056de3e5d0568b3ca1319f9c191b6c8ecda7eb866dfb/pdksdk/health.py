@@ -1,0 +1,238 @@
+"""Static inventory and evidence from the exact accepted revision."""
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+
+from . import consistency, manual, technology
+from .build import generate
+from .rules import boundaries
+from .spec import check
+
+
+def gate_inputs(root, pdk):
+    hashes = {}
+    for label, folder, pattern in (
+        ("tests", root / "tests", "test*.py"),
+        ("manual", pdk / "manual", "**/*"),
+        ("tools", root / "tools", "accept-pdk.sh"),
+    ):
+        for f in sorted(folder.glob(pattern)):
+            if f.is_file():
+                hashes[label + "/" + f.relative_to(folder).as_posix()] = hashlib.sha256(
+                    f.read_bytes()
+                ).hexdigest()
+    return dict(mode="vlink", pdk=pdk.name, files=hashes)
+
+
+def row(scope, key, status, detail, category):
+    return dict(scope=scope, check=key, status=status, detail=detail, category=category)
+
+
+def static(pdk, spec, folder):
+    rows = [
+        dict(r, category="static") for r in consistency.inspect(spec, pdk.name, folder)
+    ]
+    errors, _ = manual.audit(pdk / "manual", spec)
+    for kind, name, _, _ in manual.inventory(spec):
+        key = manual.asset(kind, name)
+        problems = [e for e in errors if e.startswith((key + ".md ", key + ".svg "))]
+        scope = (
+            "@rule/" + name
+            if kind == "drc"
+            else name
+            if kind in ("pcell", "symbol", "model", "lvs")
+            else "@docs/" + key
+        )
+        rows.append(
+            row(
+                scope,
+                "manual." + kind,
+                "fail" if problems else "pass",
+                "；".join(problems) or key,
+                "manual",
+            )
+        )
+    return rows
+
+
+def evidence(pdk, revision, digest):
+    base = pdk / "verified"
+    pointer = base / "ACCEPTED"
+    if not pointer.exists():
+        return {}, "未验收"
+    if pointer.read_text().strip() != revision:
+        return {}, "版本不匹配，请重新验收"
+    release = base / revision
+    try:
+        report = json.loads((release / "report.json").read_text())
+        if (
+            report["status"] == "PASS"
+            and report["revision"] == revision
+            and report["pdk"] == pdk.name
+            and digest(release / "generated") == revision
+            and report["preflight"]["unit_tests"] > 0
+        ):
+            return report, "已匹配"
+    except (ValueError, OSError, KeyError, TypeError):
+        pass
+    return {}, "验收快照损坏"
+
+
+def runtime(spec, devices, report):
+    rows = []
+
+    def observed(scope, key, ok, detail):
+        status = "untested" if not report else "pass" if ok else "fail"
+        rows.append(row(scope, key, status, detail, "gate"))
+
+    v = report.get("vlink", {})
+    native = report.get("schematic", {})
+    for name in devices:
+        pair = [v.get("instances", {}).get(f"I_{name}_{i}", {}) for i in (0, 1)]
+        observed(
+            name,
+            "oa.layout",
+            all(i.get("cell") == name and i.get("geometry_um") for i in pair)
+            and v.get("instance_stages") == ["acceptance", "edited", "restored"],
+            "默认和改参几何、编辑与恢复",
+        )
+        cells = [k for k, devs in v.get("devices_by_cell", {}).items() if name in devs]
+        observed(
+            name,
+            "oa.netlist",
+            bool(cells)
+            and all(
+                {"cdl", "json"} <= set(v.get("schematic_exports", {}).get(k, []))
+                for k in cells
+            ),
+            "vlink JSON/CDL 与 OA 比对",
+        )
+        observed(
+            name,
+            "native.tt",
+            bool(cells) and all(native.get("tt", {}).get(k) for k in cells),
+            "OCEAN、SI 及 Spectre TT 电路测试",
+        )
+
+        def measured(cell, corner):
+            if cell.startswith("inv_"):
+                timing = report.get("delay", {}).get(cell[4:], {}).get(corner, {})
+                return {
+                    "pre_ps",
+                    "post_ps",
+                    "rise_pre_ps",
+                    "rise_post_ps",
+                } <= timing.keys()
+            metric = (
+                "resistance_ohm" if devices[name]["kind"] == "r" else "capacitance_ff"
+            )
+            return report.get(metric, {}).get(cell, {}).get(corner, 0) > 0
+
+        for corner in spec["corners"]:
+            observed(
+                name,
+                "fixture." + corner,
+                bool(cells) and all(measured(cell, corner) for cell in cells),
+                "ngspice 固定结构电气回归",
+            )
+    if spec["technology"] and spec["schematic"]:
+        for cell, _ in technology.placements(spec):
+            observed(
+                "@circuit/" + cell,
+                "exports",
+                v.get("devices_by_cell", {}).get(cell)
+                and native.get("tt", {}).get(cell)
+                and {"json", "cdl"}
+                <= set(v.get("schematic_exports", {}).get(cell, [])),
+                "原理图导出及原生电气测试",
+            )
+        for layer in spec["layers"]:
+            count = v.get("gds", {}).get(layer, 0)
+            observed(
+                "@layer/" + layer,
+                "gds",
+                count > 0
+                and report.get("gds", {}).get("rectangles", {}).get(layer) == count,
+                "GDS 往返与 vlink 逐层核对",
+            )
+    for key, expected in boundaries(spec).items():
+        observed(
+            "@rule/" + key,
+            "boundary",
+            report.get("rules", {}).get(key) == expected,
+            "规则限值下方、等于、上方",
+        )
+    return rows
+
+
+def gaps(devices):
+    for name in devices:
+        for key, detail in [
+            ("layout.pin", "尚未验证独立版图引脚与体端映射"),
+            ("characterization", "缺少独立器件性能曲线和容差基准"),
+        ]:
+            yield row(name, key, "untested", detail, "gap")
+    for key, detail in [
+        ("lvs", "仅验证固定测试结构，未验证任意拓扑"),
+        ("pex", "仅验证反相器直线集总 RC，未验证多层与耦合"),
+        ("release", "未核准公开分发许可和安装重建"),
+    ]:
+        yield row("@pdk", key, "untested", detail, "gap")
+
+
+def command(pdk, spec, args, root, digest, write):
+    devices = consistency.definitions(spec)
+    if args.device:
+        check(args.device in devices, "未知器件 " + args.device)
+    with tempfile.TemporaryDirectory() as temp:
+        stage = Path(temp)
+        generate(spec, pdk.name, stage)
+        rows = static(pdk, spec, stage)
+        write(stage / "gate.json", gate_inputs(root, pdk))
+        revision = digest(stage)
+        report, state = evidence(pdk, revision, digest)
+    if args.action == "consistency":
+        rows = [r for r in rows if r["category"] == "static"]
+    else:
+        rows.extend(runtime(spec, devices, report))
+        rows.extend(gaps(devices))
+        if state == "验收快照损坏":
+            rows.append(row("@pdk", "snapshot", "fail", state, "gate"))
+    if args.device:
+        rows = [r for r in rows if r["scope"] == args.device]
+        devices = {args.device: devices[args.device]}
+    elif getattr(args, "gate", False):
+        rows = [r for r in rows if r["category"] == "gate"]
+    elif getattr(args, "drc", False):
+        rows = [r for r in rows if r["scope"].startswith("@rule/")]
+    counts = Counter(r["status"] for r in rows)
+    if args.missing:
+        rows = [r for r in rows if r["status"] in ("fail", "untested")]
+    if args.json:
+        print(
+            json.dumps(
+                dict(
+                    pdk=pdk.name,
+                    revision=revision,
+                    evidence=state,
+                    summary=counts,
+                    devices=devices,
+                    rows=rows,
+                ),
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+    else:
+        print(
+            pdk.name,
+            revision[:12],
+            state,
+            " ".join(f"{k}={v}" for k, v in sorted(counts.items())),
+        )
+        for r in rows:
+            print("{status:8} {scope:26} {check:21} {detail}".format(**r))
+    if counts["fail"]:
+        raise SystemExit(1)

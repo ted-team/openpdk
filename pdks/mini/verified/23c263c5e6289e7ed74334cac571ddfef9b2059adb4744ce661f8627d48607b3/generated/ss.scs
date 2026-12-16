@@ -1,0 +1,10 @@
+simulator lang=spectre
+include "ss.sp"
+subckt rpoly (a b)
+parameters w=1u l=4u
+Rpoly (a b) resistor r=110*l/w
+ends rpoly
+subckt mom (a b)
+parameters l_um=4 nfinger=4
+Cmom (a b) capacitor c=(nfinger-1)*(l_um-0.4)*0.2e-15
+ends mom
