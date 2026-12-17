@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="300" viewBox="0 0 700 300" data-id="mom">
+<title>mom · OA symbol</title>
+<rect width="700" height="300" rx="12" fill="#f4f8fc"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#142f49">
+<text x="365" y="92" font-size="26" font-weight="bold">mom</text>
+<text x="365" y="126" font-size="16">A · B</text>
+<path d="M365 149h260" stroke="#bacfdf"/>
+<text x="365" y="181" font-size="16">CDF defaults</text>
+<text x="365" y="211" font-size="18">l = 4 µm     m = 4</text>
+<polyline points="175,50 175,137.5" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="125,137.5 225,137.5" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="175,250 175,162.5" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="125,162.5 225,162.5" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="175" cy="50" r="6" fill="#087c80"/>
+<text x="175" y="32" text-anchor="middle" font-size="18">A</text>
+<circle cx="175" cy="250" r="6" fill="#087c80"/>
+<text x="175" y="280" text-anchor="middle" font-size="18">B</text>
+</g></svg>

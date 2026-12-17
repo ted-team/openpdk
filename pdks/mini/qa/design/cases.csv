@@ -1,0 +1,34 @@
+case,stimulus,expected
+design/inv_svt.tt,ngspice,timing or passive value
+design/inv_svt.ff,ngspice,timing or passive value
+design/inv_svt.ss,ngspice,timing or passive value
+design/inv_lvt.tt,ngspice,timing or passive value
+design/inv_lvt.ff,ngspice,timing or passive value
+design/inv_lvt.ss,ngspice,timing or passive value
+design/inv_hvt.tt,ngspice,timing or passive value
+design/inv_hvt.ff,ngspice,timing or passive value
+design/inv_hvt.ss,ngspice,timing or passive value
+design/test_rpoly_2.tt,ngspice,timing or passive value
+design/test_rpoly_2.ff,ngspice,timing or passive value
+design/test_rpoly_2.ss,ngspice,timing or passive value
+design/test_rpoly_4.tt,ngspice,timing or passive value
+design/test_rpoly_4.ff,ngspice,timing or passive value
+design/test_rpoly_4.ss,ngspice,timing or passive value
+design/test_mom_l2_m4.tt,ngspice,timing or passive value
+design/test_mom_l2_m4.ff,ngspice,timing or passive value
+design/test_mom_l2_m4.ss,ngspice,timing or passive value
+design/test_mom_l4_m4.tt,ngspice,timing or passive value
+design/test_mom_l4_m4.ff,ngspice,timing or passive value
+design/test_mom_l4_m4.ss,ngspice,timing or passive value
+design/test_mom_l4_m2.tt,ngspice,timing or passive value
+design/test_mom_l4_m2.ff,ngspice,timing or passive value
+design/test_mom_l4_m2.ss,ngspice,timing or passive value
+design/test_mom_l4_m5.tt,ngspice,timing or passive value
+design/test_mom_l4_m5.ff,ngspice,timing or passive value
+design/test_mom_l4_m5.ss,ngspice,timing or passive value
+design/test_mom_l4_m8.tt,ngspice,timing or passive value
+design/test_mom_l4_m8.ff,ngspice,timing or passive value
+design/test_mom_l4_m8.ss,ngspice,timing or passive value
+design/mirror.tt,mirror12,pre + post
+design/mirror.ff,mirror12,pre + post
+design/mirror.ss,mirror12,pre + post

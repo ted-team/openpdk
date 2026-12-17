@@ -1,0 +1,49 @@
+case,stimulus,expected
+model/nch.tt.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/nch.tt.spectre,model/tt.scs,0.00018496 A rel=1e-5 abs=3e-12
+model/nch.ff.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/nch.ff.spectre,model/ff.scs,0.000237896 A rel=1e-5 abs=3e-12
+model/nch.ss.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/nch.ss.spectre,model/ss.scs,0.000137708 A rel=1e-5 abs=3e-12
+model/pch.tt.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/pch.tt.spectre,model/tt.scs,-9.248e-05 A rel=1e-5 abs=3e-12
+model/pch.ff.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/pch.ff.spectre,model/ff.scs,-0.000118948 A rel=1e-5 abs=3e-12
+model/pch.ss.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/pch.ss.spectre,model/ss.scs,-6.88538e-05 A rel=1e-5 abs=3e-12
+model/nch_lvt.tt.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/nch_lvt.tt.spectre,model/tt.scs,0.00023104 A rel=1e-5 abs=3e-12
+model/nch_lvt.ff.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/nch_lvt.ff.spectre,model/ff.scs,0.000295035 A rel=1e-5 abs=3e-12
+model/nch_lvt.ss.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/nch_lvt.ss.spectre,model/ss.scs,0.000173343 A rel=1e-5 abs=3e-12
+model/pch_lvt.tt.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/pch_lvt.tt.spectre,model/tt.scs,-0.00011552 A rel=1e-5 abs=3e-12
+model/pch_lvt.ff.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/pch_lvt.ff.spectre,model/ff.scs,-0.000147517 A rel=1e-5 abs=3e-12
+model/pch_lvt.ss.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/pch_lvt.ss.spectre,model/ss.scs,-8.66714e-05 A rel=1e-5 abs=3e-12
+model/nch_hvt.tt.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/nch_hvt.tt.spectre,model/tt.scs,0.000144 A rel=1e-5 abs=3e-12
+model/nch_hvt.ff.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/nch_hvt.ff.spectre,model/ff.scs,0.0001869 A rel=1e-5 abs=3e-12
+model/nch_hvt.ss.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/nch_hvt.ss.spectre,model/ss.scs,0.000106168 A rel=1e-5 abs=3e-12
+model/pch_hvt.tt.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/pch_hvt.tt.spectre,model/tt.scs,-7.2e-05 A rel=1e-5 abs=3e-12
+model/pch_hvt.ff.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/pch_hvt.ff.spectre,model/ff.scs,-9.34502e-05 A rel=1e-5 abs=3e-12
+model/pch_hvt.ss.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/pch_hvt.ss.spectre,model/ss.scs,-5.30842e-05 A rel=1e-5 abs=3e-12
+model/rpoly.tt.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/rpoly.tt.spectre,model/tt.scs,400 ohm rel=1e-5 abs=3e-12
+model/rpoly.ff.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/rpoly.ff.spectre,model/ff.scs,360 ohm rel=1e-5 abs=3e-12
+model/rpoly.ss.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/rpoly.ss.spectre,model/ss.scs,440 ohm rel=1e-5 abs=3e-12
+model/mom.tt.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/mom.tt.spectre,model/tt.scs,2.16 fF rel=1e-5 abs=3e-12
+model/mom.ff.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/mom.ff.spectre,model/ff.scs,2.16 fF rel=1e-5 abs=3e-12
+model/mom.ss.ngspice,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/mom.ss.spectre,model/ss.scs,2.16 fF rel=1e-5 abs=3e-12
