@@ -46,7 +46,7 @@ python3 -m pdksdk coverage mini --gate
 
 ## 随 PDK 发布的 QA
 
-[mini/qa](pdks/mini/qa/README.md) 是交付内容。源码 ZIP 和 `deliver` 均保留各模块的 cases.csv、测试输入和统一入口。以 mini 为例，8 个器件、3 个工艺角和 14 条 DRC 规则展开为 13 个模块、285 项检查。
+[mini/qa](pdks/mini/qa/README.md) 是交付内容。源码 ZIP 和 `deliver` 均保留各模块的 cases.csv、测试输入和统一入口。以 mini 为例，8 个器件、3 个工艺角和 14 条 DRC 规则展开为 14 个模块、295 项检查。
 
 ```bash
 python3 pdks/mini/qa/run.py --list
@@ -55,6 +55,16 @@ python3 -m pdksdk qa mini --missing
 ```
 
 第一条命令列出计划，不需要 EDA 许可。第二条运行完整门禁。第三条检查当前版本的验收记录，缺测或版本不匹配时返回非零。用 `python3 -m pdksdk qa mini --json` 读取每项结果。独立运行库需指定包含相同节点定义的 SDK，在运行库根目录执行 `python3 qa/run.py --sdk /path/to/openpdk`。
+
+### 五管 OTA 端到端测例
+
+[qa/e2e/ota5t](pdks/mini/qa/e2e/ota5t/README.md) 在单独的 mini_ota 库构建 ota5 原理图和版图，验证 DRC、LVS、寄生提取、三角前后仿及四个对照实验。完整门禁自动运行，单独复跑使用下列命令。
+
+```bash
+python3 pdks/mini/qa/e2e/ota5t/verify.py
+```
+
+如果已有该例的预编译 OA 视图，追加 `--saved` 可直接核验。单独运行的结果保存在本机工作目录，不更新整套工艺的通过记录。
 
 ## vlink 验收门禁
 

@@ -35,6 +35,11 @@ class DistributionTests(unittest.TestCase):
             self.assertTrue((self.tree / "pdks/mini/qa" / name).is_file())
         with self.assertRaises(ValueError):
             dist.install(self.archive, self.tree)
+        case = self.tree / "pdks/mini/qa/e2e/ota5t"
+        self.assertTrue((case / "verify.py").is_file())
+        self.assertTrue((case / "cases.csv").is_file())
+        self.assertFalse((case / "mini_ota").exists())
+        self.assertFalse((case / "ota5.gds").exists())
         second = self.base / "again.zip"
         (self.tree / "private.log").write_text("local")
         dist.package(self.tree, self.tree / "pdks/mini", second)

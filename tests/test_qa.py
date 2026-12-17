@@ -18,7 +18,7 @@ class QaTests(unittest.TestCase):
         self.assertEqual(
             {k.split("/")[0] for k in rows},
             set(
-                "model netlist design delivery symbol technology stream display cdf pcell drc lvs pex".split()
+                "model netlist design delivery symbol technology stream display cdf pcell drc lvs pex e2e".split()
             ),
         )
         self.assertEqual(
@@ -42,6 +42,24 @@ class QaTests(unittest.TestCase):
             ],
             "fail",
         )
+
+    def test_ota(self):
+        import json
+
+        path = self.pdk / "qa/e2e/ota5t"
+        data = json.loads((path / "verification.json").read_text())
+
+        def cases():
+            rows = qa.manifest(self.spec, "mini", {"ota5t": data})
+            return {k: v["status"] for k, v in rows.items() if k.startswith("e2e/")}
+
+        self.assertEqual(len(cases()), 10)
+        self.assertEqual(set(cases().values()), {"pass"})
+        del data["post"]["ss"]
+        data["controls"]["extra_m2_out_delta_ff"] = 0
+        self.assertEqual(cases()["e2e/ota5t/ss"], "fail")
+        self.assertEqual(cases()["e2e/ota5t/extra_m2"], "fail")
+        self.assertNotIn("e2e/ota5t/verify.py", qa.sources(self.spec, "another"))
 
     def test_new_corner(self):
         s = self.spec

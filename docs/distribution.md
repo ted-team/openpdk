@@ -30,7 +30,7 @@ python3 -m pdksdk deliver mini --oa
 
 将整个运行库目录复制到选定位置，在设计目录的 cds.lib 中用 INCLUDE 引用其 cds.lib。库内 libInit.il 按库路径加载显示配置。Spectre 选择 models/spectre/tt.scs，保留同目录 tt.sp。ngspice 使用 models/ngspice/tt.model。切换版本前关闭已打开的库，再更新 INCLUDE，避免重复定义。移除引用即可解除绑定。
 
-`deliver` 导出器件库和完整 [qa 目录](../pdks/mini/qa/README.md)。SDK 本身保留在源码包内。保持目录名 mini 和全部相对路径，在独立交付目录执行以下命令。将示例路径换成已安装的同版 SDK 根目录。
+`deliver` 导出器件库和[qa 目录](../pdks/mini/qa/README.md) 的可移植内容。SDK 本身保留在源码包内。保持目录名 mini 和全部相对路径，在独立交付目录执行以下命令。将示例路径换成已安装的同版 SDK 根目录。
 
 ```bash
 python3 qa/run.py --sdk /path/to/openpdk --list
@@ -40,6 +40,8 @@ python3 qa/run.py --sdk /path/to/openpdk
 入口逐文件核对随库测例和运行库源码。执行时先验证移动后的 Spectre 模型和已有 OA 库，再用配套 SDK 运行全流程。运行日志、仿真原始数据、QA 生成的 OA 测试库和通过记录均留在本机工作区。
 
 生成 OA 时还会在隔离工作区复制必要文件，用另一进程核对显示资源、PCell、CDF 和所有符号及停止视图。参考 [mini 使用说明](../pdks/mini/README.md)。
+
+五管 OTA 的测试库与 GDS 由 [qa/e2e/ota5t](../pdks/mini/qa/e2e/ota5t/README.md) 下的脚本在本地重建。即使指定 `deliver mini --oa`，也只预编译工艺器件库。单独执行移动后运行库中的 OTA 测例时，使用 `OPENPDK_SDK=/path/to/openpdk python3 qa/e2e/ota5t/verify.py`。
 
 ## 审核规则
 

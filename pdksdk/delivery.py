@@ -1,6 +1,6 @@
 """Cadence library distribution layout, independent of the test workspace."""
 
-from . import calibre, schematic, qa
+from . import ota, calibre, schematic, qa
 
 ROOT_FILES = ("cds.lib", "display.drf", "techfile", "mapfile")
 MODULES = ("models", "skill", "Calibre", "qa")
@@ -11,7 +11,11 @@ def inventory(pdk):
     files = [pdk / f for f in ROOT_FILES] + [pdk / pdk.name / "libInit.il"]
     for name in MODULES:
         files.extend((pdk / name).rglob("*"))
-    return {f.relative_to(pdk).as_posix(): f for f in files if f.is_file()}
+    return {
+        f.relative_to(pdk).as_posix(): f
+        for f in files
+        if f.is_file() and f.relative_to(pdk).as_posix() not in ota.NATIVE
+    }
 
 
 def skill(path, category, name, code):

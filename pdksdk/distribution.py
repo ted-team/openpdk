@@ -8,9 +8,10 @@ from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_STORED
 
 from .spec import check
+from . import ota
 
 PROVENANCE = "pdks/mini/provenance.json"
-POLICY_HASH = "326c7cfb836f031f6fc13e8547e0f7902b3b999ac5d64e54e0cbac7c70685267"
+POLICY_HASH = "55db94eef8a301ac406a633c0e7d775a102bb97d40cefecd66fdb9f39e98d96d"
 LICENSE_HASH = "0966ff16a5b6041f836772d94e2bc77eadbc5371cacc2e3f7f5022b6ab2f8c67"
 SCRIPT = "tools/accept-pdk.sh"
 INDEX = "SHA256SUMS"
@@ -83,6 +84,11 @@ def package(root, pdk, destination):
         "pdks/mini/mini/*.il",
     ):
         for path in root.glob(pattern):
+            if (
+                path.is_relative_to(pdk)
+                and path.relative_to(pdk).as_posix() in ota.NATIVE
+            ):
+                continue
             if not path.is_dir():
                 check(
                     path.relative_to(root).as_posix() in paths,

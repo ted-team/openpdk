@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 
-from . import delivery, consistency, manual, technology
+from . import ota, delivery, consistency, manual, technology
 from .build import generate
 from .workspace import state
 from .rules import boundaries
@@ -18,6 +18,11 @@ def gate_inputs(root, pdk, *, portable=False):
         for key, file in delivery.inventory(pdk).items()
     }
     if not portable:
+        for rel in sorted(ota.NATIVE):
+            if (pdk / rel).is_file():
+                hashes["oa/" + rel] = hashlib.sha256(
+                    (pdk / rel).read_bytes()
+                ).hexdigest()
         library = pdk / pdk.name
         for pattern in ("tech.db", ".oalib", "*/data.dm", "*/*/*.oa", "*/*/master.tag"):
             for f in library.glob(pattern):

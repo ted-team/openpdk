@@ -1,7 +1,7 @@
 """Local SDK. Requests are editable, passing releases are immutable snapshots."""
 import sys
 from .query import parse, query
-from . import mom, manual, health, example, qa
+from . import ota, mom, manual, health, example, qa
 from .workspace import state, location
 import hashlib
 import json
@@ -134,6 +134,9 @@ def test(pdk, spec, acceptance=False):
     try:
         if acceptance:
             report["preflight"] = gate_preflight(pdk, spec, inputs, work)
+            if pdk.name == "mini":
+                report["ota5t"] = ota.run(pdk, work)
+                shutil.copyfile(work / "ota5t/verification.json", work / "ota5t.json")
         source = inputs
         if report.get("preflight", {}).get("distribution"):
             source = work / "installed" / "regenerated"
@@ -160,6 +163,8 @@ def test(pdk, spec, acceptance=False):
             ]
             if (work / "source.zip").exists():
                 files.append(work / "source.zip")
+            if "ota5t" in report:
+                files.append(work / "ota5t.json")
             report["artifacts"] = {
                 p.relative_to(work)
                 .as_posix(): hashlib.sha256(p.read_bytes())
@@ -207,6 +212,7 @@ def test(pdk, spec, acceptance=False):
                 "coverage.json",
                 "preflight.json",
                 "qa-results.json",
+                "ota5t.json",
             ):
                 if (work / f).exists():
                     shutil.copy(work / f, snapshot)

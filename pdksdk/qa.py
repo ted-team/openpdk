@@ -8,7 +8,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import consistency, display, gate, schematic, technology
+from . import ota, consistency, display, gate, schematic, technology
 from .spec import check
 from .connectivity import METALS, VIA_R
 
@@ -345,6 +345,7 @@ def manifest(spec, lib, report=None):
         pre.get("manual_ok"),
     )
     if lib == "mini":
+        ota.checks(add, spec, report.get("ota5t", {}))
         dist = pre.get("distribution", {})
         add(
             "delivery",
@@ -368,6 +369,8 @@ def tables(spec, lib):
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["case", "stimulus", "expected"])
         writer.writerows(records)
+        if module == "e2e":
+            module = "e2e/ota5t"
         yield module + "/cases.csv", stream.getvalue()
 
 
@@ -494,6 +497,8 @@ def fixtures(spec, lib):
 
 def sources(spec, lib):
     files = dict(tables(spec, lib))
+    if lib == "mini":
+        files.update(ota.templates())
     files["pcell/array.il"] = gate.generate(spec, lib, target=lib + "_qa")
     files["design/fixtures.il"] = fixtures(spec, lib)
     files["drc/probes.il"] = drc_library(spec, lib)
@@ -537,6 +542,10 @@ raise SystemExit(subprocess.call(cmd, cwd=root))
 
 范围限于本版声明的器件、角、尺寸样本和验证环境。模型检查在 27 °C 进行。电源采用虚拟连接，xRC 采用简化互连模型。未覆盖任意参数组合、全温、统计失配或制造签核。
 """
+    if lib == "mini":
+        files[
+            "README.md"
+        ] += "\n- [五管 OTA 端到端验收](e2e/ota5t/README.md) 覆盖原理图、版图、DRC、LVS、xRC、三角前后仿和对照实验。单独执行 `python3 e2e/ota5t/verify.py`。\n"
     return files
 
 
@@ -588,6 +597,8 @@ def validate(pdk, spec, lib, *, detached=False):
         for f in pdk.rglob("*")
         if f.is_file() or f.is_symlink()
     }
+    if lib == "mini" and ota.NATIVE & actual:
+        expected.update(ota.NATIVE)
     if native & actual:
         expected.update(native)
     if not detached:
@@ -675,6 +686,13 @@ def summary(pdk, spec, args, root, digest, write):
     rows = manifest(spec, pdk.name, report)
     if report:
         saved = workspace.state(pdk) / "verified" / rev / "qa-results.json"
+        if pdk.name == "mini":
+            check(
+                "ota5t.json" in report.get("artifacts", {})
+                and json.loads(saved.with_name("ota5t.json").read_text())
+                == report.get("ota5t"),
+                "missing or inconsistent OTA results",
+            )
         check(
             report.get("qa_cases") == len(rows)
             and saved.is_file()

@@ -1,0 +1,11 @@
+case,stimulus,expected
+e2e/ota5t/drc,OA layout / Stream / Calibre,all rules clean
+e2e/ota5t/lvs,SI auLvs / Calibre,CORRECT
+e2e/ota5t/pex,Calibre xRC,"8 nets, matched inputs, C within 0.1% of GDS"
+e2e/ota5t/tt,"ngspice pre/post 1 pF, virtual body ties","gain delta <1 dB, UGF drop <5%, output shift <100 mV"
+e2e/ota5t/ff,"ngspice pre/post 1 pF, virtual body ties","gain delta <1 dB, UGF drop <5%, output shift <100 mV"
+e2e/ota5t/ss,"ngspice pre/post 1 pF, virtual body ties","gain delta <1 dB, UGF drop <5%, output shift <100 mV"
+e2e/ota5t/narrow,M1 width 0.2 um,M1.W violation
+e2e/ota5t/wrong_w,M1 transistor W=3 um,property mismatch
+e2e/ota5t/extra_m2,OUT +1 um M2,+0.12 fF
+e2e/ota5t/small_r,TT R=0.1 mohm,DC output within 1 mV of schematic

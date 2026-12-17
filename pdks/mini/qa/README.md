@@ -1,6 +1,6 @@
 # mini 验收测例
 
-此目录随器件库一起发布。每个模块的 cases.csv 指定测例 ID、输入和预期结果。生成新工艺时由 SDK 按定义展开。共 285 项。测试数据与执行器由配套 SDK 共同维护。请勿单独加载会写库的 SKILL 到已有设计。
+此目录随器件库一起发布。每个模块的 cases.csv 指定测例 ID、输入和预期结果。生成新工艺时由 SDK 按定义展开。共 295 项。测试数据与执行器由配套 SDK 共同维护。请勿单独加载会写库的 SKILL 到已有设计。
 
 在此目录执行 `python3 run.py --list` 查看清单，执行 `python3 run.py` 运行完整验收。独立移动后的交付目录用 `python3 run.py --sdk /path/to/openpdk`，需要包含该节点定义的同版本 SDK。入口核对随库测例和运行文件，独立副本会先验证其模型及已有 OA 数据，再执行配套 SDK 的全流程。没有预编译 OA 的源码包会从空目录复建。
 
@@ -12,3 +12,5 @@
 需要 Virtuoso、vlink、Spectre、OCEAN、SI、Stream、KLayout、ngspice、Calibre DRC/LVS/xRC 及相应许可。结果写在本机 work 目录的 qa-results.json。通过后可从 work/reopen 启动 Virtuoso，查看 mini_qa/acceptance_array 和 drc_below、drc_equal、drc_above。工具失败、遗漏或数值异常均阻止通过。
 
 范围限于本版声明的器件、角、尺寸样本和验证环境。模型检查在 27 °C 进行。电源采用虚拟连接，xRC 采用简化互连模型。未覆盖任意参数组合、全温、统计失配或制造签核。
+
+- [五管 OTA 端到端验收](e2e/ota5t/README.md) 覆盖原理图、版图、DRC、LVS、xRC、三角前后仿和对照实验。单独执行 `python3 e2e/ota5t/verify.py`。
