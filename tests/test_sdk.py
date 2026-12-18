@@ -15,7 +15,11 @@ class SDKTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.source = cli.PDKS / "mini/requests"
+        home = patch.dict("os.environ", HOME=str(self.root))
+        home.start()
+        self.addCleanup(home.stop)
+        cli.example.unpack(cli.PDKS / "mini", self.root / "source")
+        self.source = self.root / "source/requests"
         self.pdk = self.root / "pdks/demo"
         self.req = self.pdk / "requests"
         for key, value in [("ROOT", self.root), ("PDKS", self.root / "pdks")]:
@@ -34,7 +38,7 @@ class SDKTests(unittest.TestCase):
             self.call("add", "demo", f)
             self.call("build", "demo")
         self.assertEqual(load(self.req), load(self.source))
-        self.assertEqual(len(list((self.pdk / "builds").iterdir())), 7)
+        self.assertEqual(len(list((cli.state(self.pdk) / "builds").iterdir())), 7)
 
     def test_unknown_layer_and_duplicate(self):
         for rule in [{"BAD": ["width", "XX", 1]}, {"OD.W": ["width", "OD", 1]}]:
@@ -61,8 +65,8 @@ class SDKTests(unittest.TestCase):
             )
 
     def test_failed_run_preserves_verified(self):
-        latest = self.pdk / "verified/LATEST"
-        latest.parent.mkdir()
+        latest = cli.state(self.pdk) / "verified/LATEST"
+        latest.parent.mkdir(parents=True)
         latest.write_text("old")
         with patch.object(
             cli.subprocess, "check_output", side_effect=FileNotFoundError("missing")
@@ -70,7 +74,7 @@ class SDKTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 self.call("test", "demo")
         self.assertEqual(latest.read_text(), "old")
-        report = next((self.root / ".runs").glob("*/report.json"))
+        report = next((cli.state(self.pdk) / "runs").glob("*/report.json"))
         self.assertEqual(json.loads(report.read_text())["status"], "FAIL")
 
     def capture(self, *args):
@@ -113,12 +117,12 @@ class SDKTests(unittest.TestCase):
         row = json.loads(text)["matches"][0]
         self.assertEqual(code, 0)
         self.assertEqual(list(row["corners"]), ["ff"])
-        self.assertAlmostEqual(row["corners"]["ff"]["vto_V"], -0.22)
+        self.assertAlmostEqual(row["corners"]["ff"]["vth0_V"], -0.36773)
         code, text = self.capture(
             "query", "drc", "mini", "M1.ENC.CT", "--exact", "--json"
         )
         self.assertEqual(json.loads(text)["matches"][0]["min_um"], 0.08)
-        base = self.pdk / "verified"
+        base = cli.state(self.pdk) / "verified"
         path = base / "old/generated"
         path.mkdir(parents=True)
         (path / "manifest.json").write_text(json.dumps(load(self.req)))
@@ -211,10 +215,14 @@ class SDKTests(unittest.TestCase):
         tf = (output / "tech.tf").read_text()
         drf = (output / "display.drf").read_text()
         self.assertEqual(len(rows), len(spec["layers"]))
-        for layer, (g, d, color, fill) in tech["display"].items():
+        for layer, (g, d) in tech["display"].items():
             self.assertIn(f"{layer} drawing {g} {d}", rows)
-            self.assertIn(f"({layer} drawing opdk_{layer} ", tf)
-            self.assertIn(f"(display opdk_{layer} ", drf)
+            self.assertIn(
+                f"({layer} drawing opdk_5_other_dark_{len(layer)}_{layer}_drawing ", tf
+            )
+            self.assertIn(
+                f"(display opdk_5_other_dark_{len(layer)}_{layer}_drawing ", drf
+            )
         self.assertIn("VIA12 M1 M2", tf)
         self.assertIn("mfgGridResolution", tf)
         tech["display"]["V1"][:2] = tech["display"]["M1"][:2]

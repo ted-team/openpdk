@@ -1,0 +1,49 @@
+case,stimulus,expected
+model/nch.tt.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch.tt.spectre,model/tt.scs,0.000550692 A rel=1e-5 abs=3e-12
+model/nch.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch.ff.spectre,model/ff.scs,0.000628274 A rel=1e-5 abs=3e-12
+model/nch.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch.ss.spectre,model/ss.scs,0.000469248 A rel=1e-5 abs=3e-12
+model/pch.tt.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch.tt.spectre,model/tt.scs,-0.000230733 A rel=1e-5 abs=3e-12
+model/pch.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch.ff.spectre,model/ff.scs,-0.000265366 A rel=1e-5 abs=3e-12
+model/pch.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch.ss.spectre,model/ss.scs,-0.000192316 A rel=1e-5 abs=3e-12
+model/nch_lvt.tt.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch_lvt.tt.spectre,model/tt.scs,0.000617401 A rel=1e-5 abs=3e-12
+model/nch_lvt.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch_lvt.ff.spectre,model/ff.scs,0.000690534 A rel=1e-5 abs=3e-12
+model/nch_lvt.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch_lvt.ss.spectre,model/ss.scs,0.000535654 A rel=1e-5 abs=3e-12
+model/pch_lvt.tt.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch_lvt.tt.spectre,model/tt.scs,-0.000264918 A rel=1e-5 abs=3e-12
+model/pch_lvt.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch_lvt.ff.spectre,model/ff.scs,-0.000297699 A rel=1e-5 abs=3e-12
+model/pch_lvt.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch_lvt.ss.spectre,model/ss.scs,-0.000223097 A rel=1e-5 abs=3e-12
+model/nch_hvt.tt.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch_hvt.tt.spectre,model/tt.scs,0.00048484 A rel=1e-5 abs=3e-12
+model/nch_hvt.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch_hvt.ff.spectre,model/ff.scs,0.0005663 A rel=1e-5 abs=3e-12
+model/nch_hvt.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch_hvt.ss.spectre,model/ss.scs,0.000404183 A rel=1e-5 abs=3e-12
+model/pch_hvt.tt.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch_hvt.tt.spectre,model/tt.scs,-0.000197977 A rel=1e-5 abs=3e-12
+model/pch_hvt.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch_hvt.ff.spectre,model/ff.scs,-0.000234011 A rel=1e-5 abs=3e-12
+model/pch_hvt.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch_hvt.ss.spectre,model/ss.scs,-0.000162894 A rel=1e-5 abs=3e-12
+model/rpoly.tt.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/rpoly.tt.spectre,model/tt.scs,400 ohm rel=1e-5 abs=3e-12
+model/rpoly.ff.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/rpoly.ff.spectre,model/ff.scs,360 ohm rel=1e-5 abs=3e-12
+model/rpoly.ss.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/rpoly.ss.spectre,model/ss.scs,440 ohm rel=1e-5 abs=3e-12
+model/mom.tt.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/mom.tt.spectre,model/tt.scs,2.16 fF rel=1e-5 abs=3e-12
+model/mom.ff.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/mom.ff.spectre,model/ff.scs,2.16 fF rel=1e-5 abs=3e-12
+model/mom.ss.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/mom.ss.spectre,model/ss.scs,2.16 fF rel=1e-5 abs=3e-12

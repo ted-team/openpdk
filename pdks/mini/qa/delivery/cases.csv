@@ -1,0 +1,4 @@
+case,stimulus,expected
+delivery/reopen,cds.lib INCLUDE + libInit.il,all PCells and stop views
+delivery/manual,audit manual and SVG,no missing entries
+delivery/source,ZIP install + rebuild,same content

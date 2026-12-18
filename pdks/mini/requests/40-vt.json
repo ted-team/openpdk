@@ -1,9 +1,0 @@
-{
-  "goal": "增加 LVT/HVT NMOS 和 PMOS，通过标记层区分，验证延迟排序",
-  "source": "原创流程示例，未标定",
-  "layers": ["LVT","HVT"],
-  "mos": {
-    "lvt":{"marker":"LVT","vto":0.25},
-    "hvt":{"marker":"HVT","vto":0.45}
-  }
-}

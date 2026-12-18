@@ -1,0 +1,33 @@
+case,stimulus,expected
+symbol/nch.symbol,OA terminals and CDF termOrder,D G S B
+symbol/nch.spectre,OA terminals and CDF termOrder,D G S B
+symbol/nch.auCdl,OA terminals and CDF termOrder,D G S B
+symbol/nch.auLvs,OA terminals and CDF termOrder,D G S B
+symbol/pch.symbol,OA terminals and CDF termOrder,D G S B
+symbol/pch.spectre,OA terminals and CDF termOrder,D G S B
+symbol/pch.auCdl,OA terminals and CDF termOrder,D G S B
+symbol/pch.auLvs,OA terminals and CDF termOrder,D G S B
+symbol/nch_lvt.symbol,OA terminals and CDF termOrder,D G S B
+symbol/nch_lvt.spectre,OA terminals and CDF termOrder,D G S B
+symbol/nch_lvt.auCdl,OA terminals and CDF termOrder,D G S B
+symbol/nch_lvt.auLvs,OA terminals and CDF termOrder,D G S B
+symbol/pch_lvt.symbol,OA terminals and CDF termOrder,D G S B
+symbol/pch_lvt.spectre,OA terminals and CDF termOrder,D G S B
+symbol/pch_lvt.auCdl,OA terminals and CDF termOrder,D G S B
+symbol/pch_lvt.auLvs,OA terminals and CDF termOrder,D G S B
+symbol/nch_hvt.symbol,OA terminals and CDF termOrder,D G S B
+symbol/nch_hvt.spectre,OA terminals and CDF termOrder,D G S B
+symbol/nch_hvt.auCdl,OA terminals and CDF termOrder,D G S B
+symbol/nch_hvt.auLvs,OA terminals and CDF termOrder,D G S B
+symbol/pch_hvt.symbol,OA terminals and CDF termOrder,D G S B
+symbol/pch_hvt.spectre,OA terminals and CDF termOrder,D G S B
+symbol/pch_hvt.auCdl,OA terminals and CDF termOrder,D G S B
+symbol/pch_hvt.auLvs,OA terminals and CDF termOrder,D G S B
+symbol/rpoly.symbol,OA terminals and CDF termOrder,A B
+symbol/rpoly.spectre,OA terminals and CDF termOrder,A B
+symbol/rpoly.auCdl,OA terminals and CDF termOrder,A B
+symbol/rpoly.auLvs,OA terminals and CDF termOrder,A B
+symbol/mom.symbol,OA terminals and CDF termOrder,A B
+symbol/mom.spectre,OA terminals and CDF termOrder,A B
+symbol/mom.auCdl,OA terminals and CDF termOrder,A B
+symbol/mom.auLvs,OA terminals and CDF termOrder,A B

@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 pdks/*/builds/
+pdks/*/verified/
+pdks/*/audit.json
+pdks/*/*-manual.zip

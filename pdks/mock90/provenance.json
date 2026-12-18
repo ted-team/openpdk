@@ -1,0 +1,7 @@
+{
+  "pdk": "mock90",
+  "scope": "local-evaluation",
+  "origin": "Original simplified two-metal kit with independent BSIM4 parameters fitted to local circuit observations. No external model cards, rules or simulation traces included.",
+  "definition_sha256": "6ddd6367c9dfc42d15f949bf51bbe708e3ce2124217791af96f3661d063b37e1",
+  "redistribution": "Unreviewed. Excluded from mini distribution."
+}

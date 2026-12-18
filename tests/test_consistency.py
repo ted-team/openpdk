@@ -1,4 +1,4 @@
-import shutil
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -45,12 +45,12 @@ class ConsistencyTests(unittest.TestCase):
                 "@pdk",
                 "inventory",
             ),
-            ("ff.model", ".model pch_lvt ", ".model pch ", "pch_lvt", "model.ff"),
+            ("ff.sp", ".model pch_lvt ", ".model pch ", "pch_lvt", "model.ff"),
             ("ss.sp", "nch nmos", "nch pmos", "nch", "model.ss"),
             ("tt.scs", "nfinger=4", "nfinger=5", "mom", "model.tt"),
             ("tt.scs", 'include "tt.sp"', 'include "ss.sp"', "pch_hvt", "model.tt"),
             ("tech.tf", "minSpacing", "minWidth", "@tech", "tech"),
-            ("display.drf", "opdk_M2", "opdk_M1", "@tech", "display"),
+            ("display.drf", "_2_M2_drawing", "_2_M1_drawing", "@tech", "display"),
             ("layermap", "M1 drawing", "M1 label", "@tech", "layermap"),
         ]:
             with self.subTest(file=file, key=key):
@@ -76,7 +76,9 @@ class ConsistencyTests(unittest.TestCase):
     def test_optional_modules(self):
         requests = self.folder / "requests"
         requests.mkdir()
-        shutil.copy(self.source / "00-base.json", requests)
+        (requests / "00-base.json").write_text(
+            json.dumps(self.spec["history"]["00-base.json"])
+        )
         self.spec = load(requests)
         self.folder = self.folder / "base"
         generate(self.spec, "probe", self.folder)

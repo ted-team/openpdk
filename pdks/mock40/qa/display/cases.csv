@@ -1,0 +1,13 @@
+case,stimulus,expected
+display/OD.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_2_OD_drawing
+display/PO.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_2_PO_drawing
+display/CT.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_2_CT_drawing
+display/M1.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_2_M1_drawing
+display/NW.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_2_NW_drawing
+display/RES.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_3_RES_drawing
+display/LVT.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_3_LVT_drawing
+display/HVT.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_3_HVT_drawing
+display/M2.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_2_M2_drawing
+display/MOM.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_3_MOM_drawing
+display/V1.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_2_V1_drawing
+display/M1.pin,libInit.il / drGetPacket,opdk_6_mock40_dark_2_M1_pin

@@ -1,0 +1,180 @@
+"""Mini's bundled five-transistor OTA acceptance case."""
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+from .spec import check, supply
+
+BASE = "qa/e2e/ota5t"
+FILES = "README.md build.py cds.lib layout.svg ota5.pex.sp ota5.sp pex.py results.json schematic.svg verification.json verify.py".split()
+NATIVE = {
+    BASE + "/" + rel
+    for rel in (
+        "ota5.gds",
+        "mini_ota/.oalib",
+        "mini_ota/data.dm",
+        "mini_ota/ota5/layout/layout.oa",
+        "mini_ota/ota5/layout/master.tag",
+        "mini_ota/ota5/schematic/sch.oa",
+        "mini_ota/ota5/schematic/master.tag",
+        "mini_ota/ota5/schematic/data.dm",
+    )
+}
+ROOT = Path(__file__).resolve().parents[1]
+DIGEST = "450cd07db6e9d9c69e1f91781b6f6195caa405e250f88a831ca3ded9d0c4c4e4"
+
+
+def templates():
+    # The checked-in example itself is the single source for exported kits.
+    result = {}
+    digest = hashlib.sha256()
+    for name in FILES:
+        path = ROOT / "pdks/mini" / BASE / name
+        check(path.is_file() and path.resolve() == path, "missing OTA input " + name)
+        data = path.read_bytes()
+        digest.update(name.encode() + b"\0" + data + b"\0")
+        result["e2e/ota5t/" + name] = data.decode()
+    check(digest.hexdigest() == DIGEST, "stale OTA inputs")
+    return result
+
+
+def run(pdk, work):
+    case = pdk / BASE
+    output = work / "ota5t"
+    cmd = [sys.executable, "-B", str(case / "verify.py"), "--output", str(output)]
+    if (case / "mini_ota").is_dir():
+        cmd.append("--saved")
+    log = work / "ota5t.log"
+    print("QA e2e/ota5t", log, flush=True)
+    with log.open("w") as f:
+        proc = subprocess.run(
+            cmd,
+            cwd=work,
+            env=dict(os.environ, OPENPDK_SDK=str(ROOT)),
+            stdout=f,
+            stderr=subprocess.STDOUT,
+            timeout=1200,
+        )
+    check(proc.returncode == 0, "OTA5T failed: " + str(log))
+    return json.loads((output / "verification.json").read_text())
+
+
+def checks(add, spec, result):
+    def case(name, stimulus, expected, ok):
+        add("e2e", "ota5t/" + name, stimulus, expected, ok)
+
+    case(
+        "drc",
+        "OA layout / Stream / Calibre",
+        "all rules clean",
+        result.get("drc") == {key.upper(): 0 for key in spec["rules"]},
+    )
+    case("lvs", "SI auLvs / Calibre", "CORRECT", result.get("lvs") == "CORRECT")
+    pex = result.get("pex", {})
+    nets = pex.get("nets", {})
+    case(
+        "pex",
+        "Calibre xRC",
+        "8 nets, matched inputs, C within 0.1% of GDS",
+        len(nets) == 8
+        and set("INP INN OUT VDD VSS VBIAS".split()) <= nets.keys()
+        and nets["INP"] == nets["INN"]
+        and pex.get("total_ff", 0) > 0
+        and math.isclose(
+            pex["total_ff"], pex.get("area_estimate_ff", 0), rel_tol=0.001
+        ),
+    )
+    for c in spec["corners"]:
+        pre = result.get("pre", {}).get(c, {})
+        post = result.get("post", {}).get(c, {})
+        target = spec["benchmarks"][c]
+        case(
+            c,
+            "Spectre pre/post 1 pF, virtual body ties",
+            "pre vs baseline: gain ±0.5 dB, UGF/Idd ±5%, output ±15 mV. Post: gain delta <1 dB, UGF drop <5%, output shift <100 mV",
+            all(
+                m.get("gain_dB", 0)
+                > (target["gain_dB"] - 1.5 if spec["testbench"] else 30)
+                and m.get("unity_MHz", 0) > 1
+                and 0.4 < m.get("vout_V", 0) < supply(spec) - 0.2
+                and m.get("idd_uA", 0) > 0
+                and m.get("dc_gain", 0) > 0
+                for m in (pre, post)
+            )
+            and abs(pre["gain_dB"] - target["gain_dB"]) < 0.5
+            and abs(pre["vout_V"] - target["vout_V"]) < 0.015
+            and all(abs(pre[k] / target[k] - 1) < 0.05 for k in ("idd_uA", "unity_MHz"))
+            and abs(post["gain_dB"] - pre["gain_dB"]) < 1
+            and 0.95 < post["unity_MHz"] / pre["unity_MHz"] < 1
+            and abs(post["vout_V"] - pre["vout_V"]) < 0.1,
+        )
+    ctl = result.get("controls", {})
+    case(
+        "narrow",
+        "M1 width 0.2 um",
+        "M1.W violation",
+        ctl.get("m1_width_rejected") is True,
+    )
+    case(
+        "wrong_w",
+        "M1 transistor W=3 um",
+        "property mismatch",
+        ctl.get("mos_width_rejected") is True,
+    )
+    case(
+        "extra_m2",
+        "OUT +1 um M2",
+        "+0.12 fF",
+        math.isclose(ctl.get("extra_m2_out_delta_ff", 0), 0.12, abs_tol=0.0001),
+    )
+    case(
+        "small_r",
+        "TT R=0.1 mohm",
+        "DC output within 1 mV of schematic",
+        abs(
+            result.get("small_R_tt_vout_V", {}).get("ALL", -1)
+            - result.get("pre", {}).get("tt", {}).get("vout_V", 1)
+        )
+        < 0.001,
+    )
+
+
+def mock_templates(lib, spec):
+    """Reuse the project-owned 5T fixture, never mini's measured outputs."""
+    vdd = supply(spec)
+    bench = spec["testbench"]
+    bias = bench.get("bias_V", 0.65)
+    cm = bench.get("cm_V", 1.05)
+    floor = (
+        min(v["gain_dB"] for v in spec["benchmarks"].values()) - 1.5 if bench else 30
+    )
+    result = {}
+    for name, text in templates().items():
+        if name.endswith((".json", "README.md", "ota5.pex.sp")):
+            continue
+        text = text.replace("mini", lib).replace("MINI", lib.upper())
+        if name.endswith("verify.py"):
+            for before, after in [
+                ("a > 30", f"a > {floor:g}"),
+                ("dc=1.2", f"dc={vdd:g}"),
+                ("dc=0.55", f"dc={bias:g}"),
+                ("dc=0.8 mag", f"dc={cm:g} mag"),
+                ("start=0.7999 stop=0.8001", f"start={cm-.0001:g} stop={cm+.0001:g}"),
+                ("0.4 < v < 1 and", f"0.4 < v < {vdd-.2:g} and"),
+            ]:
+                check(before in text, "OTA template mismatch " + before)
+                text = text.replace(before, after)
+        result[name] = text
+    result[
+        "e2e/ota5t/README.md"
+    ] = f"""# {lib}_ota / ota5
+
+从此目录执行 `python3 verify.py`。独立交付树先将 OPENPDK_SDK 指向同版 SDK 根目录。核对 [原理图](schematic.svg)、[版图](layout.svg) 和 [引脚顺序](ota5.sp)。图示沿用同几何的 mini 测例，实机重新生成独立 OA 库和 GDS。
+
+{vdd:g} V 供电，输入共模 {cm:g} V，尾管偏置 {bias:g} V，1 pF 负载，27 °C。门禁要求 TT、SS、FF 前后仿满足 [cases.csv](cases.csv)。在工作目录查看 verification.json、layout.gds、ota5.pex.sp 及报告。xRC 仅覆盖互连，在仿真副本显式补接虚拟体端。结果用于流程回归，不代表真实运放增益、相位裕量或制造签核。
+"""
+    return result

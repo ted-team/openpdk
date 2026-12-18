@@ -1,0 +1,258 @@
+"""Fold ordered, additive requests into one validated PDK definition."""
+import json
+import math
+import re
+
+
+def check(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def identifier(s):
+    check(
+        isinstance(s, str) and re.fullmatch("[A-Za-z][A-Za-z0-9_]{0,39}", s),
+        f"invalid identifier {s!r}",
+    )
+    return s
+
+
+def number(v):
+    check(type(v) in (float, int) and math.isfinite(v), f"invalid number {v!r}")
+    return v
+
+
+def model(polarity, vt):
+    return polarity + "ch" + ("" if vt == "svt" else "_" + vt)
+
+
+def local_mock(lib):
+    return lib in {"mock180", "mock130", "mock90", "mock65", "mock40", "mock28"}
+
+
+def supply(spec):
+    return spec["corners"]["tt"].get("vdd", 1.2)
+
+
+def mos_values(pol, device, c):
+    sign = 1 if pol == "n" else -1
+    v = device["vto"] + c["dv"]
+    p = c["bsim4"][pol]
+    return dict(
+        level=54,
+        cg_p=c["cg_p"],
+        vth0_V=sign * (v + p["offset"]),
+        vdd_V=c["vdd"],
+        **{key: c[key] for key in ("toxe_nm", "dlc_nm") if key in c},
+        **p["params"],
+    )
+
+
+def mos_card(name, pol, d, c):
+    m = mos_values(pol, d, c)
+    line = f".model {name} {pol}mos level={m['level']}"
+    return (
+        line
+        + f" version=4.8.1 toxe={c.get('toxe_nm',4.2):g}n tnom=27 vth0={m['vth0_V']:g}"
+        + f" u0={m['u0']:g} vsat={m['vsat']:g} ua={m['ua_nm']*1e-9:g} ub={m['ub_e18']*1e-18:g}"
+        + f" rdsw={m['rdsw']:g} lint={m['lint_nm']*1e-9:g} voff={m['voff']:g} nfactor={m['nfactor']:g}"
+        + f" eta0={m['eta0']:g} dsub={m['dsub']:g} pclm={m['pclm']:g} pvag={m['pvag']:g} pdiblc1=0 pdiblc2={m['pdiblc2']:g}"
+        + f" k1=0.5 k2=-0.02 dvt0=0 dvt0w=0 k3=0 w0=2u lvth0={m['lvth0']:g} delta={m['delta']:g}"
+        + f" lpe0=0 xj=0.1u cgso={m['cg_p']:g}p cgdo={m['cg_p']:g}p"
+        + (f" cf=0 dlc={c['dlc_nm']:g}n" if "dlc_nm" in c else "")
+    )
+
+
+def validate_bsim4(c):
+    check(
+        number(c["vdd"]) in (0.9, 1.1, 1.2, 1.8) and set(c["bsim4"]) == {"n", "p"},
+        "unsupported supply or missing BSIM4 pair",
+    )
+    fields = set(
+        "u0 vsat ua_nm ub_e18 rdsw lint_nm voff nfactor eta0 dsub pclm pdiblc2 lvth0 delta pvag".split()
+    )
+    for p in c["bsim4"].values():
+        check(
+            set(p) == {"offset", "params", "spectre"}
+            and abs(number(p["offset"])) < 0.2,
+            "BSIM4 fields",
+        )
+        m = p["params"]
+        check(
+            set(m) == fields and all(math.isfinite(number(v)) for v in m.values()),
+            "BSIM4 parameters",
+        )
+        check(
+            0 <= m["lint_nm"] < 90
+            and min(m[k] for k in ("u0", "vsat", "nfactor", "pclm", "delta")) > 0,
+            "BSIM4 range",
+        )
+        row = p["spectre"]
+        check(
+            set(row) == {"ion_uA"}
+            and set(row["ion_uA"]) == {"svt", "lvt", "hvt"}
+            and all(number(v) > 0 for v in row["ion_uA"].values()),
+            "BSIM4 regression anchors",
+        )
+
+
+def inputs(folder):
+    """An example ships one ordered definition. Development trees use separate files."""
+    definition = folder.parent / "pdk.json"
+    if definition.is_file():
+        modules = json.loads(definition.read_text())
+        check(isinstance(modules, dict), "expected a map of PDK modules")
+        for i, (name, body) in enumerate(modules.items()):
+            yield folder / f"{10*i:02}-{identifier(name)}.json", body
+    for path in sorted(folder.glob("*.json")):
+        yield path, json.loads(path.read_text())
+
+
+def load(folder):
+    spec = dict(
+        benchmarks={},
+        testbench={},
+        schematic={},
+        technology={},
+        layers=[],
+        rules={},
+        corners={},
+        mos={},
+        resistors={},
+        capacitors={},
+    )
+    history = {}
+    for f, req in inputs(folder):
+        check(f.name not in history, "duplicate module " + f.name)
+        history[f.name] = req
+        check(
+            all(
+                isinstance(req.get(k), str) and req[k].strip()
+                for k in ("goal", "source")
+            ),
+            f"{f}: goal/source required",
+        )
+        for group, items in req.items():
+            if group in ("goal", "source"):
+                continue
+            check(group in spec, f"unknown module {group}")
+            if group == "layers":
+                check(isinstance(items, list), "expected layer list")
+                spec[group].extend(items)
+            else:
+                check(isinstance(items, dict), group)
+                for name, item in items.items():
+                    if group == "technology" and name in ("display", "routes", "vias"):
+                        check(isinstance(item, dict), name)
+                        rows = spec[group].setdefault(name, {})
+                        check(
+                            not rows.keys() & item.keys(),
+                            f"duplicate technology.{name}",
+                        )
+                        rows.update(item)
+                        continue
+                    check(name not in spec[group], f"duplicate {group}.{name}")
+                    spec[group][name] = item
+    layers = spec["layers"]
+    check(layers[:5] == ["OD", "PO", "CT", "M1", "NW"], "base layer order")
+    check(
+        len(set(layers)) == len(layers) and len(layers) <= 100,
+        "layer collision or limit",
+    )
+    for layer in layers:
+        check(identifier(layer).isupper(), layer)
+    check("tt" in spec["corners"] and "svt" in spec["mos"], "tt and svt required")
+    bench = spec["testbench"]
+    if bench:
+        check(
+            set(bench) == {"ring_l_um", "bias_V", "cm_V"}
+            and spec["rules"]["PO.W"][-1] <= number(bench["ring_l_um"]) <= 0.2
+            and 0 < number(bench["bias_V"]) < number(bench["cm_V"]) < supply(spec),
+            "invalid circuit testbench",
+        )
+    for corner, row in spec["benchmarks"].items():
+        check(
+            corner in spec["corners"]
+            and set(row) == {"f5", "f20", "gain_dB", "unity_MHz", "idd_uA", "vout_V"}
+            and all(number(value) > 0 for value in row.values())
+            and row["f5"] > row["f20"],
+            "invalid circuit benchmark",
+        )
+    check(set(spec["mos"]) <= {"svt", "lvt", "hvt"}, "unsupported threshold variant")
+    names = set()
+    markers = set(layers[:5])
+    for group in ("mos", "resistors", "capacitors", "corners"):
+        for key, d in spec[group].items():
+            check(identifier(key).islower(), key)
+            if group == "corners":
+                check(
+                    set(d) - {"toxe_nm", "dlc_nm"}
+                    == {"vdd", "dv", "cg_p", "bsim4", "r"}
+                    and 0.5 <= number(d.get("toxe_nm", 4.2)) <= 10
+                    and 0
+                    <= number(d.get("dlc_nm", 0))
+                    < 500 * spec["rules"]["PO.W"][-1]
+                    and number(d["r"]) > 0
+                    and 0 < number(d["cg_p"]) < 10000,
+                    "expected BSIM4 corner " + key,
+                )
+                number(d["dv"])
+                validate_bsim4(d)
+                check(d["vdd"] == supply(spec), "mixed supply voltages")
+                continue
+            is_mos = group == "mos"
+            field = "vto" if is_mos else "sheet"
+            if group == "capacitors":
+                field = "edge_ff_um"
+                check(
+                    "M2" in layers and d["marker"] != "M2",
+                    "MOM requires M2 and a marker",
+                )
+            check(set(d) == {"marker", field} and number(d[field]) > 0, key)
+            marker = d["marker"]
+            if is_mos and key == "svt":
+                check(marker is None, "svt must be unmarked")
+            else:
+                check(
+                    marker in layers and marker not in markers, f"bad marker {marker}"
+                )
+                markers.add(marker)
+            if is_mos:
+                for c in spec["corners"].values():
+                    for pol in "np":
+                        offset = c["bsim4"][pol]["offset"]
+                        check(
+                            0 < d[field] + number(c["dv"]) + offset < supply(spec),
+                            "Vt outside supply",
+                        )
+            for name in [model(p, key) for p in "np"] if is_mos else [key]:
+                check(
+                    name not in names and not name.startswith(("inv_", "test_")),
+                    f"cell collision {name}",
+                )
+                names.add(name)
+    for key, r in spec["rules"].items():
+        check(
+            isinstance(r, list)
+            and len(r) >= 3
+            and r[0] in ("width", "spacing", "enclosure"),
+            key,
+        )
+        check(
+            len(r) == (4 if r[0] == "enclosure" else 3)
+            and all(layer in layers for layer in r[1:-1])
+            and number(r[-1]) >= 0.001,
+            key,
+        )
+        check(r[0] != "enclosure" or r[1] != r[2], key)
+    if spec["schematic"]:
+        check(
+            list(spec["schematic"]) == ["enabled"]
+            and spec["schematic"]["enabled"] is True,
+            "schematic requires enabled=true",
+        )
+    if spec["technology"]:
+        from .technology import resolve
+
+        resolve(spec)
+    return dict(spec, history=history)

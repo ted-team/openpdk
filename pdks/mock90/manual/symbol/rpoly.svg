@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="300" viewBox="0 0 700 300" data-id="rpoly">
+<title>rpoly · OA symbol</title>
+<rect width="700" height="300" rx="12" fill="#f4f8fc"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#142f49">
+<text x="365" y="92" font-size="26" font-weight="bold">rpoly</text>
+<text x="365" y="126" font-size="16">A · B</text>
+<path d="M365 149h260" stroke="#bacfdf"/>
+<text x="365" y="181" font-size="16">CDF defaults</text>
+<text x="365" y="211" font-size="18">w = 1 µm     l = 4 µm</text>
+<polyline points="175,50 175,87.5 150,100 200,125 150,150 200,175 150,200 175,212.5 175,250" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="175" cy="50" r="6" fill="#087c80"/>
+<text x="175" y="32" text-anchor="middle" font-size="18">A</text>
+<circle cx="175" cy="250" r="6" fill="#087c80"/>
+<text x="175" y="280" text-anchor="middle" font-size="18">B</text>
+</g></svg>

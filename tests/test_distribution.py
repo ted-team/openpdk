@@ -22,8 +22,24 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(self.result["license"], "MIT")
         self.assertTrue((self.tree / dist.SCRIPT).stat().st_mode & 0o111)
         self.assertFalse((self.tree / "pdks/mini/verified").exists())
+        self.assertFalse((self.tree / "pdks/mini/mini/tech.db").exists())
+        self.assertTrue((self.tree / "pdks/mini/mini/libInit.il").is_file())
+        self.assertTrue((self.tree / "pdks/mini/skill/pcell/mom.il").is_file())
+        for name in (
+            "run.py",
+            "model/tt.scs",
+            "pcell/array.il",
+            "design/fixtures.il",
+            "pex/cases.csv",
+        ):
+            self.assertTrue((self.tree / "pdks/mini/qa" / name).is_file())
         with self.assertRaises(ValueError):
             dist.install(self.archive, self.tree)
+        case = self.tree / "pdks/mini/qa/e2e/ota5t"
+        self.assertTrue((case / "verify.py").is_file())
+        self.assertTrue((case / "cases.csv").is_file())
+        self.assertFalse((case / "mini_ota").exists())
+        self.assertFalse((case / "ota5.gds").exists())
         second = self.base / "again.zip"
         (self.tree / "private.log").write_text("local")
         dist.package(self.tree, self.tree / "pdks/mini", second)
@@ -45,12 +61,12 @@ class DistributionTests(unittest.TestCase):
         reject()
         script.unlink()
         script.write_bytes(old)
-        src = self.tree / "pdks/mini/requests/00-base.json"
+        src = self.tree / "pdks/mini/pdk.json"
         src.write_text(src.read_text() + " ")
         reject()
         policy = self.tree / dist.PROVENANCE
         obj = json.loads(policy.read_bytes())
-        obj["requests"][src.name]["sha256"] = dist.sha256(src.read_bytes()).hexdigest()
+        obj["definition_sha256"] = dist.sha256(src.read_bytes()).hexdigest()
         policy.write_text(json.dumps(obj))
         reject()
 

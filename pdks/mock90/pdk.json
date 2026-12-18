@@ -1,0 +1,463 @@
+{
+  "base": {
+    "goal": "90 nm，1.2 V 平面 CMOS，标准阈值器件与两层布线",
+    "source": "原创 BSIM4 教学模型，低高阈值按假设偏移。按本机仿真的器件与电路行为校准。",
+    "layers": [
+      "OD",
+      "PO",
+      "CT",
+      "M1",
+      "NW"
+    ],
+    "mos": {
+      "svt": {
+        "marker": null,
+        "vto": 0.4
+      }
+    },
+    "corners": {
+      "tt": {
+        "cg_p": 97.6398,
+        "dv": 0.0,
+        "vdd": 1.2,
+        "bsim4": {
+          "n": {
+            "offset": -0.051423,
+            "params": {
+              "u0": 465.376,
+              "vsat": 33901.8,
+              "ua_nm": 0.45,
+              "ub_e18": 0.700537,
+              "rdsw": 90.0,
+              "lint_nm": 0.0,
+              "voff": -0.132604,
+              "nfactor": 1.8,
+              "eta0": 0.01,
+              "dsub": 1.4,
+              "pclm": 3.89376,
+              "pvag": 0.0,
+              "pdiblc2": 0.00778751,
+              "lvth0": 0.00474803,
+              "delta": 0.01
+            },
+            "spectre": {
+              "ion_uA": {
+                "svt": 550.6924,
+                "hvt": 484.83985,
+                "lvt": 617.40111
+              }
+            }
+          },
+          "p": {
+            "offset": -0.0981536,
+            "params": {
+              "u0": 152.714,
+              "vsat": 21207.6,
+              "ua_nm": 1.15,
+              "ub_e18": 0.700537,
+              "rdsw": 90.0,
+              "lint_nm": 0.0,
+              "voff": -0.132604,
+              "nfactor": 1.8,
+              "eta0": 0.01,
+              "dsub": 1.4,
+              "pclm": 3.89376,
+              "pvag": 0.0,
+              "pdiblc2": 0.00778751,
+              "lvth0": -0.00773844,
+              "delta": 0.01
+            },
+            "spectre": {
+              "ion_uA": {
+                "svt": 230.73289,
+                "hvt": 197.97675,
+                "lvt": 264.91772
+              }
+            }
+          }
+        },
+        "toxe_nm": 2.4,
+        "dlc_nm": 15.0,
+        "r": 1.0
+      }
+    },
+    "rules": {
+      "OD.W": [
+        "width",
+        "OD",
+        0.5
+      ],
+      "PO.W": [
+        "width",
+        "PO",
+        0.09
+      ],
+      "CT.W": [
+        "width",
+        "CT",
+        0.19
+      ],
+      "M1.W": [
+        "width",
+        "M1",
+        0.3
+      ],
+      "NW.W": [
+        "width",
+        "NW",
+        0.5
+      ],
+      "M1.S": [
+        "spacing",
+        "M1",
+        0.15
+      ]
+    }
+  },
+  "resistor": {
+    "goal": "增加双端条形电阻，验证两个长宽比的阻值",
+    "source": "原创矩形测试结构，方阻为假设值",
+    "layers": [
+      "RES"
+    ],
+    "resistors": {
+      "rpoly": {
+        "marker": "RES",
+        "sheet": 100
+      }
+    },
+    "rules": {
+      "RES.W": [
+        "width",
+        "RES",
+        0.4
+      ]
+    }
+  },
+  "enclosure": {
+    "goal": "金属对接触孔四边至少包围 0.08 微米",
+    "source": "原创测试限制",
+    "rules": {
+      "M1.ENC.CT": [
+        "enclosure",
+        "M1",
+        "CT",
+        0.08
+      ]
+    }
+  },
+  "corners": {
+    "goal": "快慢角覆盖全部器件，比较传播延迟和电阻",
+    "source": "独立合成快慢角与等效栅重叠电容，非统计模型",
+    "corners": {
+      "ff": {
+        "cg_p": 91.2875,
+        "dv": 0.0,
+        "vdd": 1.2,
+        "bsim4": {
+          "n": {
+            "offset": -0.0644605,
+            "params": {
+              "u0": 509.444,
+              "vsat": 30906.4,
+              "ua_nm": 0.45,
+              "ub_e18": 0.332526,
+              "rdsw": 90.0,
+              "lint_nm": 0.0,
+              "voff": -0.126677,
+              "nfactor": 1.8,
+              "eta0": 0.01,
+              "dsub": 1.4,
+              "pclm": 3.73545,
+              "pvag": 0.0,
+              "pdiblc2": 0.00747089,
+              "lvth0": -0.0031745,
+              "delta": 0.01
+            },
+            "spectre": {
+              "ion_uA": {
+                "svt": 628.2744,
+                "hvt": 566.3004,
+                "lvt": 690.53384
+              }
+            }
+          },
+          "p": {
+            "offset": -0.113744,
+            "params": {
+              "u0": 141.98,
+              "vsat": 18601.7,
+              "ua_nm": 1.15,
+              "ub_e18": 0.332526,
+              "rdsw": 90.0,
+              "lint_nm": 0.0,
+              "voff": -0.126677,
+              "nfactor": 1.8,
+              "eta0": 0.01,
+              "dsub": 1.4,
+              "pclm": 3.73545,
+              "pvag": 0.0,
+              "pdiblc2": 0.00747089,
+              "lvth0": 0.00148766,
+              "delta": 0.01
+            },
+            "spectre": {
+              "ion_uA": {
+                "svt": 265.36597,
+                "hvt": 234.01142,
+                "lvt": 297.69856
+              }
+            }
+          }
+        },
+        "toxe_nm": 2.4,
+        "dlc_nm": 15.0,
+        "r": 0.9
+      },
+      "ss": {
+        "cg_p": 97.6603,
+        "dv": 0.0,
+        "vdd": 1.2,
+        "bsim4": {
+          "n": {
+            "offset": -0.0287427,
+            "params": {
+              "u0": 436.426,
+              "vsat": 35002.7,
+              "ua_nm": 0.45,
+              "ub_e18": 0.874585,
+              "rdsw": 90.0,
+              "lint_nm": 0.0,
+              "voff": -0.14095,
+              "nfactor": 1.8,
+              "eta0": 0.01,
+              "dsub": 1.4,
+              "pclm": 3.8781,
+              "pvag": 0.0,
+              "pdiblc2": 0.0077562,
+              "lvth0": 0.00999882,
+              "delta": 0.01
+            },
+            "spectre": {
+              "ion_uA": {
+                "svt": 469.24774,
+                "hvt": 404.18288,
+                "lvt": 535.65415
+              }
+            }
+          },
+          "p": {
+            "offset": -0.0722814,
+            "params": {
+              "u0": 155.711,
+              "vsat": 18516.4,
+              "ua_nm": 1.15,
+              "ub_e18": 0.874585,
+              "rdsw": 90.0,
+              "lint_nm": 0.0,
+              "voff": -0.14095,
+              "nfactor": 1.8,
+              "eta0": 0.01,
+              "dsub": 1.4,
+              "pclm": 3.8781,
+              "pvag": 0.0,
+              "pdiblc2": 0.0077562,
+              "lvth0": -0.0112457,
+              "delta": 0.01
+            },
+            "spectre": {
+              "ion_uA": {
+                "svt": 192.31593,
+                "hvt": 162.89442,
+                "lvt": 223.09671
+              }
+            }
+          }
+        },
+        "toxe_nm": 2.4,
+        "dlc_nm": 15.0,
+        "r": 1.1
+      }
+    },
+    "benchmarks": {
+      "tt": {
+        "vout_V": 0.72291,
+        "idd_uA": 40.572,
+        "gain_dB": 23.262,
+        "unity_MHz": 36.697,
+        "f5": 4.0434,
+        "f20": 1.7404
+      },
+      "ss": {
+        "vout_V": 0.7243,
+        "idd_uA": 27.433,
+        "gain_dB": 24.221,
+        "unity_MHz": 28.083,
+        "f5": 3.328,
+        "f20": 1.4185
+      },
+      "ff": {
+        "vout_V": 0.71932,
+        "idd_uA": 57.149,
+        "gain_dB": 22.211,
+        "unity_MHz": 45.754,
+        "f5": 4.8128,
+        "f20": 2.0943
+      }
+    },
+    "testbench": {
+      "ring_l_um": 0.1,
+      "bias_V": 0.55,
+      "cm_V": 0.8
+    }
+  },
+  "vt": {
+    "goal": "增加 LVT/HVT NMOS 和 PMOS，通过标记层区分，验证延迟排序",
+    "source": "原创 BSIM4 教学模型，低高阈值按假设偏移。按本机仿真的器件与电路行为校准。",
+    "layers": [
+      "LVT",
+      "HVT"
+    ],
+    "mos": {
+      "lvt": {
+        "marker": "LVT",
+        "vto": 0.32
+      },
+      "hvt": {
+        "marker": "HVT",
+        "vto": 0.48
+      }
+    }
+  },
+  "mom": {
+    "goal": "双端 MOM 电容，验证实际指长 l 和总指数量 m 对电容的影响",
+    "source": "原创单层示例，边缘电容系数是假设值，未标定",
+    "layers": [
+      "M2",
+      "MOM"
+    ],
+    "capacitors": {
+      "mom": {
+        "marker": "MOM",
+        "edge_ff_um": 0.2
+      }
+    },
+    "rules": {
+      "M2.W": [
+        "width",
+        "M2",
+        0.3
+      ]
+    }
+  },
+  "technology": {
+    "goal": "定义制造网格、GDS 映射、显示包与双层布线，并验证标准通孔及 GDS 往返",
+    "source": "mini 独立流程示例，映射、颜色与尺寸仅用于本库",
+    "layers": [
+      "V1"
+    ],
+    "rules": {
+      "M2.S": [
+        "spacing",
+        "M2",
+        0.2
+      ],
+      "V1.W": [
+        "width",
+        "V1",
+        0.2
+      ],
+      "V1.S": [
+        "spacing",
+        "V1",
+        0.2
+      ],
+      "M1.ENC.V1": [
+        "enclosure",
+        "M1",
+        "V1",
+        0.1
+      ],
+      "M2.ENC.V1": [
+        "enclosure",
+        "M2",
+        "V1",
+        0.1
+      ]
+    },
+    "technology": {
+      "dbu": 1000,
+      "grid_um": 0.005,
+      "display": {
+        "OD": [
+          1,
+          0
+        ],
+        "PO": [
+          2,
+          0
+        ],
+        "CT": [
+          3,
+          0
+        ],
+        "M1": [
+          10,
+          0
+        ],
+        "NW": [
+          5,
+          0
+        ],
+        "RES": [
+          20,
+          1
+        ],
+        "LVT": [
+          21,
+          1
+        ],
+        "HVT": [
+          22,
+          1
+        ],
+        "M2": [
+          12,
+          0
+        ],
+        "MOM": [
+          23,
+          1
+        ],
+        "V1": [
+          11,
+          0
+        ]
+      },
+      "routes": {
+        "M1": {
+          "direction": "horizontal",
+          "spacing": "M1.S"
+        },
+        "M2": {
+          "direction": "vertical",
+          "spacing": "M2.S"
+        }
+      },
+      "vias": {
+        "VIA12": {
+          "bottom": "M1",
+          "cut": "V1",
+          "top": "M2"
+        }
+      }
+    }
+  },
+  "schematic": {
+    "goal": "为全部原语生成带 CDF 的 OA 符号和停止视图，验证反相器与无源器件原理图",
+    "source": "原创符号和连线，调用本机 Cadence basic 引脚及原生网表工具",
+    "schematic": {
+      "enabled": true
+    }
+  }
+}

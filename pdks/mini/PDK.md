@@ -8,15 +8,20 @@
 
 ## 1. 工艺概览
 
+<!-- pdk:overview -->
 mini 用于在本机练习模拟 PDK 开发。它用简化平面 CMOS、单指器件和矩形互连，展示从 OA 版图到器件识别、寄生回标和前后仿的流程。建议先用反相器观察传播延迟，有无源器件时再用独立测试结构检查尺寸对电气量的影响。
 
 **使用边界**　示例采用原创假设参数，未对硅片数据标定，无对应商业制程和量产签核资格。几何单位为 µm，OA 参数填数字。SPICE 中 MOS 和电阻的尺寸带后缀 `u`。电容以 fF、阻值以 Ω 表示。
+<!-- /pdk -->
 
 <a id="sec-2"></a>
 
 ## 2. 安装与使用
 
-在项目根目录使用 Python 3.9 或更高版本。构建预览无需商业工具。完整回归需要可用的 Virtuoso 授权和 ngspice，已使用 IC6.1.8 与 ngspice 39 验证。
+<!-- pdk:usage -->
+[Calibre 使用说明](README.md#calibre-规则) 列出 [DRC](Calibre/drc/mini.drc)、[LVS](Calibre/lvs/mini.lvs) 和 [xRC](Calibre/rcx/mini.pex) 的输入和命令。完整门禁在工具中验证 14 条几何规则、10 个电路的 LVS 及 3 个参数反例，并提取反相器单层和跨层布线的 RC。xRC 采用合成金属方阻、对地面积电容及 V1 电阻，未标定耦合或工艺角。
+
+在项目根目录使用 Python 3.9 或更高版本。构建预览无需商业工具。完整回归需要可用的 Virtuoso 授权和 Spectre，已使用 IC6.1.8 与 Spectre 19.1 验证。
 
 ```bash
 python3 -m pdksdk check mini
@@ -26,17 +31,20 @@ python3 -m pdksdk test mini
 
 1. 在 build 输出中查看技术文件 `tech.tf`、PCell 定义 `build.il` 和各角的模型文件。
 2. 从 test 打印的工作目录启动 Virtuoso，由其中的 `cds.lib` 绑定 mini 库。打开 `inv_svt/layout`。修改参数后重新求值，检查接触位置和顶层连接。本库无 callback。
-3. 在同一目录用 `ngspice -b inv_svt_tt_pre.cir` 复跑标称角。自建测试台时只包含一个模型角，例如 `.include tt.model`。模型名与版图单元名一致。
+3. 在同一目录用 `spectre inv_svt_tt_pre.scs` 复跑标称角。自建测试台时只包含一个模型角，例如 `include "tt.scs"`。模型名与版图单元名一致。
 
-启用 Technology 模块的库还需要 `strmout`、`strmin` 和 KLayout 的 Python 模块 `klayout.db`。使用与库同版本的 `layermap` 和 `display.drf`。在构建目录启动 Virtuoso 时可在 CIW 执行 `drLoadDrf("display.drf" nil)` 加载显示资源。批处理已加载该文件。
+启用 Technology 模块的库还需要 `strmout`、`strmin` 和 KLayout 的 Python 模块 `klayout.db`。使用与库同版本的 `layermap` 和 `display.drf`。在构建目录启动 Virtuoso 时可在 CIW 执行 `drLoadDrf("display.drf" nil)` 加载显示资源。批处理已加载该文件。参见 [自动生成的显示图例](manual/display.svg)，OD 为绿点，PO 为红色斜纹。M1 与 M2 分别用青蓝和金黄的稀疏斜纹，方向相反。斜纹仅用于辨认层次，实际布线方向见技术约束表。M1/pin 使用亮色交叉纹和粗边框。
 
 技术库优先布线方向和最小尺寸约束分别由 layerRules 和 foundry 约束组提供，virtuosoDefaultSetup 指定可用金属及通孔。M1、M2 布线间距与矩形 DRC 共用规则。独立 DRC 检查所有输入矩形的坐标是否落在制造网格上。MOM 测试结构另按指形检查。
 
 启用原理图模块后，运行目录的 cds.lib 同时引用本机 Cadence basic 库。需要 cds_root、virtuoso、ocean、si 和 spectre。用 Virtuoso 打开 inv_svt 的 schematic 视图，检查 Mn 和 Mp 的栅极是否同接 in、漏极是否同接 out。上管源极和体端接 vdd，下管接 vss。电路顶层供电为 1.2 V。选择 Create → Instance，库名选当前库，视图选 symbol，即可放置器件。用实例属性窗口修改参数并执行 Check and Save。
 
-原语提供 symbol 与三个停止视图。测试电路提供 schematic 和同名 layout。Spectre 使用 tt.scs、ff.scs 或 ss.scs 角落文件，保留旁边的同名 .sp 文件。使用 ngspice 时选 .model 文件。原理图的 MOS 和电阻长度带单位，版图使用 µm 数字。MOM 的 l 直接输入 µm 数字。修改原理图不会自动修改独立生成的版图，须对应调整参数并重新核验。
+原语提供 symbol 与三个停止视图。测试电路提供 schematic 和同名 layout。Spectre 使用 tt.scs、ff.scs 或 ss.scs 角落文件，保留旁边的同名 .sp 文件。原理图的 MOS 和电阻长度带单位，版图使用 µm 数字。MOM 的 l 直接输入 µm 数字。修改原理图不会自动修改独立生成的版图，须对应调整参数并重新核验。
 
-完整门禁会先按来源清单制作 MIT 源码包，在独立空目录重建，并对重建结果进行实机测试。包内不含第三方工具和授权资源。手工复现时运行 `python3 -m pdksdk package mini mini-source.zip`，再用 `python3 -m pdksdk install mini-source.zip fresh` 安装到空目录。在 fresh 中执行 `python3 -m pdksdk build mini`。运行下载的代码前应核对可信的 SHA256。
+示例通过根目录的 [cds.lib](cds.lib) 接入 [mini 器件库](mini/)。[PCell](skill/pcell/)、[CDF](skill/cdf/) 和 [符号](skill/symbol/) 按器件拆分。交付目录的技术文件名为 techfile，Stream 映射为 mapfile。仿真模型位于 models/spectre。若仅有源码，可运行 `python3 -m pdksdk deliver mini --oa` 建立独立器件库。上文的反相器和下文的电流镜由测试流程另行生成。请勿在交付目录中直接加载建库脚本。
+
+完整门禁会先按来源清单制作 MIT 源码包，在独立空目录重建，并对重建结果进行实机测试。包内不含第三方工具和授权资源。手工复现时运行 `python3 -m pdksdk package mini ~/.ted/mini-source.zip`，再用 `python3 -m pdksdk install ~/.ted/mini-source.zip ~/.ted/mini-fresh` 安装到空目录。在 ~/.ted/mini-fresh 中执行 `python3 -m pdksdk build mini`。运行下载的代码前应核对可信的 SHA256。
+<!-- /pdk -->
 
 <a id="sec-3"></a>
 
@@ -44,69 +52,91 @@ python3 -m pdksdk test mini
 
 ### OD
 
+<!-- pdk:layer/OD -->
 有源区。与栅多晶硅交叠形成沟道，接触孔分置栅的两侧。
+<!-- /pdk -->
 
-OA 层号 1，用途 drawing。 GDS layer/datatype 为 `1/0`，颜色 `#79cdb4`，填充 `solid`。
+OA 层号 1，用途 drawing。 GDS layer/datatype 为 `1/0`，颜色 `#39e778`，填充 `grain`。
 
 ### PO
 
+<!-- pdk:layer/PO -->
 栅多晶硅或电阻条。反相器中顶层桥接上下管的栅。
+<!-- /pdk -->
 
-OA 层号 2，用途 drawing。 GDS layer/datatype 为 `2/0`，颜色 `#f29976`，填充 `solid`。
+OA 层号 2，用途 drawing。 GDS layer/datatype 为 `2/0`，颜色 `#ff494e`，填充 `stripe`。
 
 ### CT
 
+<!-- pdk:layer/CT -->
 接触孔。连接有源区或多晶硅与 M1，检查金属包围。
+<!-- /pdk -->
 
-OA 层号 3，用途 drawing。 GDS layer/datatype 为 `3/0`，颜色 `#b2bccc`，填充 `solid`。
+OA 层号 3，用途 drawing。 GDS layer/datatype 为 `3/0`，颜色 `#f3f7ff`，填充 `checker`。
 
 ### M1
 
+<!-- pdk:layer/M1 -->
 第一层金属。反相器的供电、输入和输出通过本层连接。
+<!-- /pdk -->
 
-OA 层号 4，用途 drawing。 GDS layer/datatype 为 `10/0`，颜色 `#72b7ef`，填充 `stripe`。
+OA 层号 4，用途 drawing。 GDS layer/datatype 为 `10/0`，颜色 `#23ceff`，填充 `hatch`。
 
 ### NW
 
+<!-- pdk:layer/NW -->
 N 阱。完全覆盖 PMOS 有源区，由顶层绘制。
+<!-- /pdk -->
 
-OA 层号 5，用途 drawing。 GDS layer/datatype 为 `5/0`，颜色 `#d4e6fd`，填充 `outline`。
+OA 层号 5，用途 drawing。 GDS layer/datatype 为 `5/0`，颜色 `#d0b45e`，填充 `outline`。
 
 ### RES
 
+<!-- pdk:layer/RES -->
 电阻识别标记。边界对准两个端接触中心。
+<!-- /pdk -->
 
-OA 层号 6，用途 drawing。 GDS layer/datatype 为 `20/1`，颜色 `#8751ba`，填充 `outline`。
+OA 层号 6，用途 drawing。 GDS layer/datatype 为 `20/1`，颜色 `#cb8cf6`，填充 `outline`。
 
 ### LVT
 
+<!-- pdk:layer/LVT -->
 低阈值标记，覆盖完整有源区，不能与 HVT 重合。
+<!-- /pdk -->
 
-OA 层号 7，用途 drawing。 GDS layer/datatype 为 `21/1`，颜色 `#9751b6`，填充 `outline`。
+OA 层号 7，用途 drawing。 GDS layer/datatype 为 `21/1`，颜色 `#93cc56`，填充 `outline`。
 
 ### HVT
 
+<!-- pdk:layer/HVT -->
 高阈值标记，覆盖完整有源区，不能与 LVT 重合。
+<!-- /pdk -->
 
-OA 层号 8，用途 drawing。 GDS layer/datatype 为 `22/1`，颜色 `#bf6142`，填充 `outline`。
+OA 层号 8，用途 drawing。 GDS layer/datatype 为 `22/1`，颜色 `#ff9366`，填充 `outline`。
 
 ### M2
 
+<!-- pdk:layer/M2 -->
 第二层金属，用于竖向优先布线、通孔上层金属和插指电容。
+<!-- /pdk -->
 
-OA 层号 9，用途 drawing。 GDS layer/datatype 为 `12/0`，颜色 `#55a5e4`，填充 `stripe`。
+OA 层号 9，用途 drawing。 GDS layer/datatype 为 `12/0`，颜色 `#ffcc32`，填充 `backhatch`。
 
 ### MOM
 
+<!-- pdk:layer/MOM -->
 包围整组插指和母线的电容识别标记。
+<!-- /pdk -->
 
-OA 层号 10，用途 drawing。 GDS layer/datatype 为 `23/1`，颜色 `#8751ba`，填充 `outline`。
+OA 层号 10，用途 drawing。 GDS layer/datatype 为 `23/1`，颜色 `#56bbaf`，填充 `outline`。
 
 ### V1
 
+<!-- pdk:layer/V1 -->
 M1 与 M2 之间的切孔层。使用技术库中的 VIA12 放置单孔，两侧金属由 Via 定义自动生成。CT 用于较低层的接触，不能替代 V1。
+<!-- /pdk -->
 
-OA 层号 11，用途 drawing。 GDS layer/datatype 为 `11/0`，颜色 `#edbc45`，填充 `solid`。
+OA 层号 11，用途 drawing。 GDS layer/datatype 为 `11/0`，颜色 `#ef76ff`，填充 `cross`。
 
 ### 制造网格与布线
 
@@ -127,51 +157,59 @@ OA 层号 11，用途 drawing。 GDS layer/datatype 为 `11/0`，颜色 `#edbc45
 
 ### tt
 
+<!-- pdk:corner/tt -->
 标称角。用作尺寸、电气量和前后仿比较的基准。
+<!-- /pdk -->
 
-KP 倍率 1，阈值绝对值偏移 +0 V，方阻倍率 1。
+BSIM4，供电 1.2 V，NMOS 阈值偏移 +0.0019 V，方阻倍率 1。仅使用 Spectre。
 
 ### ff
 
-快角。提高跨导系数并降低阈值绝对值，反相器延迟应缩短。
+<!-- pdk:corner/ff -->
+快速角，独立的 N、P 参数模拟驱动增强。
+<!-- /pdk -->
 
-KP 倍率 1.2，阈值绝对值偏移 -0.03 V，方阻倍率 0.9。
+BSIM4，供电 1.2 V，NMOS 阈值偏移 -0.02518 V，方阻倍率 0.9。仅使用 Spectre。
 
 ### ss
 
-慢角。降低跨导系数并提高阈值绝对值，反相器延迟应增加。
+<!-- pdk:corner/ss -->
+慢速角，独立的 N、P 参数模拟驱动降低。
+<!-- /pdk -->
 
-KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
+BSIM4，供电 1.2 V，NMOS 阈值偏移 +0.03326 V，方阻倍率 1.1。仅使用 Spectre。
 
 ### nch
 
-标准阈值 NMOS，Level 1。vto_V 为有符号阈值，kp_u 单位为 µA/V²，lambda_per_V 单位为 V⁻¹。
-
-`Mn out in 0 0 nch W=1u L=0.2u`
+<!-- pdk:model/nch -->
+标准阈值 NMOS，BSIM4 4.8.1，SPICE Level 54。vth0_V 是有符号模型参数。u0 单位 cm²/(V·s)，vsat 单位 m/s，ua_nm 和 lint_nm 乘 1e-9，ub_e18 乘 1e-18，cg_p 是 CGSO、CGDO 的等效值，单位 pF/m。
+<!-- /pdk -->
 
 | 工艺角 | 模型参数 |
 | --- | --- |
-| TT | level = 1，vto_V = 0.35，kp_u = 100，lambda_per_V = 0.02 |
-| FF | level = 1，vto_V = 0.32，kp_u = 120，lambda_per_V = 0.02 |
-| SS | level = 1，vto_V = 0.38，kp_u = 80，lambda_per_V = 0.02 |
+| TT | level = 54，cg_p = 260，vth0_V = 0.4919，vdd_V = 1.2，u0 = 447.45，vsat = 90000，rdsw = 120，voff = -0.1436，nfactor = 1.8158，eta0 = 0.1，dsub = 1，pclm = 0.94368，pdiblc2 = 0.0018902，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| FF | level = 54，cg_p = 270，vth0_V = 0.46482，vdd_V = 1.2，u0 = 501.69，vsat = 130000，rdsw = 120，voff = -0.1522，nfactor = 1.8358，eta0 = 0.1，dsub = 1，pclm = 1.1903，pdiblc2 = 0.0024906，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| SS | level = 54，cg_p = 270，vth0_V = 0.52326，vdd_V = 1.2，u0 = 402.88，vsat = 63000，rdsw = 120，voff = -0.14177，nfactor = 1.8113，eta0 = 0.1，dsub = 1，pclm = 0.80819，pdiblc2 = 0.0016069，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
 
 ### pch
 
-标准阈值 PMOS，Level 1。vto_V 为有符号阈值，kp_u 单位为 µA/V²，lambda_per_V 单位为 V⁻¹。
-
-`Mp out in vdd vdd pch W=2u L=0.2u`
+<!-- pdk:model/pch -->
+标准阈值 PMOS，BSIM4 4.8.1，SPICE Level 54。vth0_V 是有符号模型参数。u0 单位 cm²/(V·s)，vsat 单位 m/s，ua_nm 和 lint_nm 乘 1e-9，ub_e18 乘 1e-18，cg_p 是 CGSO、CGDO 的等效值，单位 pF/m。
+<!-- /pdk -->
 
 | 工艺角 | 模型参数 |
 | --- | --- |
-| TT | level = 1，vto_V = -0.35，kp_u = 50，lambda_per_V = 0.02 |
-| FF | level = 1，vto_V = -0.32，kp_u = 60，lambda_per_V = 0.02 |
-| SS | level = 1，vto_V = -0.38，kp_u = 40，lambda_per_V = 0.02 |
+| TT | level = 54，cg_p = 260，vth0_V = -0.47686，vdd_V = 1.2，u0 = 144.56，vsat = 90000，rdsw = 120，voff = -0.11796，nfactor = 1.8176，eta0 = 0.1，dsub = 1，pclm = 0.97672，pdiblc2 = 0.0018924，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| FF | level = 54，cg_p = 270，vth0_V = -0.44773，vdd_V = 1.2，u0 = 168.9，vsat = 130000，rdsw = 120，voff = -0.11312，nfactor = 1.8306，eta0 = 0.1，dsub = 1，pclm = 1.0785，pdiblc2 = 0.0024147，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| SS | level = 54，cg_p = 270，vth0_V = -0.51004，vdd_V = 1.2，u0 = 128.03，vsat = 63000，rdsw = 120，voff = -0.12006，nfactor = 1.8113，eta0 = 0.1，dsub = 1，pclm = 0.91487，pdiblc2 = 0.0016402，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
 
 ### rpoly
 
+<!-- pdk:model/rpoly -->
 方阻模型。阻值为 rsh_ohm × L/W，L 为接触中心距。标称角下例应为 400 Ω。
 
 `Rtest x 0 rpoly L=4u W=1u`
+<!-- /pdk -->
 
 | 工艺角 | 模型参数 |
 | --- | --- |
@@ -181,57 +219,59 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### nch_lvt
 
-低阈值 NMOS，Level 1。vto_V 为有符号阈值，kp_u 单位为 µA/V²，lambda_per_V 单位为 V⁻¹。
-
-`Mn out in 0 0 nch_lvt W=1u L=0.2u`
+<!-- pdk:model/nch_lvt -->
+低阈值 NMOS，BSIM4 4.8.1，SPICE Level 54。vth0_V 是有符号模型参数。u0 单位 cm²/(V·s)，vsat 单位 m/s，ua_nm 和 lint_nm 乘 1e-9，ub_e18 乘 1e-18，cg_p 是 CGSO、CGDO 的等效值，单位 pF/m。该变体将阈值绝对值偏移 80 mV。
+<!-- /pdk -->
 
 | 工艺角 | 模型参数 |
 | --- | --- |
-| TT | level = 1，vto_V = 0.25，kp_u = 100，lambda_per_V = 0.02 |
-| FF | level = 1，vto_V = 0.22，kp_u = 120，lambda_per_V = 0.02 |
-| SS | level = 1，vto_V = 0.28，kp_u = 80，lambda_per_V = 0.02 |
+| TT | level = 54，cg_p = 260，vth0_V = 0.4119，vdd_V = 1.2，u0 = 447.45，vsat = 90000，rdsw = 120，voff = -0.1436，nfactor = 1.8158，eta0 = 0.1，dsub = 1，pclm = 0.94368，pdiblc2 = 0.0018902，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| FF | level = 54，cg_p = 270，vth0_V = 0.38482，vdd_V = 1.2，u0 = 501.69，vsat = 130000，rdsw = 120，voff = -0.1522，nfactor = 1.8358，eta0 = 0.1，dsub = 1，pclm = 1.1903，pdiblc2 = 0.0024906，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| SS | level = 54，cg_p = 270，vth0_V = 0.44326，vdd_V = 1.2，u0 = 402.88，vsat = 63000，rdsw = 120，voff = -0.14177，nfactor = 1.8113，eta0 = 0.1，dsub = 1，pclm = 0.80819，pdiblc2 = 0.0016069，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
 
 ### pch_lvt
 
-低阈值 PMOS，Level 1。vto_V 为有符号阈值，kp_u 单位为 µA/V²，lambda_per_V 单位为 V⁻¹。
-
-`Mp out in vdd vdd pch_lvt W=2u L=0.2u`
+<!-- pdk:model/pch_lvt -->
+低阈值 PMOS，BSIM4 4.8.1，SPICE Level 54。vth0_V 是有符号模型参数。u0 单位 cm²/(V·s)，vsat 单位 m/s，ua_nm 和 lint_nm 乘 1e-9，ub_e18 乘 1e-18，cg_p 是 CGSO、CGDO 的等效值，单位 pF/m。该变体将阈值绝对值偏移 80 mV。
+<!-- /pdk -->
 
 | 工艺角 | 模型参数 |
 | --- | --- |
-| TT | level = 1，vto_V = -0.25，kp_u = 50，lambda_per_V = 0.02 |
-| FF | level = 1，vto_V = -0.22，kp_u = 60，lambda_per_V = 0.02 |
-| SS | level = 1，vto_V = -0.28，kp_u = 40，lambda_per_V = 0.02 |
+| TT | level = 54，cg_p = 260，vth0_V = -0.39686，vdd_V = 1.2，u0 = 144.56，vsat = 90000，rdsw = 120，voff = -0.11796，nfactor = 1.8176，eta0 = 0.1，dsub = 1，pclm = 0.97672，pdiblc2 = 0.0018924，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| FF | level = 54，cg_p = 270，vth0_V = -0.36773，vdd_V = 1.2，u0 = 168.9，vsat = 130000，rdsw = 120，voff = -0.11312，nfactor = 1.8306，eta0 = 0.1，dsub = 1，pclm = 1.0785，pdiblc2 = 0.0024147，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| SS | level = 54，cg_p = 270，vth0_V = -0.43004，vdd_V = 1.2，u0 = 128.03，vsat = 63000，rdsw = 120，voff = -0.12006，nfactor = 1.8113，eta0 = 0.1，dsub = 1，pclm = 0.91487，pdiblc2 = 0.0016402，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
 
 ### nch_hvt
 
-高阈值 NMOS，Level 1。vto_V 为有符号阈值，kp_u 单位为 µA/V²，lambda_per_V 单位为 V⁻¹。
-
-`Mn out in 0 0 nch_hvt W=1u L=0.2u`
+<!-- pdk:model/nch_hvt -->
+高阈值 NMOS，BSIM4 4.8.1，SPICE Level 54。vth0_V 是有符号模型参数。u0 单位 cm²/(V·s)，vsat 单位 m/s，ua_nm 和 lint_nm 乘 1e-9，ub_e18 乘 1e-18，cg_p 是 CGSO、CGDO 的等效值，单位 pF/m。该变体将阈值绝对值偏移 80 mV。
+<!-- /pdk -->
 
 | 工艺角 | 模型参数 |
 | --- | --- |
-| TT | level = 1，vto_V = 0.45，kp_u = 100，lambda_per_V = 0.02 |
-| FF | level = 1，vto_V = 0.42，kp_u = 120，lambda_per_V = 0.02 |
-| SS | level = 1，vto_V = 0.48，kp_u = 80，lambda_per_V = 0.02 |
+| TT | level = 54，cg_p = 260，vth0_V = 0.5719，vdd_V = 1.2，u0 = 447.45，vsat = 90000，rdsw = 120，voff = -0.1436，nfactor = 1.8158，eta0 = 0.1，dsub = 1，pclm = 0.94368，pdiblc2 = 0.0018902，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| FF | level = 54，cg_p = 270，vth0_V = 0.54482，vdd_V = 1.2，u0 = 501.69，vsat = 130000，rdsw = 120，voff = -0.1522，nfactor = 1.8358，eta0 = 0.1，dsub = 1，pclm = 1.1903，pdiblc2 = 0.0024906，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| SS | level = 54，cg_p = 270，vth0_V = 0.60326，vdd_V = 1.2，u0 = 402.88，vsat = 63000，rdsw = 120，voff = -0.14177，nfactor = 1.8113，eta0 = 0.1，dsub = 1，pclm = 0.80819，pdiblc2 = 0.0016069，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
 
 ### pch_hvt
 
-高阈值 PMOS，Level 1。vto_V 为有符号阈值，kp_u 单位为 µA/V²，lambda_per_V 单位为 V⁻¹。
-
-`Mp out in vdd vdd pch_hvt W=2u L=0.2u`
+<!-- pdk:model/pch_hvt -->
+高阈值 PMOS，BSIM4 4.8.1，SPICE Level 54。vth0_V 是有符号模型参数。u0 单位 cm²/(V·s)，vsat 单位 m/s，ua_nm 和 lint_nm 乘 1e-9，ub_e18 乘 1e-18，cg_p 是 CGSO、CGDO 的等效值，单位 pF/m。该变体将阈值绝对值偏移 80 mV。
+<!-- /pdk -->
 
 | 工艺角 | 模型参数 |
 | --- | --- |
-| TT | level = 1，vto_V = -0.45，kp_u = 50，lambda_per_V = 0.02 |
-| FF | level = 1，vto_V = -0.42，kp_u = 60，lambda_per_V = 0.02 |
-| SS | level = 1，vto_V = -0.48，kp_u = 40，lambda_per_V = 0.02 |
+| TT | level = 54，cg_p = 260，vth0_V = -0.55686，vdd_V = 1.2，u0 = 144.56，vsat = 90000，rdsw = 120，voff = -0.11796，nfactor = 1.8176，eta0 = 0.1，dsub = 1，pclm = 0.97672，pdiblc2 = 0.0018924，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| FF | level = 54，cg_p = 270，vth0_V = -0.52773，vdd_V = 1.2，u0 = 168.9，vsat = 130000，rdsw = 120，voff = -0.11312，nfactor = 1.8306，eta0 = 0.1，dsub = 1，pclm = 1.0785，pdiblc2 = 0.0024147，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
+| SS | level = 54，cg_p = 270，vth0_V = -0.59004，vdd_V = 1.2，u0 = 128.03，vsat = 63000，rdsw = 120，voff = -0.12006，nfactor = 1.8113，eta0 = 0.1，dsub = 1，pclm = 0.91487，pdiblc2 = 0.0016402，lvth0 = 0，delta = 0.01，lint_nm = 10，ua_nm = 1，ub_e18 = 0.5，pvag = 0 |
 
 ### mom
 
+<!-- pdk:model/mom -->
 边缘电容近似。C（fF）= (m − 1) × (l − 0.4) × edge_ff_um。各角共用相同系数。网表以 l_um 表示 µm 数值，以 nfinger 传递总指数量，避免与并联倍数混淆。下例约 2.16 fF。
 
 `X1 a b mom l_um=4 nfinger=4`
+<!-- /pdk -->
 
 | 工艺角 | 模型参数 |
 | --- | --- |
@@ -245,7 +285,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### nch · symbol
 
+<!-- pdk:symbol/nch -->
 标准阈值 NMOS，上端为漏极 D，左侧是栅极，右侧为体端。反相器中体端接 `vss`。原理图 w、l 采用带单位后缀的长度值，例如 `1u` 和 `0.2u`，版图对应数值为 1 和 0.2 µm。
+<!-- /pdk -->
 
 端口顺序 `D G S B` · CDF 默认值 `w=1u, l=0.2u` · 视图 `symbol, spectre, auCdl, auLvs`
 
@@ -253,7 +295,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### pch · symbol
 
+<!-- pdk:symbol/pch -->
 标准阈值 PMOS，上端为源极 S，左侧是栅极，右侧为体端。反相器中体端接 `vdd`。原理图 w、l 采用带单位后缀的长度值，例如 `1u` 和 `0.2u`，版图对应数值为 1 和 0.2 µm。
+<!-- /pdk -->
 
 端口顺序 `D G S B` · CDF 默认值 `w=1u, l=0.2u` · 视图 `symbol, spectre, auCdl, auLvs`
 
@@ -261,7 +305,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### nch_lvt · symbol
 
+<!-- pdk:symbol/nch_lvt -->
 低阈值 NMOS，上端为漏极 D，左侧是栅极，右侧为体端。反相器中体端接 `vss`。原理图 w、l 采用带单位后缀的长度值，例如 `1u` 和 `0.2u`，版图对应数值为 1 和 0.2 µm。
+<!-- /pdk -->
 
 端口顺序 `D G S B` · CDF 默认值 `w=1u, l=0.2u` · 视图 `symbol, spectre, auCdl, auLvs`
 
@@ -269,7 +315,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### pch_lvt · symbol
 
+<!-- pdk:symbol/pch_lvt -->
 低阈值 PMOS，上端为源极 S，左侧是栅极，右侧为体端。反相器中体端接 `vdd`。原理图 w、l 采用带单位后缀的长度值，例如 `1u` 和 `0.2u`，版图对应数值为 1 和 0.2 µm。
+<!-- /pdk -->
 
 端口顺序 `D G S B` · CDF 默认值 `w=1u, l=0.2u` · 视图 `symbol, spectre, auCdl, auLvs`
 
@@ -277,7 +325,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### nch_hvt · symbol
 
+<!-- pdk:symbol/nch_hvt -->
 高阈值 NMOS，上端为漏极 D，左侧是栅极，右侧为体端。反相器中体端接 `vss`。原理图 w、l 采用带单位后缀的长度值，例如 `1u` 和 `0.2u`，版图对应数值为 1 和 0.2 µm。
+<!-- /pdk -->
 
 端口顺序 `D G S B` · CDF 默认值 `w=1u, l=0.2u` · 视图 `symbol, spectre, auCdl, auLvs`
 
@@ -285,7 +335,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### pch_hvt · symbol
 
+<!-- pdk:symbol/pch_hvt -->
 高阈值 PMOS，上端为源极 S，左侧是栅极，右侧为体端。反相器中体端接 `vdd`。原理图 w、l 采用带单位后缀的长度值，例如 `1u` 和 `0.2u`，版图对应数值为 1 和 0.2 µm。
+<!-- /pdk -->
 
 端口顺序 `D G S B` · CDF 默认值 `w=1u, l=0.2u` · 视图 `symbol, spectre, auCdl, auLvs`
 
@@ -293,7 +345,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### rpoly · symbol
 
+<!-- pdk:symbol/rpoly -->
 双端多晶硅电阻。A 在上，B 在下。w 为条宽，l 为两接触中心的距离。原理图使用带单位后缀的长度，默认方块数为 4。
+<!-- /pdk -->
 
 端口顺序 `A B` · CDF 默认值 `w=1u, l=4u` · 视图 `symbol, spectre, auCdl, auLvs`
 
@@ -301,7 +355,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### mom · symbol
 
+<!-- pdk:symbol/mom -->
 双端插指电容。A 在上，B 在下。l 输入以 µm 为单位的数值，m 输入两端合计指数量。例 `l=4 m=5` 对应网表 `l_um=4 nfinger=5`。不要把 m 当作并联倍数。
+<!-- /pdk -->
 
 端口顺序 `A B` · CDF 默认值 `l=4, m=4` · 视图 `symbol, spectre, auCdl, auLvs`
 
@@ -309,7 +365,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### nch · layout
 
+<!-- pdk:pcell/nch -->
 标准阈值单指 NMOS，放在 N 阱外，不放置阈值标记。w 为沟道宽度（默认 1 µm），l 为栅长（默认 0.2 µm）。测试实例取 w = 1 µm，l = 0.2 µm。左源右漏，栅上下延伸。接触孔上沿距有源区底边 0.6 µm，减小 w 时须保留接触覆盖并复查布线。
+<!-- /pdk -->
 
 端口 `D G S B` · 标记层 `无`
 
@@ -317,7 +375,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### pch · layout
 
+<!-- pdk:pcell/pch -->
 标准阈值单指 PMOS，由顶层 N 阱完整覆盖，不放置阈值标记。w 为沟道宽度（默认 1 µm），l 为栅长（默认 0.2 µm）。测试实例取 w = 2 µm，l = 0.2 µm。左源右漏，栅上下延伸。接触孔上沿距有源区底边 0.6 µm，减小 w 时须保留接触覆盖并复查布线。
+<!-- /pdk -->
 
 端口 `D G S B` · 标记层 `无`
 
@@ -325,7 +385,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### rpoly · layout
 
+<!-- pdk:pcell/rpoly -->
 双端多晶硅条。w 为条宽，默认 1 µm。l 为接触中心距，默认 4 µm。测试取 w = 1 µm，l = 2 或 4 µm。两端各有独立金属焊盘，修改尺寸后应检查接触覆盖和金属间距。
+<!-- /pdk -->
 
 端口 `A B` · 标记层 `RES`
 
@@ -333,7 +395,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### nch_lvt · layout
 
+<!-- pdk:pcell/nch_lvt -->
 低阈值单指 NMOS，放在 N 阱外，用 LVT 覆盖有源区。w 为沟道宽度（默认 1 µm），l 为栅长（默认 0.2 µm）。测试实例取 w = 1 µm，l = 0.2 µm。左源右漏，栅上下延伸。接触孔上沿距有源区底边 0.6 µm，减小 w 时须保留接触覆盖并复查布线。
+<!-- /pdk -->
 
 端口 `D G S B` · 标记层 `LVT`
 
@@ -341,7 +405,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### pch_lvt · layout
 
+<!-- pdk:pcell/pch_lvt -->
 低阈值单指 PMOS，由顶层 N 阱完整覆盖，用 LVT 覆盖有源区。w 为沟道宽度（默认 1 µm），l 为栅长（默认 0.2 µm）。测试实例取 w = 2 µm，l = 0.2 µm。左源右漏，栅上下延伸。接触孔上沿距有源区底边 0.6 µm，减小 w 时须保留接触覆盖并复查布线。
+<!-- /pdk -->
 
 端口 `D G S B` · 标记层 `LVT`
 
@@ -349,7 +415,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### nch_hvt · layout
 
+<!-- pdk:pcell/nch_hvt -->
 高阈值单指 NMOS，放在 N 阱外，用 HVT 覆盖有源区。w 为沟道宽度（默认 1 µm），l 为栅长（默认 0.2 µm）。测试实例取 w = 1 µm，l = 0.2 µm。左源右漏，栅上下延伸。接触孔上沿距有源区底边 0.6 µm，减小 w 时须保留接触覆盖并复查布线。
+<!-- /pdk -->
 
 端口 `D G S B` · 标记层 `HVT`
 
@@ -357,7 +425,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### pch_hvt · layout
 
+<!-- pdk:pcell/pch_hvt -->
 高阈值单指 PMOS，由顶层 N 阱完整覆盖，用 HVT 覆盖有源区。w 为沟道宽度（默认 1 µm），l 为栅长（默认 0.2 µm）。测试实例取 w = 2 µm，l = 0.2 µm。左源右漏，栅上下延伸。接触孔上沿距有源区底边 0.6 µm，减小 w 时须保留接触覆盖并复查布线。
+<!-- /pdk -->
 
 端口 `D G S B` · 标记层 `HVT`
 
@@ -365,7 +435,9 @@ KP 倍率 0.8，阈值绝对值偏移 +0.03 V，方阻倍率 1.1。
 
 ### mom · layout
 
+<!-- pdk:pcell/mom -->
 M2 单层插指电容。l 从母线内沿量到指尖，默认 4 µm，须大于 0.4 µm。m 为两极合计指数量，默认 4，须为不小于 2 的整数。指宽、横向间距和端部间距均为 0.4 µm。取 l = 4、m = 5 时下母线连三指，上母线连两指。
+<!-- /pdk -->
 
 端口 `A B` · 标记层 `MOM`
 
@@ -377,7 +449,9 @@ M2 单层插指电容。l 从母线内沿量到指尖，默认 4 µm，须大于
 
 ### OD.W
 
+<!-- pdk:drc/OD.W -->
 逐个测量 OD 矩形的短边，等于下限时通过。若违规，扩大有源区并复查接触位置。
+<!-- /pdk -->
 
 **OD** · width · 最小值 **0.5 µm**
 
@@ -385,7 +459,9 @@ M2 单层插指电容。l 从母线内沿量到指尖，默认 4 µm，须大于
 
 ### PO.W
 
+<!-- pdk:drc/PO.W -->
 逐个测量 PO 矩形的短边，等于下限时通过。若违规，检查栅长或多晶硅桥宽，不要在未复核模型时直接修改栅长。
+<!-- /pdk -->
 
 **PO** · width · 最小值 **0.18 µm**
 
@@ -393,7 +469,9 @@ M2 单层插指电容。l 从母线内沿量到指尖，默认 4 µm，须大于
 
 ### CT.W
 
+<!-- pdk:drc/CT.W -->
 逐个测量 CT 矩形的短边，等于下限时通过。若违规，增大接触孔短边并复查金属包围。
+<!-- /pdk -->
 
 **CT** · width · 最小值 **0.19 µm**
 
@@ -401,7 +479,9 @@ M2 单层插指电容。l 从母线内沿量到指尖，默认 4 µm，须大于
 
 ### M1.W
 
+<!-- pdk:drc/M1.W -->
 逐个测量 M1 矩形的短边，等于下限时通过。若违规，加宽窄线或端部金属并复查线间距。
+<!-- /pdk -->
 
 **M1** · width · 最小值 **0.3 µm**
 
@@ -409,7 +489,9 @@ M2 单层插指电容。l 从母线内沿量到指尖，默认 4 µm，须大于
 
 ### NW.W
 
+<!-- pdk:drc/NW.W -->
 逐个测量 NW 矩形的短边，等于下限时通过。若违规，扩展阱区并确保完整覆盖 PMOS。
+<!-- /pdk -->
 
 **NW** · width · 最小值 **0.5 µm**
 
@@ -417,7 +499,9 @@ M2 单层插指电容。l 从母线内沿量到指尖，默认 4 µm，须大于
 
 ### M1.S
 
+<!-- pdk:drc/M1.S -->
 技术库启用后，M1 矩形重叠或共享非零长度边时视为同一导体。对不同导体的每对矩形分别计算水平和垂直投影净距，取较大者。若两方向均不足，移动其中一根线并重新检查引脚连接。未启用技术库时按每对矩形检查。
+<!-- /pdk -->
 
 **M1** · spacing · 最小值 **0.15 µm**
 
@@ -425,7 +509,9 @@ M2 单层插指电容。l 从母线内沿量到指尖，默认 4 µm，须大于
 
 ### RES.W
 
+<!-- pdk:drc/RES.W -->
 逐个测量 RES 矩形的短边，等于下限时通过。若违规，扩大识别标记并复核与电阻条的对应关系。
+<!-- /pdk -->
 
 **RES** · width · 最小值 **0.4 µm**
 
@@ -433,7 +519,9 @@ M2 单层插指电容。l 从母线内沿量到指尖，默认 4 µm，须大于
 
 ### M1.ENC.CT
 
+<!-- pdk:drc/M1.ENC.CT -->
 每个 CT 必须由同一个 M1 矩形完整包围。测量左、右、上、下四边的余量，最小值决定是否通过。应延伸不足一侧的金属，不能拼接多个矩形代替。
+<!-- /pdk -->
 
 **M1 / CT** · enclosure · 最小值 **0.08 µm**
 
@@ -441,7 +529,9 @@ M2 单层插指电容。l 从母线内沿量到指尖，默认 4 µm，须大于
 
 ### M2.W
 
+<!-- pdk:drc/M2.W -->
 逐个测量 M2 矩形的短边，等于下限时通过。若违规，检查电容指宽与母线宽度，修改后复核指间距。
+<!-- /pdk -->
 
 **M2** · width · 最小值 **0.3 µm**
 
@@ -449,7 +539,9 @@ M2 单层插指电容。l 从母线内沿量到指尖，默认 4 µm，须大于
 
 ### M2.S
 
+<!-- pdk:drc/M2.S -->
 M2 上重叠或共享非零长度边的矩形组成同一导体，MOM 的指与对应母线按此合并。对不同导体间每对矩形取水平和垂直投影净距的较大值。若不足，增大相邻电极间距。仅角点相接不能形成有效连接。同一导体的凹槽与电极短接需另行检查。
+<!-- /pdk -->
 
 **M2** · spacing · 最小值 **0.2 µm**
 
@@ -457,7 +549,9 @@ M2 上重叠或共享非零长度边的矩形组成同一导体，MOM 的指与�
 
 ### V1.W
 
+<!-- pdk:drc/V1.W -->
 检查 V1 切孔矩形短边。若小于限值，应恢复标准通孔尺寸，并重新检查上下层金属包围。
+<!-- /pdk -->
 
 **V1** · width · 最小值 **0.2 µm**
 
@@ -465,7 +559,9 @@ M2 上重叠或共享非零长度边的矩形组成同一导体，MOM 的指与�
 
 ### V1.S
 
+<!-- pdk:drc/V1.S -->
 按两个 V1 矩形水平和垂直投影净距的较大值判定。阵列孔间距从孔边到孔边测量。若不足，移动孔中心并同步调整两侧金属。
+<!-- /pdk -->
 
 **V1** · spacing · 最小值 **0.2 µm**
 
@@ -473,7 +569,9 @@ M2 上重叠或共享非零长度边的矩形组成同一导体，MOM 的指与�
 
 ### M1.ENC.V1
 
+<!-- pdk:drc/M1.ENC.V1 -->
 检查每个 V1 的四边是否由同一 M1 矩形完整包围，最窄侧决定结果。若违规，延长该侧 M1 金属并检查邻线间距。
+<!-- /pdk -->
 
 **M1 / V1** · enclosure · 最小值 **0.1 µm**
 
@@ -481,7 +579,9 @@ M2 上重叠或共享非零长度边的矩形组成同一导体，MOM 的指与�
 
 ### M2.ENC.V1
 
+<!-- pdk:drc/M2.ENC.V1 -->
 检查每个 V1 的四边是否由同一 M2 矩形完整包围，最窄侧决定结果。若违规，延长该侧 M2 金属并检查邻线间距。
+<!-- /pdk -->
 
 **M2 / V1** · enclosure · 最小值 **0.1 µm**
 
@@ -493,49 +593,65 @@ M2 上重叠或共享非零长度边的矩形组成同一导体，MOM 的指与�
 
 ### nch
 
+<!-- pdk:lvs/nch -->
 放在 N 阱外，不放置阈值标记。体端按测试结构接 `0`。若类型不符，检查有源区是否跨阱边界或叠加多个标记。
+<!-- /pdk -->
 
 OD × PO，NW 判极性，阈值标记，CT/M1 连通，体端隐式，比较 W/L 与固定端口。
 
 ### pch
 
+<!-- pdk:lvs/pch -->
 由顶层 N 阱完整覆盖，不放置阈值标记。体端按测试结构接 `vdd`。若类型不符，检查有源区是否跨阱边界或叠加多个标记。
+<!-- /pdk -->
 
 OD × PO，NW 判极性，阈值标记，CT/M1 连通，体端隐式，比较 W/L 与固定端口。
 
 ### rpoly
 
+<!-- pdk:lvs/rpoly -->
 核对电阻标记、接触中心距和条宽。标记应完整覆盖两接触中心之间的条带。若识别失败，检查两端金属是否相连。
+<!-- /pdk -->
 
 PO 宽度、两个 CT 中心距、M1 分离及标记，比较 W/L。
 
 ### nch_lvt
 
+<!-- pdk:lvs/nch_lvt -->
 放在 N 阱外，用 LVT 覆盖有源区。体端按测试结构接 `0`。若类型不符，检查有源区是否跨阱边界或叠加多个标记。
+<!-- /pdk -->
 
 OD × PO，NW 判极性，阈值标记，CT/M1 连通，体端隐式，比较 W/L 与固定端口。
 
 ### pch_lvt
 
+<!-- pdk:lvs/pch_lvt -->
 由顶层 N 阱完整覆盖，用 LVT 覆盖有源区。体端按测试结构接 `vdd`。若类型不符，检查有源区是否跨阱边界或叠加多个标记。
+<!-- /pdk -->
 
 OD × PO，NW 判极性，阈值标记，CT/M1 连通，体端隐式，比较 W/L 与固定端口。
 
 ### nch_hvt
 
+<!-- pdk:lvs/nch_hvt -->
 放在 N 阱外，用 HVT 覆盖有源区。体端按测试结构接 `0`。若类型不符，检查有源区是否跨阱边界或叠加多个标记。
+<!-- /pdk -->
 
 OD × PO，NW 判极性，阈值标记，CT/M1 连通，体端隐式，比较 W/L 与固定端口。
 
 ### pch_hvt
 
+<!-- pdk:lvs/pch_hvt -->
 由顶层 N 阱完整覆盖，用 HVT 覆盖有源区。体端按测试结构接 `vdd`。若类型不符，检查有源区是否跨阱边界或叠加多个标记。
+<!-- /pdk -->
 
 OD × PO，NW 判极性，阈值标记，CT/M1 连通，体端隐式，比较 W/L 与固定端口。
 
 ### mom
 
+<!-- pdk:lvs/mom -->
 由 M2 矩形反算指长与总指数量，验证两母线交替接指和标记边界。缺指、指尖碰到对侧母线或误把交叠长度当作 l 会造成不一致。
+<!-- /pdk -->
 
 M2 双母线与交错金属指，标记覆盖，比较实际指长 l 与总指数量 m。
 
@@ -543,20 +659,23 @@ M2 双母线与交错金属指，标记覆盖，比较实际指长 l 与总指�
 
 ## 8. 寄生提取（PEX）
 
+<!-- pdk:pex -->
 反相器基准对的四根直线 M1 走线做集总估算。取矩形长边 L 和短边 W（µm），串联电阻为 2 × L/W Ω，内侧节点接地电容为 0.5 × L × W fF。体端保持理想连接。例如 2 µm × 0.4 µm 的直线对应 10 Ω 和 0.4 fF。
 
-在运行目录对比 `inv_svt_tt_pre.cir` 和 `inv_svt_tt_post.cir`，后者引入 `wire_` 内部节点。该反相器未建模耦合、衬底、通孔和分布效应。独立无源器件的 DC 或 AC 测试不包含此回标。
+在运行目录对比 `inv_svt_tt_pre.sp` 和 `inv_svt_tt_post.sp`，后者引入 `wire_` 内部节点。该反相器未建模耦合、衬底、通孔和分布效应。独立无源器件的 DC 或 AC 测试不包含此回标。
 
 ### 双层互连与电流镜
 
 跨库电流镜使用独立的分段模型。M1、M2 的方阻分别取 2、1 Ω，每平方微米对地电容分别取 0.5、0.3 fF，每个 V1 串联 1 Ω。模型按金属并集划分矩形，沿长轴分段，在接入点、中心和通孔处分配节点。估算不同网络的平行边和上下层重叠耦合。忽略横向电阻、屏蔽和衬底效应。参数仅供流程测试。
 
 在 report.json 的 mirror.pex 中查看 SPICE 元件和汇总值。DC 扫描只验证稳态电流，耦合电容另用平行线和重叠线的独立计算值校验。反相器继续使用前述集总模型。
+<!-- /pdk -->
 
 <a id="sec-9"></a>
 
 ## 9. 验证与限制
 
+<!-- pdk:validation -->
 运行第 2 节的 test 命令后，先看 oa.log 是否完成生成，再核对各版图同名的图形文件及 report.json。规则边界分别检查限值下方、恰好等于和上方，mini 完整技术库的偏移量为一个制造网格（0.005 µm），未启用技术库时用 0.0005 µm 做数值测试。LVS 通过错宽或缺标记等反例验证诊断能力。
 
 反相器在 1.2 V、5 fF 条件下检查高低电平和双向半电源传播延迟。延迟应为正且小于 1 ns，回标后应增加。报告中 pre_ps、post_ps 表示输出下降，rise 前缀表示上升。若包含无源器件，电阻以 1 V 直流测量，电容以 1 MHz、1 V 小信号电流换算。该组测试采用固定结构。未验证统计失配与可靠性。
@@ -565,15 +684,15 @@ M2 双母线与交错金属指，标记覆盖，比较实际指长 l 与总指�
 
 当前只验证 drawing 用途与矩形几何。导出时展开 PCell 和 Via，不保证跨库保留可编辑参数，也未覆盖文本、引脚、电气网络和任意多边形。
 
-启用原理图模块后，检查 views.txt 中各停止视图的引脚和每个 .oa 文件的实例连接。OCEAN 从保存的原理图生成 Spectre 网表。SI 的 auCdl 引擎分别使用 auCdl 和 auLvs 停止视图，生成 .cdl 和 .lvs 两份 CDL 格式源网表。逐实例核对器件名、端口次序及参数。本机独立 auLvs 后端缺少运行函数，回归使用 SDK 的固定结构比对器进行 LVS，未执行商业签核。
+启用原理图模块后，检查 views.txt 中各停止视图的引脚和每个 .oa 文件的实例连接。OCEAN 从保存的原理图生成 Spectre 网表。SI 的 auCdl 引擎分别使用 auCdl 和 auLvs 停止视图，生成 .cdl 和 .lvs 两份 CDL 格式源网表。逐实例核对器件名、端口次序及参数。本机独立 auLvs 后端缺少运行函数。完整门禁另用 Calibre 对 auCdl 源网表和补充端口文字的 GDS 副本进行 LVS。vdd、vss 使用虚拟连接，无法证明实体体接触及电源网络连续。
 
-在 TT 下，Spectre 对三种反相器进行直流端点检查，并对无源测试结构做交流测量。报告见 schematic.tt。反相器的 .from_oa.inc 由重开原理图后的连接生成，vss 映射到节点 0。它用于与版图器件比对和 ngspice 多角前仿。后仿使用版图提取网表。无源结构分别将原理图与版图识别结果对照同一组尺寸和端口要求。
+在 TT 下，Spectre 对三种反相器进行直流端点检查，并对无源测试结构做交流测量。报告见 schematic.tt。反相器的 .from_oa.inc 由重开原理图后的连接生成，vss 映射到节点 0。它用于与版图器件比对和 Spectre 多角前仿。后仿使用版图提取网表。无源结构分别将原理图与版图识别结果对照同一组尺寸和端口要求。
 
 ### vlink 实机门禁
 
 从项目根目录运行 `tools/accept-pdk.sh mini`。脚本在独立的无界面 Virtuoso 会话中加载建库及验收 SKILL 文件。打开验收工作区的 `acceptance_array/layout` 可以检查两列器件。左列使用默认参数，右列使用改参值。每个实例均需能重新打开，具有实际求值图形，且读回参数和外框变化符合测试预期。
 
-对全部原理图执行连接检查、保存和 JSON、CDL 导出。以 inv_svt 额外核对一次 vlink 的 Spectre 磁盘导出，其他电路的 Spectre 网表由 OCEAN 验证。GDS 导出使用带布线的 stream_check。验收阵列本身用于器件求值检查，不参与电路级 LVS。所有检查通过后查看 verified/ACCEPTED 指向版本的 report.json。普通 test 只更新 LATEST，不能代替本次验收结果。
+对全部原理图执行连接检查、保存和 JSON、CDL 导出。以 inv_svt 额外核对一次 vlink 的 Spectre 磁盘导出，其他电路的 Spectre 网表由 OCEAN 验证。GDS 导出使用带布线的 stream_check。验收阵列本身用于器件求值检查，不参与电路级 LVS。所有检查通过后在 `python3 -m pdksdk paths mini` 打印的本机目录中查看 verified/ACCEPTED 指向版本的 report.json。普通 test 只更新 LATEST，不能代替本次验收结果。
 
 ### 验收证据与能力缺口
 
@@ -583,27 +702,28 @@ M2 双母线与交错金属指，标记覆盖，比较实际指长 l 与总指�
 
 ### 跨库电流镜与表征
 
-独立设计库的 mirror12 采用 W 为 1 和 2 µm、L 为 0.2 µm 的两个 nch。10 µA 参考电流下，输出电压从 0.05 扫到 1.2 V，步长 0.05 V。要求 0.4 至 1.2 V 全区间电流比在 2 的 ±3% 内，记录自该点起一直符合要求的最低扫描电压。对各角的提取前和提取后电路分别判定。原理图保存重开并导出 CDL，版图通过 M1、M2 和 V1 的几何连通图匹配命名器件，支持内部网络改名。断开栅极、换接体端和短接输出均须检出。
+mirror12 在 10 µA 下扫描 0.05 至 1.2 V，步长 50 mV。以最接近参考漏压的点检查 1∶2 电流比误差不超过 3%，其余点检查正值、单调性和上界。电流镜受沟道长度调制影响，两管漏压不同时电流比会变化。体端采用逻辑接入点。
 
-MOS 的 D、S 位于 CT，G 位于 PO。B 是 M1/pin 逻辑接入点，不会输出到 drawing 的 GDS。电流镜将其连到 vss，未建模真实衬底接触。电阻的 A、B 分别接左、右 M1，MOM 的 A、B 分别接下、上 M2 母线。
+在 27 °C、W/L=1/0.18 µm、零体偏置下扫描 Id–Vg 和 Id–Vd。步长 25 mV，固定端电压绝对值为 1.2 V。Spectre 检查单调性、导数及 Ion 回归点。基准来自本库模型。LVT 与 HVT 按阈值偏移构造，未作独立校准。
 
-运行 `python3 -m pdksdk characterize mini` 可单独生成各角曲线。27 °C 下测量 MOS 的 Id–Vg、Id–Vd 及小信号参数，测量电阻长度和 MOM 指长、指数量对电气值的影响。独立公式核对仅覆盖合成模型的定义范围。
+[五级环振](qa/e2e/ring5/README.md) 检查三个角的轻重载速度、占空比、摆幅及稳定性。[五管 OTA](qa/e2e/ota5t/README.md) 采用 1 pF 负载，检查 DRC、LVS、xRC 和前后仿。前仿相对本库基准要求电流和单位增益频率偏差小于 5%，增益偏差小于 0.5 dB，静态输出偏差小于 15 mV。仅用于固定测试条件下的回归。
+<!-- /pdk -->
 
-请求清单与[已通过的测试报告](verified/7968f4367323843480ca950e70b61488a53c46a9a798d3c52dd602fece82eae7/report.json)一致。版本 `7968f4367323`。
+本机验收状态可用 `python3 -m pdksdk audit mini --missing` 查询。
 
 <a id="sec-10"></a>
 
 ## 10. 变更与来源
 
-**`00-base.json`**　保留原型单指反相器与标称角。来源为原创流程示例，未标定。
+**`00-base.json`**　1.2 V 平面 CMOS，标准阈值器件与两层布线。来源为原创 BSIM4 教学模型，低高阈值按假设偏移。按电路目标设定。。
 
 **`10-resistor.json`**　增加双端条形电阻，验证两个长宽比的阻值。来源为原创矩形测试结构，方阻为假设值。
 
 **`20-enclosure.json`**　金属对接触孔四边至少包围 0.08 微米。来源为原创测试限制。
 
-**`30-corners.json`**　快慢角覆盖全部器件，比较传播延迟和电阻。来源为流程假设值，非统计分布。
+**`30-corners.json`**　快慢角覆盖全部器件，比较传播延迟和电阻。来源为独立合成快慢角与等效栅重叠电容，非统计模型。
 
-**`40-vt.json`**　增加 LVT/HVT NMOS 和 PMOS，通过标记层区分，验证延迟排序。来源为原创流程示例，未标定。
+**`40-vt.json`**　增加 LVT/HVT NMOS 和 PMOS，通过标记层区分，验证延迟排序。来源为原创 BSIM4 教学模型，低高阈值按假设偏移。按电路目标设定。。
 
 **`50-mom.json`**　双端 MOM 电容，验证实际指长 l 和总指数量 m 对电容的影响。来源为原创单层示例，边缘电容系数是假设值，未标定。
 

@@ -1,4 +1,4 @@
-"""Developer tool. Run from project root with python3 -m tools.illustrate_mini .runs/mini-…"""
+"""Developer tool. Run from project root with python3 -m tools.illustrate_mini <verified-run-directory>"""
 from pathlib import Path
 from html import escape
 import sys
@@ -151,7 +151,13 @@ def main(run):
         json.loads((run / "report.json").read_text())["status"] == "PASS",
         "unverified run",
     )
-    COLORS.update({k: row[2] for k, row in spec["technology"]["display"].items()})
+    from pdksdk import display
+
+    data = display.from_spec(spec, "mini")
+    COLORS.update(
+        {r["layer"]: r["color"] for r in data["entries"] if r["purpose"] == "drawing"}
+    )
+    (base / "manual/display.svg").write_text(display.preview(data))
     for name, r in spec["rules"].items():
         drc(base / "manual/drc", name, r)
     for name, _, info in catalog(spec, "pcell"):

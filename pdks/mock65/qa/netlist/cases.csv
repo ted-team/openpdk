@@ -1,0 +1,11 @@
+case,stimulus,expected
+netlist/inv_svt,OA schematic / SI / vlink,"Spectre, JSON, CDL, auLvs"
+netlist/inv_lvt,OA schematic / SI / vlink,"Spectre, JSON, CDL, auLvs"
+netlist/inv_hvt,OA schematic / SI / vlink,"Spectre, JSON, CDL, auLvs"
+netlist/test_rpoly_2,OA schematic / SI / vlink,"Spectre, JSON, CDL, auLvs"
+netlist/test_rpoly_4,OA schematic / SI / vlink,"Spectre, JSON, CDL, auLvs"
+netlist/test_mom_l2_m4,OA schematic / SI / vlink,"Spectre, JSON, CDL, auLvs"
+netlist/test_mom_l4_m4,OA schematic / SI / vlink,"Spectre, JSON, CDL, auLvs"
+netlist/test_mom_l4_m2,OA schematic / SI / vlink,"Spectre, JSON, CDL, auLvs"
+netlist/test_mom_l4_m5,OA schematic / SI / vlink,"Spectre, JSON, CDL, auLvs"
+netlist/test_mom_l4_m8,OA schematic / SI / vlink,"Spectre, JSON, CDL, auLvs"

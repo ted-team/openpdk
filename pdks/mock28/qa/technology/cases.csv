@@ -1,0 +1,5 @@
+case,stimulus,expected
+technology/grid,OA technology and Stream grid,"1000 DBU/um, 0.001 um"
+technology/M1,routing direction / min width / spacing,"{'direction': 'horizontal', 'width': 0.3, 'spacing': 0.15}"
+technology/M2,routing direction / min width / spacing,"{'direction': 'vertical', 'width': 0.3, 'spacing': 0.2}"
+technology/VIA12,OA ViaDef + GDS round trip,"{'bottom': 'M1', 'cut': 'V1', 'top': 'M2', 'width': 0.2, 'spacing': 0.2, 'lower': 0.1, 'upper': 0.1}"

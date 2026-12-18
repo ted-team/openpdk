@@ -1,5 +1,7 @@
 import shutil
-import subprocess
+from pathlib import Path
+import tempfile
+from pdksdk import spectre
 import unittest
 
 from pdksdk.connectivity import compare, extract, pex, selftest
@@ -95,25 +97,13 @@ class ConnectivityTests(unittest.TestCase):
         self.assertAlmostEqual(rc["r_ohm"], 17)
         self.assertAlmostEqual(rc["cg_ff"], 4.8)
         self.assertAlmostEqual(rc["cc_ff"], 0)
-        if shutil.which("ngspice"):
+        if shutil.which("spectre"):
             output = rc["devices"]["X"]["pins"]["A"]
-            deck = f"""RC chain
-{rc['spice']}
-I1 0 input 1m
-Rload {output} 0 1000
-.control
-op
-print v(input)
-quit
-.endc
-.end
-"""
-            result = subprocess.run(
-                ["ngspice", "-b"],
-                input=deck,
-                text=True,
-                capture_output=True,
-                timeout=20,
-                check=True,
-            )
-            self.assertRegex(result.stdout, r"v\(input\)\s*=\s*1\.017")
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp)
+                (path / "chain.sp").write_text(
+                    f"* RC chain\n{rc['spice']}\nI1 0 input 1m\nRload {output} 0 1000\n"
+                )
+                deck = spectre.header("chain.sp") + "save input\nbias dc\n"
+                result = spectre.run(path / "rc", deck, {"bias.dc": ["input"]})
+                self.assertAlmostEqual(result["bias.dc"][0][0], 1.017, places=5)

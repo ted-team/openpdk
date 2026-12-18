@@ -2,7 +2,6 @@ import io
 import json
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-import shutil
 import tempfile
 from unittest import TestCase
 from unittest.mock import patch
@@ -17,8 +16,10 @@ class HealthTests(TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         self.pdk = self.root / "pdks/mini"
-        for key in ("requests", "manual"):
-            shutil.copytree(cli.PDKS / "mini" / key, self.pdk / key)
+        home = patch.dict("os.environ", HOME=str(self.root))
+        home.start()
+        self.addCleanup(home.stop)
+        cli.example.unpack(cli.PDKS / "mini", self.pdk)
         self.spec = cli.load(self.pdk / "requests")
         for k, v in (("ROOT", self.root), ("PDKS", self.pdk.parent)):
             m = patch.object(cli, k, v)
@@ -56,12 +57,12 @@ class HealthTests(TestCase):
         current = self.query("audit", "--missing", fail=True)
         self.assertNotEqual(old["revision"], current["revision"])
         self.assertTrue(any("M2.S.svg" in r["detail"] for r in current["rows"]))
-        self.assertFalse((self.pdk / "verified").exists())
+        self.assertFalse((cli.state(self.pdk) / "verified").exists())
 
     def test_stale_or_incomplete_acceptance(self):
         result = self.query("audit")
         rev = result["revision"]
-        dest = self.pdk / "verified" / rev
+        dest = cli.state(self.pdk) / "verified" / rev
         stage = dest / "generated"
         cli.generate(self.spec, "mini", stage)
         cli.write(stage / "gate.json", health.gate_inputs(self.root, self.pdk))
@@ -77,8 +78,8 @@ class HealthTests(TestCase):
         self.assertEqual(set(self.query("coverage", "--gate")["summary"]), {"untested"})
 
     def test_direct_gate_must_pass_units(self):
-        pointer = self.pdk / "verified/ACCEPTED"
-        pointer.parent.mkdir()
+        pointer = cli.state(self.pdk) / "verified/ACCEPTED"
+        pointer.parent.mkdir(parents=True)
         pointer.write_text("old")
         for code, stderr in [(1, "FAILED"), (0, "Ran 0 tests in 0s")]:
             with patch("sys.argv", ["pdksdk", "gate", "mini"]), patch.object(

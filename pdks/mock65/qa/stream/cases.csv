@@ -1,0 +1,12 @@
+case,stimulus,expected
+stream/OD,strmout / strmin / strmout,GDS 1/0 same geometry
+stream/PO,strmout / strmin / strmout,GDS 2/0 same geometry
+stream/CT,strmout / strmin / strmout,GDS 3/0 same geometry
+stream/M1,strmout / strmin / strmout,GDS 10/0 same geometry
+stream/NW,strmout / strmin / strmout,GDS 5/0 same geometry
+stream/RES,strmout / strmin / strmout,GDS 20/1 same geometry
+stream/LVT,strmout / strmin / strmout,GDS 21/1 same geometry
+stream/HVT,strmout / strmin / strmout,GDS 22/1 same geometry
+stream/M2,strmout / strmin / strmout,GDS 12/0 same geometry
+stream/MOM,strmout / strmin / strmout,GDS 23/1 same geometry
+stream/V1,strmout / strmin / strmout,GDS 11/0 same geometry

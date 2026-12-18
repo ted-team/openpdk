@@ -1,0 +1,8 @@
+case,stimulus,expected
+e2e/ring5/tt_5,tt 5 fF/stage,"2.15 GHz ±5%, duty 35–65%, period spread <2%, swing 10–90% or better"
+e2e/ring5/tt_20,tt 20 fF/stage,"1.09 GHz ±5%, duty 35–65%, period spread <2%, swing 10–90% or better"
+e2e/ring5/ss_5,ss 5 fF/stage,"1.85 GHz ±5%, duty 35–65%, period spread <2%, swing 10–90% or better"
+e2e/ring5/ss_20,ss 20 fF/stage,"0.93 GHz ±5%, duty 35–65%, period spread <2%, swing 10–90% or better"
+e2e/ring5/ff_5,ff 5 fF/stage,"2.49 GHz ±5%, duty 35–65%, period spread <2%, swing 10–90% or better"
+e2e/ring5/ff_20,ff 20 fF/stage,"1.28 GHz ±5%, duty 35–65%, period spread <2%, swing 10–90% or better"
+e2e/ring5/order,frequency,"FF > TT > SS, 5 fF faster than 20 fF"

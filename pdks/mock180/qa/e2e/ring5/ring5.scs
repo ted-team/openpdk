@@ -1,0 +1,18 @@
+simulator lang=spectre
+include "../../../models/spectre/tt.scs"
+simulatorOptions options temp=27 tnom=27 reltol=1e-5
+parameters load=5f
+Vdd (vdd 0) vsource dc=1.8
+subckt inv a y rail
+Mn (y a 0 0) nch w=1u l=0.2u
+Mp (y a rail rail) pch w=2u l=0.2u
+Cl (y 0) capacitor c=load
+ends inv
+X0 (x4 x0 vdd) inv
+X1 (x0 x1 vdd) inv
+X2 (x1 x2 vdd) inv
+X3 (x2 x3 vdd) inv
+X4 (x3 x4 vdd) inv
+ic x0=0 x1=1.8 x2=0 x3=1.8 x4=0
+save x0
+tran tran stop=32n maxstep=2p

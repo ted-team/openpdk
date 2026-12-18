@@ -113,9 +113,11 @@ class AcceptanceTests(unittest.TestCase):
             root = Path(tmp)
             pdk = root / "fixture"
             pdk.mkdir()
-            (pdk / "manual").symlink_to(self.base / "manual")
-            releases = pdk / "verified"
-            releases.mkdir()
+            home = patch.dict("os.environ", HOME=tmp)
+            home.start()
+            self.addCleanup(home.stop)
+            releases = cli.state(pdk) / "verified"
+            releases.mkdir(parents=True)
             for name in ("LATEST", "ACCEPTED"):
                 (releases / name).write_text("previous")
             with patch.object(
@@ -130,7 +132,7 @@ class AcceptanceTests(unittest.TestCase):
             for name in ("LATEST", "ACCEPTED"):
                 self.assertEqual((releases / name).read_text(), "previous")
             report = json.loads(
-                next((root / ".runs").glob("*/report.json")).read_text()
+                next((cli.state(pdk) / "runs").glob("*/report.json")).read_text()
             )
             self.assertEqual(report["status"], "FAIL")
             self.assertEqual(report["error"], "bridge failed")

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="300" viewBox="0 0 700 300" data-id="nch_hvt">
+<title>nch_hvt · OA symbol</title>
+<rect width="700" height="300" rx="12" fill="#f4f8fc"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#142f49">
+<text x="365" y="92" font-size="26" font-weight="bold">nch_hvt</text>
+<text x="365" y="126" font-size="16">D · G · S · B</text>
+<path d="M365 149h260" stroke="#bacfdf"/>
+<text x="365" y="181" font-size="16">CDF defaults</text>
+<text x="365" y="211" font-size="18">w = 1 µm     l = 0.2 µm</text>
+<polyline points="175,50 175,100 150,100" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="175,250 175,200 150,200" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="150,210.0 150,90.0" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="135.0,210.0 135.0,90.0" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="75,150 135.0,150" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="275,150 150,150" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="200,137.0 175,150 200,163.0" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="175" cy="50" r="6" fill="#087c80"/>
+<text x="175" y="32" text-anchor="middle" font-size="18">D</text>
+<circle cx="75" cy="150" r="6" fill="#087c80"/>
+<text x="51" y="156" text-anchor="middle" font-size="18">G</text>
+<circle cx="175" cy="250" r="6" fill="#087c80"/>
+<text x="175" y="280" text-anchor="middle" font-size="18">S</text>
+<circle cx="275" cy="150" r="6" fill="#087c80"/>
+<text x="299" y="156" text-anchor="middle" font-size="18">B</text>
+</g></svg>

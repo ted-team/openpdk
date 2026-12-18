@@ -1,0 +1,7 @@
+{
+  "pdk": "mock180",
+  "scope": "local-evaluation",
+  "origin": "Original simplified geometry and QA based on mini. Independent BSIM4 behavior fit to local simulation observations. No vendor cards, rule files or raw traces included.",
+  "definition_sha256": "c5f676884425a59cbc650aee71352a366efb6d530dba433cff47efe6bf507840",
+  "redistribution": "Unreviewed. Excluded from mini distribution."
+}

@@ -1,0 +1,57 @@
+case,stimulus,expected
+drc/OD.W.below,0.495 um,violation
+drc/OD.W.equal,0.5 um,clean
+drc/OD.W.above,0.505 um,clean
+drc/OD.W.stream,out.gds,clean
+drc/PO.W.below,0.035 um,violation
+drc/PO.W.equal,0.04 um,clean
+drc/PO.W.above,0.045 um,clean
+drc/PO.W.stream,out.gds,clean
+drc/CT.W.below,0.185 um,violation
+drc/CT.W.equal,0.19 um,clean
+drc/CT.W.above,0.195 um,clean
+drc/CT.W.stream,out.gds,clean
+drc/M1.W.below,0.295 um,violation
+drc/M1.W.equal,0.3 um,clean
+drc/M1.W.above,0.305 um,clean
+drc/M1.W.stream,out.gds,clean
+drc/NW.W.below,0.495 um,violation
+drc/NW.W.equal,0.5 um,clean
+drc/NW.W.above,0.505 um,clean
+drc/NW.W.stream,out.gds,clean
+drc/M1.S.below,0.145 um,violation
+drc/M1.S.equal,0.15 um,clean
+drc/M1.S.above,0.155 um,clean
+drc/M1.S.stream,out.gds,clean
+drc/RES.W.below,0.395 um,violation
+drc/RES.W.equal,0.4 um,clean
+drc/RES.W.above,0.405 um,clean
+drc/RES.W.stream,out.gds,clean
+drc/M1.ENC.CT.below,0.075 um,violation
+drc/M1.ENC.CT.equal,0.08 um,clean
+drc/M1.ENC.CT.above,0.085 um,clean
+drc/M1.ENC.CT.stream,out.gds,clean
+drc/M2.W.below,0.295 um,violation
+drc/M2.W.equal,0.3 um,clean
+drc/M2.W.above,0.305 um,clean
+drc/M2.W.stream,out.gds,clean
+drc/M2.S.below,0.195 um,violation
+drc/M2.S.equal,0.2 um,clean
+drc/M2.S.above,0.205 um,clean
+drc/M2.S.stream,out.gds,clean
+drc/V1.W.below,0.195 um,violation
+drc/V1.W.equal,0.2 um,clean
+drc/V1.W.above,0.205 um,clean
+drc/V1.W.stream,out.gds,clean
+drc/V1.S.below,0.195 um,violation
+drc/V1.S.equal,0.2 um,clean
+drc/V1.S.above,0.205 um,clean
+drc/V1.S.stream,out.gds,clean
+drc/M1.ENC.V1.below,0.095 um,violation
+drc/M1.ENC.V1.equal,0.1 um,clean
+drc/M1.ENC.V1.above,0.105 um,clean
+drc/M1.ENC.V1.stream,out.gds,clean
+drc/M2.ENC.V1.below,0.095 um,violation
+drc/M2.ENC.V1.equal,0.1 um,clean
+drc/M2.ENC.V1.above,0.105 um,clean
+drc/M2.ENC.V1.stream,out.gds,clean

@@ -13,17 +13,41 @@ from pdksdk.build import generate
 
 
 class CharacterizationTests(unittest.TestCase):
-    def test_reference(self):
-        # Unit beta. In triode the drain derivative includes d(1+lambda*Vds)/dVds.
-        self.assertEqual(characterize._reference(0.1, 1, 0.3, 1), (0, 0, 0))
-        for vd, expected in [
-            (0.25, (0.21984375, 0.25125, 0.758125)),
-            (1, (0.51, 1.02, 0.01)),
-        ]:
-            for a, b in zip(characterize._reference(1.2, vd, 0.2, 1), expected):
-                self.assertAlmostEqual(a, b)
+    def test_bsim4_parameters(self):
+        from pdksdk.spec import mos_card, validate_bsim4
 
-    @unittest.skipUnless(shutil.which("ngspice"), "ngspice unavailable")
+        # A synthetic schema fixture, independent of any calibrated PDK.
+        params = dict.fromkeys(
+            "u0 vsat ua_nm ub_e18 rdsw lint_nm voff nfactor eta0 dsub pclm pdiblc2 lvth0 delta pvag".split(),
+            1,
+        )
+        targets = {"ion_uA": dict(svt=2, lvt=3, hvt=1)}
+        pair = {p: dict(params=params, offset=0, spectre=targets) for p in "np"}
+        corner = dict(cg_p=300, dv=0.01, vdd=1.8, bsim4=pair)
+        validate_bsim4(corner)
+        card = mos_card("pch", "p", dict(vto=0.4), corner)
+        self.assertIn("level=54 version=4.8.1", card)
+        self.assertIn("vth0=-0.41", card)
+        params.update(lint_nm=1e-8, ua_nm=2e-7, ub_e18=3e-6)
+        card = mos_card("nch", "n", dict(vto=0.4), corner)
+        self.assertIn(" lint=1e-17 ", card)
+        self.assertIn(" ua=2e-16 ub=3e-24 ", card)
+        params["lint_nm"] = 90
+        with self.assertRaises(ValueError):
+            validate_bsim4(corner)
+
+    def test_only_bsim4(self):
+        spec = load(Path(__file__).resolve().parents[1] / "pdks/mini/requests")
+        from pdksdk.spec import mos_card
+
+        for c in spec["corners"].values():
+            for pol in "np":
+                for vt in spec["mos"].values():
+                    card = mos_card("dut", pol, vt, c)
+                    self.assertIn("level=54 version=4.8.1 toxe=", card)
+                    self.assertIn(" cgdo=", card)
+
+    @unittest.skipUnless(shutil.which("spectre"), "spectre unavailable")
     def test_model_sweeps_and_drift(self):
         spec = load(Path(__file__).resolve().parents[1] / "pdks/mini/requests")
         temp = tempfile.TemporaryDirectory()
@@ -54,19 +78,21 @@ class CharacterizationTests(unittest.TestCase):
                     ET.parse(fn)
         self.assertEqual(report["nch"]["tt"]["points"], 98)
         self.assertGreater(report["pch"]["ff"]["ion_A"], report["pch"]["ss"]["ion_A"])
-        self.assertAlmostEqual(report["mom"]["tt"]["cap_l4_m4_fF"], 2.16)
+        self.assertAlmostEqual(report["mom"]["tt"]["cap_l4_m4_fF"], 2.16, delta=2.16e-5)
         self.assertAlmostEqual(report["rpoly"]["tt"]["sheet_ohm"], 100)
         self.assertIsNone(curves["nch"]["tt"]["idvg"][0]["gm_id_per_V"])
-        model = Path("tt.model")
-        deck = model.read_text()
-        for before, after, reason in [
-            ("kp=100u", "kp=120u", "Id"),
-            ("rsh=100", "rsh=90", "ohm"),
-            ("nfinger-1", "nfinger+1", "fF"),
+        for filename, before, after, reason in [
+            ("tt.sp", "u0=447.45", "u0=400", "Ion"),
+            ("tt.scs", "r=100*l/w", "r=90*l/w", "ohm"),
+            ("tt.scs", "nfinger-1", "nfinger+1", "fF"),
         ]:
             with self.subTest(before=before):
+                model = Path(filename)
+                deck = model.read_text()
+                self.assertIn(before, deck)
                 model.write_text(deck.replace(before, after, 1))
                 # Limit mutation probes to the single corner under test.
                 with self.assertRaisesRegex(ValueError, reason):
                     characterize.run(dict(spec, corners={"tt": spec["corners"]["tt"]}))
+                model.write_text(deck)
                 self.assertFalse(summary.exists())
