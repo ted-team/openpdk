@@ -1,10 +1,10 @@
 import shutil
 from pathlib import Path
 import tempfile
-from pdksdk import spectre
+from sdk import spectre
 import unittest
 
-from pdksdk.connectivity import compare, extract, pex, selftest
+from sdk.connectivity import compare, extract, pex, selftest
 
 
 class ConnectivityTests(unittest.TestCase):

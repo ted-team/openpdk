@@ -2,7 +2,7 @@
 
 每个 PDK 的手册以 UTF-8 Markdown 保存为 `pdks/<库>/PDK.md`。插图使用相对路径，分发时一并保留同级 manual 目录。汇总器负责目录、编号、查询清单中的字段、来源索引及本机验收查询方法。设计者负责各项说明和图，禁止以汇总时生成的占位文字或空白图代替。
 
-mini 交付示例把说明正文保存在 PDK.md 的 HTML 注释标记之间，仅保留一套正文。下表中的逐项 Markdown 由 `python3 -m pdksdk reproduce mini` 还原到本机工作区。编辑示例正文时保留成对的 pdk 标记和条目名。
+mini 交付示例把说明正文保存在 PDK.md 的 HTML 注释标记之间，仅保留一套正文。下表中的逐项 Markdown 由 `python3 -m sdk reproduce mini` 还原到本机工作区。编辑示例正文时保留成对的 pdk 标记和条目名。
 
 ## 章节与责任
 
@@ -23,4 +23,4 @@ mini 交付示例把说明正文保存在 PDK.md 的 HTML 注释标记之间，�
 
 先写模块及其测试，再随改动提交上述资料。器件由同名 model、pcell、lvs 三个条目覆盖。插图文件采用自包含 SVG，根元素带 viewBox 和 data-id（条目名称），须有 title 和实际图形。DRC 图还需 data-rule，内容是原规则数组的紧凑 JSON，修改数字或图层后重新出图。mini 的插图由开发脚本 tools/illustrate_mini.py 从当前规则、通过的 OA 回读图形制备。该脚本独立于汇总命令。
 
-在项目根运行 `python3 -m pdksdk doc mini --check` 查看全部缺项，加 `--json` 供自动化读取。按报告修复后执行 `python3 -m pdksdk doc mini`。缺失、空白、占位说明、损坏或不对应的图均阻止覆盖已有手册。新增工具、模型族或算子时还需人工复核单位、图意、对照数值及适用边界。自动检查不能判断任意自然语言描述是否正确。
+在项目根运行 `python3 -m sdk doc mini --check` 查看全部缺项，加 `--json` 供自动化读取。按报告修复后执行 `python3 -m sdk doc mini`。缺失、空白、占位说明、损坏或不对应的图均阻止覆盖已有手册。新增工具、模型族或算子时还需人工复核单位、图意、对照数值及适用边界。自动检查不能判断任意自然语言描述是否正确。

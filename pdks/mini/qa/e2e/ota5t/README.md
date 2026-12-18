@@ -13,7 +13,7 @@ BSIM4 4.8.1 五管单级 OTA，单端电压输出，需外接尾电流偏置。�
 在已经配置 Virtuoso 和 CDSHOME 的环境中，从独立设计目录的 cds.lib 引入本例的 [cds.lib](cds.lib)，例如在项目根目录运行下面的命令。它会在本机工作区中新建启动目录。
 
 ```bash
-start=$(mktemp -d "$(python3 -m pdksdk paths mini)/ota-start-XXXXXX")
+start=$(mktemp -d "$(python3 -m sdk paths mini)/ota-start-XXXXXX")
 printf 'INCLUDE %s/pdks/mini/qa/e2e/ota5t/cds.lib\n' "$PWD" > "$start/cds.lib"
 cd "$start"
 virtuoso &

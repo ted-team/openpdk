@@ -1,5 +1,5 @@
 from unittest import TestCase
-from pdksdk import mirror, connectivity
+from sdk import mirror, connectivity
 
 
 class MirrorTests(TestCase):

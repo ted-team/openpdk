@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from pdksdk import gate
-from pdksdk import __main__ as cli
-from pdksdk.spec import load
+from sdk import gate
+from sdk import __main__ as cli
+from sdk.spec import load
 
 
 class AcceptanceTests(unittest.TestCase):

@@ -1,7 +1,7 @@
 """Render the same geometry used by SKILL as SVG manual assets."""
 from pathlib import Path
-from pdksdk.schematic import devices, geometry
-from pdksdk.spec import load
+from sdk.schematic import devices, geometry
+from sdk.spec import load
 
 
 def render(name, kind):

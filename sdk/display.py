@@ -337,7 +337,7 @@ def command(args, pdks=None):
     overrides = json.loads(args.overrides.read_text()) if args.overrides else {}
     require(isinstance(overrides, dict), "expected JSON object")
     if args.pdk:
-        require(pdks is not None, "use python3 -m pdksdk display for a registered PDK")
+        require(pdks is not None, "use python3 -m sdk display for a registered PDK")
         from .spec import identifier, load
         from .workspace import location
 

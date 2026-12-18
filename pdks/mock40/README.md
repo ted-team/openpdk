@@ -9,15 +9,15 @@
 从 SDK 根目录执行以下命令。
 
 ```bash
-python3 -m pdksdk reproduce mock40
-python3 -m pdksdk deliver mock40 --oa
-python3 -m pdksdk query model mock40 nch --exact
+python3 -m sdk reproduce mock40
+python3 -m sdk deliver mock40 --oa
+python3 -m sdk query model mock40 nch --exact
 python3 pdks/mock40/qa/run.py --list
 python3 pdks/mock40/qa/run.py
-python3 -m pdksdk qa mock40 --missing
+python3 -m sdk qa mock40 --missing
 ```
 
-纯文本复建无需 EDA。OA 复建需要本机 Cadence 环境。完整门禁还需 vlink、Spectre、OCEAN、SI、Stream、KLayout Python 和 Calibre DRC/LVS/xRC。结果用 `python3 -m pdksdk paths mock40` 定位。MIT 分发门禁仅适用 mini，mock40 的分发项保持未验收。
+纯文本复建无需 EDA。OA 复建需要本机 Cadence 环境。完整门禁还需 vlink、Spectre、OCEAN、SI、Stream、KLayout Python 和 Calibre DRC/LVS/xRC。结果用 `python3 -m sdk paths mock40` 定位。MIT 分发门禁仅适用 mini，mock40 的分发项保持未验收。
 
 ## 性能对照
 

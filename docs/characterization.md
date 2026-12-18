@@ -1,6 +1,6 @@
 # mini 器件表征
 
-表征由 [pdksdk/characterize.py](../pdksdk/characterize.py) 执行。按器件与工艺角启动 Spectre，使用同目录的 .scs 和 .sp，在 27 °C 读取 PSF ASCII 数据。
+表征由 [sdk/characterize.py](../sdk/characterize.py) 执行。按器件与工艺角启动 Spectre，使用同目录的 .scs 和 .sp，在 27 °C 读取 PSF ASCII 数据。
 
 ## 查看结果
 

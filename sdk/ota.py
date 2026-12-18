@@ -25,7 +25,7 @@ NATIVE = {
     )
 }
 ROOT = Path(__file__).resolve().parents[1]
-DIGEST = "450cd07db6e9d9c69e1f91781b6f6195caa405e250f88a831ca3ded9d0c4c4e4"
+DIGEST = "c1068aef536ecd22a3448a00e4e7a7cc24be6d115fa316912000785f934677d4"
 
 
 def templates():

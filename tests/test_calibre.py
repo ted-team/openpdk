@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pdksdk import calibre, spec
+from sdk import calibre, spec
 
 ROOT = Path(__file__).resolve().parents[1]
 PDK = ROOT / "pdks/mini"
@@ -80,7 +80,7 @@ class CalibreTests(unittest.TestCase):
             args = [
                 sys.executable,
                 "-m",
-                "pdksdk",
+                "sdk",
                 "calibre",
                 "mini",
                 "--kind",

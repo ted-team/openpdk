@@ -7,7 +7,7 @@ from unittest import TestCase
 from unittest.mock import patch
 from subprocess import CompletedProcess
 
-from pdksdk import __main__ as cli, health
+from sdk import __main__ as cli, health
 
 
 class HealthTests(TestCase):
@@ -29,7 +29,7 @@ class HealthTests(TestCase):
     def query(self, action, *extra, fail=False):
         buf = io.StringIO()
         with patch(
-            "sys.argv", ["pdksdk", action, "mini", "--json", *extra]
+            "sys.argv", ["sdk", action, "mini", "--json", *extra]
         ), redirect_stdout(buf):
             if fail:
                 with self.assertRaises(SystemExit) as error:
@@ -82,7 +82,7 @@ class HealthTests(TestCase):
         pointer.parent.mkdir(parents=True)
         pointer.write_text("old")
         for code, stderr in [(1, "FAILED"), (0, "Ran 0 tests in 0s")]:
-            with patch("sys.argv", ["pdksdk", "gate", "mini"]), patch.object(
+            with patch("sys.argv", ["sdk", "gate", "mini"]), patch.object(
                 cli.subprocess,
                 "run",
                 return_value=CompletedProcess([], code, "", stderr),
@@ -93,3 +93,23 @@ class HealthTests(TestCase):
                     cli.main()
                 run.assert_not_called()
                 self.assertEqual(pointer.read_text(), "old")
+
+    def test_custom_pdk_audit_without_benchmarks(self):
+        custom = self.root / "pdks/custom"
+        cli.example.unpack(cli.PDKS / "mini", custom)
+        req = custom / "requests/30-corners.json"
+        data = json.loads(req.read_text())
+        data.pop("benchmarks", None)
+        req.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+        for action, extra in [("audit", ()), ("coverage", ("--device", "nch"))]:
+            buf = io.StringIO()
+            with patch(
+                "sys.argv", ["sdk", action, "custom", "--json", *extra]
+            ), redirect_stdout(buf):
+                cli.main()
+            result = json.loads(buf.getvalue())
+            self.assertEqual(result["pdk"], "custom")
+            self.assertEqual(result["evidence"], "未验收")
+            if action == "audit":
+                (rel,) = [r for r in result["rows"] if r["check"] == "release"]
+                self.assertEqual((rel["status"], rel["category"]), ("untested", "gap"))

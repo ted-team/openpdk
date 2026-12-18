@@ -7,14 +7,14 @@
 从可信的 SDK 项目根目录运行。选择新的包路径，打包会替换已有的同名 ZIP。安装目标须为空目录或尚不存在的目录。
 
 ```bash
-state=$(python3 -m pdksdk paths mini)
-python3 -m pdksdk package mini "$state/mini-source.zip"
+state=$(python3 -m sdk paths mini)
+python3 -m sdk package mini "$state/mini-source.zip"
 sha256sum "$state/mini-source.zip"
-python3 -m pdksdk install "$state/mini-source.zip" "$state/clean-mini"
+python3 -m sdk install "$state/mini-source.zip" "$state/clean-mini"
 cd "$state/clean-mini"
-python3 -m pdksdk reproduce mini
-python3 -m pdksdk doc mini --check
-python3 -m pdksdk package mini ../rebuilt.zip
+python3 -m sdk reproduce mini
+python3 -m sdk doc mini --check
+python3 -m sdk package mini ../rebuilt.zip
 cmp ../mini-source.zip ../rebuilt.zip
 ```
 
@@ -25,7 +25,7 @@ cmp ../mini-source.zip ../rebuilt.zip
 源码 ZIP 保留根目录的 cds.lib、display.drf、techfile、mapfile，分组的 models、skill、Calibre、qa，以及 mini/libInit.il。库内的二进制 OA 数据只在本地交付树提供。源码安装后从安装根目录执行以下命令，最后一行是可独立移动的运行库目录。
 
 ```bash
-python3 -m pdksdk deliver mini --oa
+python3 -m sdk deliver mini --oa
 ```
 
 将整个运行库目录复制到选定位置，在设计目录的 cds.lib 中用 INCLUDE 引用其 cds.lib。库内 libInit.il 按库路径加载显示配置。Spectre 选择 models/spectre/tt.scs，保留同目录 tt.sp。切换版本前关闭已打开的库，再更新 INCLUDE，避免重复定义。移除引用即可解除绑定。
@@ -46,7 +46,7 @@ python3 qa/run.py --sdk /path/to/openpdk
 ## 审核规则
 
 - [provenance.json](../pdks/mini/provenance.json) 记录合成定义的 MIT 声明和 pdk.json 的 SHA-256。模块来源见该定义各条目的 source。其余允许的源码、测试、脚本、手册素材逐文件列名。包中另含该清单及自动生成的校验文件。返回值 `files` 不计校验文件。
-- [distribution.py](../pdksdk/distribution.py) 固定来源清单及许可证摘要。新增或修改请求时，先独立审查来源、权属和分发许可，再更新清单与对应的策略摘要。不得从未知输入自动重签。新增 SDK 文件、单测或手册文件也需要审查并登记。
+- [distribution.py](../sdk/distribution.py) 固定来源清单及许可证摘要。新增或修改请求时，先独立审查来源、权属和分发许可，再更新清单与对应的策略摘要。不得从未知输入自动重签。新增 SDK 文件、单测或手册文件也需要审查并登记。
 - 源码和手册按照文件名授权，内容更新仍须经人工审核。打包器可拦截部分本地绝对路径、私钥标记和非文本内容，无法自动判断所有第三方片段、机密数据或授权状态。发布前逐项核对差异及校验文件。
 - 包只包含重建、测试所需的源码、随库测例和手册素材。顶层 README、docs、已验收副本、其他节点、OA 数据库、GDS、临时日志与本机配置不随包分发。外部工具调用代码和接口名称会保留。
 - 包按路径排序，以固定时间、权限和无压缩模式生成。安装前校验大小、路径集合、条目类型、权限和摘要。通过后只按允许的名称写入新建目录，再整体移入目标。安装不复制归档中的链接，也不会自动运行安装脚本。

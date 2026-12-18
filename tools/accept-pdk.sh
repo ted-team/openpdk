@@ -7,4 +7,4 @@ if [[ $# -ne 1 || $1 == -h || $1 == --help ]]; then
     [[ $# -eq 1 ]] && exit 0
     exit 2
 fi
-exec python3 -m pdksdk gate "$1"
+exec python3 -m sdk gate "$1"

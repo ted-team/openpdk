@@ -110,8 +110,9 @@ def evidence(pdk, revision, digest):
     return {}, "验收快照损坏"
 
 
-def runtime(spec, devices, report):
+def runtime(spec, devices, report, lib=None):
     rows = []
+    name = lib or report.get("pdk", "mini")
 
     def observed(scope, key, ok, detail):
         status = "untested" if not report else "pass" if ok else "fail"
@@ -120,7 +121,7 @@ def runtime(spec, devices, report):
     if spec["technology"] and spec["schematic"]:
         from . import qa
 
-        cases = qa.manifest(spec, report.get("pdk", "mini"), report)
+        cases = qa.manifest(spec, name, report)
         observed(
             "@pdk",
             "qa",
@@ -283,7 +284,7 @@ def runtime(spec, devices, report):
         "M1/V1/M2 分段 RC、耦合基准和电流镜前后仿",
     )
     release = report.get("preflight", {}).get("distribution", {})
-    if release or report.get("pdk") == "mini" or not report:
+    if release or name == "mini":
         observed(
             "@pdk",
             "release",
@@ -311,7 +312,7 @@ def command(pdk, spec, args, root, digest, write):
     if args.action == "consistency":
         rows = [r for r in rows if r["category"] == "static"]
     else:
-        rows.extend(runtime(spec, devices, report))
+        rows.extend(runtime(spec, devices, report, pdk.name))
         if state == "验收快照损坏":
             rows.append(row("@pdk", "snapshot", "fail", state, "gate"))
     if args.device:

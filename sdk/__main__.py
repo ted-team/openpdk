@@ -26,7 +26,7 @@ def write(path, data):
 
 def digest(path):
     h = hashlib.sha256()
-    for folder, pattern in [(path, "*"), (ROOT / "pdksdk", "*.py")]:
+    for folder, pattern in [(path, "*"), (ROOT / "sdk", "*.py")]:
         for f in sorted(folder.glob(pattern)):
             if f.is_file():
                 h.update(f.name.encode() + b"\0" + f.read_bytes() + b"\0")
@@ -91,7 +91,7 @@ def gate_preflight(pdk, spec, inputs, work):
         }
         with (work / "rebuild.log").open("w") as log:
             subprocess.run(
-                [sys.executable, "-s", "-m", "pdksdk", "build", pdk.name],
+                [sys.executable, "-s", "-m", "sdk", "build", pdk.name],
                 cwd=install,
                 env=env,
                 stdout=log,
@@ -192,7 +192,9 @@ def test(pdk, spec, acceptance=False):
                 result.read_bytes()
             ).hexdigest()
             report["qa_cases"] = len(cases)
-            rows = health.runtime(spec, health.consistency.definitions(spec), report)
+            rows = health.runtime(
+                spec, health.consistency.definitions(spec), report, pdk.name
+            )
             write(work / "coverage.json", rows)
             check(
                 all(r["status"] == "pass" for r in rows if r["category"] == "gate"),
@@ -214,8 +216,8 @@ def test(pdk, spec, acceptance=False):
         snapshot = work / "snapshot"
         shutil.copytree(inputs, snapshot / "generated")
         shutil.copytree(
-            ROOT / "pdksdk",
-            snapshot / "pdksdk",
+            ROOT / "sdk",
+            snapshot / "sdk",
             ignore=shutil.ignore_patterns("__pycache__"),
         )
         if acceptance:
@@ -424,5 +426,5 @@ if __name__ == "__main__":
         TypeError,
         subprocess.SubprocessError,
     ) as exc:
-        print("pdksdk:", exc, file=sys.stderr)
+        print("sdk:", exc, file=sys.stderr)
         raise SystemExit(2)

@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from pdksdk import example, workspace
-from pdksdk import __main__ as cli
+from sdk import example, workspace
+from sdk import __main__ as cli
 
 
 class ExampleTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class ExampleTests(unittest.TestCase):
         before = contents()
         with patch.object(cli, "PDKS", self.root / "pdks"):
             for cmd in ["build", "reproduce", "check"]:
-                with patch("sys.argv", ["pdksdk", cmd, "mini"]):
+                with patch("sys.argv", ["sdk", cmd, "mini"]):
                     cli.main()
         out = workspace.state(self.pdk)
         self.assertTrue(out.is_relative_to(self.home / ".ted"))

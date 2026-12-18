@@ -4,10 +4,10 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from pdksdk import __main__ as cli
-from pdksdk.spec import load
-from pdksdk.rules import boundaries, passes
-from pdksdk.fixture import identify
+from sdk import __main__ as cli
+from sdk.spec import load
+from sdk.rules import boundaries, passes
+from sdk.fixture import identify
 
 
 class SDKTests(unittest.TestCase):
@@ -30,7 +30,7 @@ class SDKTests(unittest.TestCase):
         self.call("init", "demo")
 
     def call(self, *args):
-        with patch("sys.argv", ["pdksdk", *map(str, args)]):
+        with patch("sys.argv", ["sdk", *map(str, args)]):
             cli.main()
 
     def test_replay(self):
@@ -133,7 +133,7 @@ class SDKTests(unittest.TestCase):
         )
 
     def test_mom_short(self):
-        from pdksdk.mom import extract
+        from sdk.mom import extract
 
         layout = {
             "M2": [
@@ -153,7 +153,7 @@ class SDKTests(unittest.TestCase):
             extract(layout, spec)
 
     def test_mom_parameters(self):
-        from pdksdk.mom import dimensions
+        from sdk.mom import dimensions
 
         dimensions(2, 5)
         for length, count in [(0.4, 2), (-1, 4), (4, 1), (4, 2.5)]:
@@ -178,7 +178,7 @@ class SDKTests(unittest.TestCase):
         before = dest.read_text()
         self.assertIn("manual/pcell/mom.svg", before)
         self.assertIn("manual/drc/M2.W.svg", before)
-        self.assertIn("pdksdk test other", before)
+        self.assertIn("sdk test other", before)
         self.assertNotIn("rpoly", before)
         (pdk / "manual/pcell/mom.svg").unlink()
         (pdk / "manual/pcell/nch.md").write_text("TODO")
@@ -204,8 +204,8 @@ class SDKTests(unittest.TestCase):
         self.assertIn("M1.ENC.CT.svg", out)
 
     def test_technology(self):
-        from pdksdk.build import generate
-        from pdksdk.technology import resolve
+        from sdk.build import generate
+        from sdk.technology import resolve
 
         spec = load(self.source)
         tech = spec["technology"]
@@ -239,7 +239,7 @@ class SDKTests(unittest.TestCase):
 
     def test_gds_mutations(self):
         from collections import Counter
-        from pdksdk.stream import compare_gds
+        from sdk.stream import compare_gds
 
         try:
             import klayout.db as db
@@ -289,7 +289,7 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(len(json.loads(text)["matches"]), 4)
 
     def test_schematic_inventory(self):
-        from pdksdk.schematic import devices, geometry
+        from sdk.schematic import devices, geometry
 
         self.assertEqual(len(list(devices(load(self.source)))), 8)
         self.assertEqual(geometry("p")[0]["S"], (0, 4))
@@ -301,7 +301,7 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(entry["views"], ["symbol", "spectre", "auCdl", "auLvs"])
 
     def test_schematic_netlist_mutations(self):
-        from pdksdk.netlist import verify_deck
+        from sdk.netlist import verify_deck
 
         rows = {"Mn": ("nch", ["out", "in", "vss", "vss"], dict(w="1u", l="0.2u"))}
         good = "MMn out in vss vss nch W=1u L=0.2u"

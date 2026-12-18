@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from xml.etree import ElementTree
 
-from pdksdk import display, spec
+from sdk import display, spec
 
 ROOT = Path(__file__).resolve().parents[1]
 MINI = ROOT / "pdks/mini"
@@ -51,7 +51,7 @@ class DisplayTests(unittest.TestCase):
     def test_mini(self):
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run(
-                [sys.executable, "-m", "pdksdk", "display", "mini", "--out", tmp],
+                [sys.executable, "-m", "sdk", "display", "mini", "--out", tmp],
                 cwd=ROOT,
                 check=True,
                 capture_output=True,

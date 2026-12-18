@@ -3,7 +3,7 @@ import shutil
 import tempfile
 import unittest
 
-from pdksdk import qa, spec, schematic
+from sdk import qa, spec, schematic
 
 
 class QaTests(unittest.TestCase):
@@ -107,7 +107,7 @@ class QaTests(unittest.TestCase):
 class RingTests(unittest.TestCase):
     def test_waveform(self):
         import math
-        from pdksdk import ring
+        from sdk import ring
 
         wave = [
             (i * 1e-11, 0.6 + 0.6 * math.sin(math.tau * i / 100)) for i in range(3201)
@@ -122,7 +122,7 @@ class RingTests(unittest.TestCase):
             ring.analyze(wave[:1800] + [(t, 0) for t, v in wave[1800:]], 1.2)
 
     def test_order(self):
-        from pdksdk import ring
+        from sdk import ring
 
         data = {
             c + "_" + load: dict(freq_GHz=f * k)

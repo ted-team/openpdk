@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from zipfile import ZipFile, ZipInfo
 
-from pdksdk import distribution as dist
+from sdk import distribution as dist
 
 
 class DistributionTests(unittest.TestCase):

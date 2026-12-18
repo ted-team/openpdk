@@ -188,7 +188,7 @@ def render(pdk, spec, texts):
         if section == "layer" and spec.get("technology"):
             out.extend(tech_tables(spec))
         if section == "validation":
-            out.append(f"本机验收状态可用 `python3 -m pdksdk audit {pdk.name} --missing` 查询。")
+            out.append(f"本机验收状态可用 `python3 -m sdk audit {pdk.name} --missing` 查询。")
     return "\n\n".join(out) + "\n"
 
 

@@ -3,9 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pdksdk import consistency
-from pdksdk.build import generate
-from pdksdk.spec import load
+from sdk import consistency
+from sdk.build import generate
+from sdk.spec import load
 
 
 class ConsistencyTests(unittest.TestCase):

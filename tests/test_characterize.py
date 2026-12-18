@@ -7,14 +7,14 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-from pdksdk import characterize
-from pdksdk.spec import load
-from pdksdk.build import generate
+from sdk import characterize
+from sdk.spec import load
+from sdk.build import generate
 
 
 class CharacterizationTests(unittest.TestCase):
     def test_bsim4_parameters(self):
-        from pdksdk.spec import mos_card, validate_bsim4
+        from sdk.spec import mos_card, validate_bsim4
 
         # A synthetic schema fixture, independent of any calibrated PDK.
         params = dict.fromkeys(
@@ -38,7 +38,7 @@ class CharacterizationTests(unittest.TestCase):
 
     def test_only_bsim4(self):
         spec = load(Path(__file__).resolve().parents[1] / "pdks/mini/requests")
-        from pdksdk.spec import mos_card
+        from sdk.spec import mos_card
 
         for c in spec["corners"].values():
             for pol in "np":

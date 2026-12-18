@@ -1,13 +1,13 @@
 # mini 连通性 LVS 与互连 RC
 
-[connectivity.py](../pdksdk/connectivity.py) 以读回的器件实例、端子探针和金属矩形为输入。可在同一平面连接任意数量的已知实例。器件型号、参数、引脚名及其物理坐标由调用方从 OA 读取。CT、PO 等器件内部连接应先映射到可访问的金属。体端需要独立指定探针。此模块不会从裸扩散图形识别器件或推导井连接。
+[connectivity.py](../sdk/connectivity.py) 以读回的器件实例、端子探针和金属矩形为输入。可在同一平面连接任意数量的已知实例。器件型号、参数、引脚名及其物理坐标由调用方从 OA 读取。CT、PO 等器件内部连接应先映射到可访问的金属。体端需要独立指定探针。此模块不会从裸扩散图形识别器件或推导井连接。
 
 ## 使用
 
 坐标单位为 µm，矩形依次为左、下、右、上。每个外部网络提供一个名称和一个金属探针，SPICE 端口名限于字母、数字、下划线，保留 `__opdk_` 前缀。下例演示两个端子的电阻及其外接引线。
 
 ```python
-from pdksdk import connectivity as c
+from sdk import connectivity as c
 
 layout = {"M1": [(0, 0, 5, 1), (0, 2, 5, 3)]}
 ports = {"src": ("M1", 0, 0.5), "ret": ("M1", 0, 2.5)}
@@ -44,7 +44,7 @@ print(rc["devices"]["R1"]["pins"])
 
 ```bash
 python3 -m unittest discover -s tests -p test_connectivity.py -v
-python3 -c 'from pdksdk.connectivity import selftest; print(selftest())'
+python3 -c 'from sdk.connectivity import selftest; print(selftest())'
 ```
 
 自检基准含两根 5 × 1 的 M1、一个 V1 和一根 7 × 1 的 M2。驱动路径长 4 µm 和 6 µm，邻线探针至集中电容再计 2 µm。电阻之和为 8 + 1 + 6 + 4 = 19 Ω，地电容 7.1 fF，平行边缘与正对耦合合计 0.35 fF。自检要求删除通孔和桥接异网的反例均被拒绝。

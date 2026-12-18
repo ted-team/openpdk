@@ -3,8 +3,8 @@ from pathlib import Path
 from html import escape
 import sys
 import json
-from pdksdk.spec import load, check
-from pdksdk.query import catalog
+from sdk.spec import load, check
+from sdk.query import catalog
 
 COLORS = {}
 INK = "#142f49"
@@ -151,7 +151,7 @@ def main(run):
         json.loads((run / "report.json").read_text())["status"] == "PASS",
         "unverified run",
     )
-    from pdksdk import display
+    from sdk import display
 
     data = display.from_spec(spec, "mini")
     COLORS.update(

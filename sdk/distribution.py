@@ -11,7 +11,7 @@ from .spec import check
 from . import ota
 
 PROVENANCE = "pdks/mini/provenance.json"
-POLICY_HASH = "7c9e06f090da5afefc57715a5c2e702fab9a8a630b252c46bd018ee5c7cf8a11"
+POLICY_HASH = "dc1fa6ebb458728a805513aa6662852bac4d8b34047d44c63dce558aa07339c6"
 LICENSE_HASH = "0966ff16a5b6041f836772d94e2bc77eadbc5371cacc2e3f7f5022b6ab2f8c67"
 SCRIPT = "tools/accept-pdk.sh"
 INDEX = "SHA256SUMS"
@@ -73,7 +73,7 @@ def package(root, pdk, destination):
 
     paths, _ = _approved(read(PROVENANCE))
     for pattern in (
-        "pdksdk/*.py",
+        "sdk/*.py",
         "tests/test*.py",
         "pdks/mini/requests/*.json",
         "pdks/mini/manual/**/*",

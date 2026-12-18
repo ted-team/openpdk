@@ -9,10 +9,10 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 PDK = Path(__file__).resolve().parents[3]
 ROOT = Path(os.environ.get("OPENPDK_SDK", PDK.parent.parent)).resolve()
-if not (ROOT / "pdksdk/__main__.py").is_file():
+if not (ROOT / "sdk/__main__.py").is_file():
     raise SystemExit("Set OPENPDK_SDK to the matching SDK checkout")
 sys.path.insert(0, str(ROOT))
-from pdksdk import schematic, netlist, spec, workspace, example  # noqa: E402
+from sdk import schematic, netlist, spec, workspace, example  # noqa: E402
 
 DEFINITION = ROOT / "pdks/mock180"
 LIB = "mock180_ota"

@@ -5,9 +5,9 @@ import re
 import shutil
 import klayout.db as db
 
-from pdksdk.calibre_check import execute
-from pdksdk.connectivity import METALS, VIA_R
-from pdksdk.spec import check
+from sdk.calibre_check import execute
+from sdk.connectivity import METALS, VIA_R
+from sdk.spec import check
 
 
 def extract(folder):

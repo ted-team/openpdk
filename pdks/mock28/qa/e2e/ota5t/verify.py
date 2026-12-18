@@ -12,8 +12,8 @@ import klayout.db as db
 
 sys.dont_write_bytecode = True
 from build import build, spec  # noqa: E402
-from pdksdk.calibre_check import execute  # noqa: E402
-from pdksdk import spectre  # noqa: E402
+from sdk.calibre_check import execute  # noqa: E402
+from sdk import spectre  # noqa: E402
 import pex  # noqa: E402
 
 

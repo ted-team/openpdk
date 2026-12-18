@@ -26,9 +26,9 @@ mock65 是 1.2 V、65 nm 平面 CMOS 的独立模拟设计实验库。常规阈�
 在项目根目录使用 Python 3.9 或更高版本。构建预览无需商业工具。完整回归需要可用的 Virtuoso 授权和 Spectre，已使用 IC6.1.8 与 Spectre 19.1 验证。
 
 ```bash
-python3 -m pdksdk check mock65
-python3 -m pdksdk build mock65
-python3 -m pdksdk test mock65
+python3 -m sdk check mock65
+python3 -m sdk build mock65
+python3 -m sdk test mock65
 ```
 
 1. 在 build 输出中查看技术文件 `tech.tf`、PCell 定义 `build.il` 和各角的模型文件。
@@ -43,9 +43,9 @@ python3 -m pdksdk test mock65
 
 原语提供 symbol 与三个停止视图。测试电路提供 schematic 和同名 layout。Spectre 使用 tt.scs、ff.scs 或 ss.scs 角落文件，保留旁边的同名 .sp 文件。原理图的 MOS 和电阻长度带单位，版图使用 µm 数字。MOM 的 l 直接输入 µm 数字。修改原理图不会自动修改独立生成的版图，须对应调整参数并重新核验。
 
-示例通过根目录的 [cds.lib](cds.lib) 接入 [mock65 器件库](mock65/)。[PCell](skill/pcell/)、[CDF](skill/cdf/) 和 [符号](skill/symbol/) 按器件拆分。交付目录的技术文件名为 techfile，Stream 映射为 mapfile。仿真模型位于 models/spectre。若仅有源码，可运行 `python3 -m pdksdk deliver mock65 --oa` 建立独立器件库。上文的反相器和下文的电流镜由测试流程另行生成。请勿在交付目录中直接加载建库脚本。
+示例通过根目录的 [cds.lib](cds.lib) 接入 [mock65 器件库](mock65/)。[PCell](skill/pcell/)、[CDF](skill/cdf/) 和 [符号](skill/symbol/) 按器件拆分。交付目录的技术文件名为 techfile，Stream 映射为 mapfile。仿真模型位于 models/spectre。若仅有源码，可运行 `python3 -m sdk deliver mock65 --oa` 建立独立器件库。上文的反相器和下文的电流镜由测试流程另行生成。请勿在交付目录中直接加载建库脚本。
 
-执行 `python3 -m pdksdk reproduce mock65` 可从紧凑定义重建。使用 `python3 pdks/mock65/qa/run.py` 运行随库 QA。本节点仅限本地评估，不进入 mini 源码白名单。
+执行 `python3 -m sdk reproduce mock65` 可从紧凑定义重建。使用 `python3 pdks/mock65/qa/run.py` 运行随库 QA。本节点仅限本地评估，不进入 mini 源码白名单。
 <!-- /pdk -->
 
 <a id="sec-3"></a>
@@ -694,11 +694,11 @@ M2 双母线与交错金属指，标记覆盖，比较实际指长 l 与总指�
 
 从项目根目录运行 `tools/accept-pdk.sh mock65`。脚本在独立的无界面 Virtuoso 会话中加载建库及验收 SKILL 文件。打开验收工作区的 `acceptance_array/layout` 可以检查两列器件。左列使用默认参数，右列使用改参值。每个实例均需能重新打开，具有实际求值图形，且读回参数和外框变化符合测试预期。
 
-对全部原理图执行连接检查、保存和 JSON、CDL 导出。以 inv_svt 额外核对一次 vlink 的 Spectre 磁盘导出，其他电路的 Spectre 网表由 OCEAN 验证。GDS 导出使用带布线的 stream_check。验收阵列本身用于器件求值检查，不参与电路级 LVS。所有检查通过后在 `python3 -m pdksdk paths mock65` 打印的本机目录中查看 verified/ACCEPTED 指向版本的 report.json。普通 test 只更新 LATEST，不能代替本次验收结果。
+对全部原理图执行连接检查、保存和 JSON、CDL 导出。以 inv_svt 额外核对一次 vlink 的 Spectre 磁盘导出，其他电路的 Spectre 网表由 OCEAN 验证。GDS 导出使用带布线的 stream_check。验收阵列本身用于器件求值检查，不参与电路级 LVS。所有检查通过后在 `python3 -m sdk paths mock65` 打印的本机目录中查看 verified/ACCEPTED 指向版本的 report.json。普通 test 只更新 LATEST，不能代替本次验收结果。
 
 ### 验收证据与能力缺口
 
-使用 `python3 -m pdksdk audit mock65 --missing` 查询未测项及失败项。用 `python3 -m pdksdk coverage mock65 --drc` 分别查看规则资料和边界测试。执行 `python3 -m pdksdk consistency mock65` 会在临时目录生成文件并核对各角模型、视图和技术库。上述查询不启动 Virtuoso。
+使用 `python3 -m sdk audit mock65 --missing` 查询未测项及失败项。用 `python3 -m sdk coverage mock65 --drc` 分别查看规则资料和边界测试。执行 `python3 -m sdk consistency mock65` 会在临时目录生成文件并核对各角模型、视图和技术库。上述查询不启动 Virtuoso。
 
 实机验收对同一个默认实例执行参数编辑，再恢复为显式默认值。每阶段都保存并重新打开，按层核对矩形坐标和数量。实测记录与当前输入版本不符时显示未测。验收逐器件核对 OA 引脚和各角性能曲线。
 
@@ -711,7 +711,7 @@ mirror12 在 10 µA 下扫描 0.05 至 1.2 V，步长 50 mV。以最接近参考
 [五级环振](qa/e2e/ring5/README.md) 检查三个角的轻重载速度、占空比、摆幅及稳定性。[五管 OTA](qa/e2e/ota5t/README.md) 采用 1 pF 负载，检查 DRC、LVS、xRC 和前后仿。前仿相对本库基准要求电流和单位增益频率偏差小于 5%，增益偏差小于 0.5 dB，静态输出偏差小于 15 mV。仅用于固定测试条件下的回归。
 <!-- /pdk -->
 
-本机验收状态可用 `python3 -m pdksdk audit mock65 --missing` 查询。
+本机验收状态可用 `python3 -m sdk audit mock65 --missing` 查询。
 
 <a id="sec-10"></a>
 

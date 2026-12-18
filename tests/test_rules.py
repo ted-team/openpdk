@@ -2,9 +2,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from pdksdk import rules
-from pdksdk.spec import load
-from pdksdk.technology import resolve
+from sdk import rules
+from sdk.spec import load
+from sdk.technology import resolve
 
 
 class GridAndSpacingTests(unittest.TestCase):

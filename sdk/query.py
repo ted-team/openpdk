@@ -21,7 +21,7 @@ MODULES = {
 
 def parse():
     parser = argparse.ArgumentParser(
-        prog="python3 -m pdksdk",
+        prog="python3 -m sdk",
         description="OpenPDK 开发与验证",
         epilog="逐层查看帮助：query -h → query pcell -h → query pcell mini mom",
     )
@@ -111,7 +111,7 @@ def parse():
             name,
             help=desc,
             description=desc,
-            epilog=f"示例：python3 -m pdksdk query {name} mini {example} --json。无匹配退出 1，参数或配置错误退出 2。",
+            epilog=f"示例：python3 -m sdk query {name} mini {example} --json。无匹配退出 1，参数或配置错误退出 2。",
         )
         k.add_argument("pdk", help="库名，如 mini")
         k.add_argument("term", nargs="?", default="", help="名称或属性子串，忽略大小写；省略列出全部")
