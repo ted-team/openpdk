@@ -1,6 +1,6 @@
-# mini 器件表征
+# 器件表征
 
-表征由 [sdk/characterize.py](../sdk/characterize.py) 执行。按器件与工艺角启动 Spectre，使用同目录的 .scs 和 .sp，在 27 °C 读取 PSF ASCII 数据。
+表征由 [sdk/characterize.py](../sdk/characterize.py) 执行，支持 `mini` 及任意 SDK 工艺。按器件与工艺角启动 Spectre，使用同目录的 .scs 和 .sp，在 27 °C 读取 PSF ASCII 数据。
 
 ## 查看结果
 
@@ -18,9 +18,9 @@
 
 ## 判据
 
-**MOS** 固定 W = 1 µm、L = 0.18 µm，源体短接至零电位。NMOS 加正偏压，PMOS 加负偏压，输出统一使用电压、电流幅值。Id–Vg 固定 |Vds| = 1.2 V，Id–Vd 固定 |Vgs| = 1.2 V。扫描从 0 到 1.2 V，步进 25 mV。记录漏极电源支路电流以及 Spectre 的 gm 和 gds。取导通端点作为 Ion。阈值字段 `vth_model_abs_V` 来源于模型定义。
+**MOS** 固定 W = 1 µm，栅长 L 取自工艺规则 `PO.W` 的最小值（例如 `mini` / `mock180` 为 0.18 µm，`mock65` 为 0.06 µm，`mock28` 为 0.028 µm），源体短接至零电位。NMOS 加正偏压，PMOS 加负偏压，输出统一使用电压、电流幅值。Id–Vg 固定 |Vds| = vdd，Id–Vd 固定 |Vgs| = vdd；扫描从 0 到 vdd（由工艺角 `vdd` 决定，支持 0.9 / 1.1 / 1.2 / 1.8 V），步进 25 mV，单条曲线采样 `1 + round(vdd * 40)` 点（1.2 V 为 49 点）。记录漏极电源支路电流以及 Spectre 的 gm 和 gds，取导通端点作为 Ion。阈值字段 `vth_model_abs_V` 来源于模型定义。
 
-门禁检查电流、gm 和 gds 非负及曲线单调性。在 0.9 至 1.6 V 范围内有相邻点的采样处，用中心差分复核导数，相对容差 12%，绝对容差 0.2 µS。Ion 与本库 BSIM4 回归基准比较。
+门禁检查电流、gm 和 gds 非负（容差 -1e-10）及曲线单调性。在 `min(0.9, 0.75 * vdd)` 至 `1.6 V` 范围内且存在相邻点的采样处（不含端点），用中心差分复核导数，相对容差 12%，绝对容差 0.2 µS。Ion 与本库 BSIM4 回归基准（`bsim4.{n,p}.spectre.ion_uA`）比较。
 
 当 Id 大于 1 nA 且 gm 为正时输出 gm/Id。仅在 gm 与 gds 均为正时输出本征增益 gm/gds。其余点在 JSON 中记为 null，在 CSV 中留空。截止区残余电流受结漏电与数值电导影响，不能解释为真实器件的 Ioff。
 

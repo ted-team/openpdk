@@ -22,7 +22,7 @@ cmp ../mini-source.zip ../rebuilt.zip
 
 ## 从源码安装到设计工作区
 
-源码 ZIP 保留根目录的 cds.lib、display.drf、techfile、mapfile，分组的 models、skill、Calibre、qa，以及 mini/libInit.il。库内的二进制 OA 数据只在本地交付树提供。源码安装后从安装根目录执行以下命令，最后一行是可独立移动的运行库目录。
+源码 ZIP 在 `pdks/mini/` 下保留 `cds.lib`、`display.drf`、`techfile`、`mapfile`，分组的 `models/`、`skill/`、`Calibre/`、`qa/`，以及 `mini/libInit.il`。库内的二进制 OA 数据只在本地交付树提供。源码安装后从安装根目录执行以下命令，最后一行是可独立移动的运行库目录。
 
 ```bash
 python3 -m sdk deliver mini --oa

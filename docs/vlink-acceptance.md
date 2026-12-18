@@ -14,11 +14,11 @@ tools/accept-pdk.sh mini
 
 每个 [QA 模块](../pdks/mini/qa/) 的 cases.csv 按 ID 给出输入和预期。安装后不要在 PDK 内放置日志或增加未登记文件。SDK 会核对交付清单、重算测例，并比较当前版本与已有记录。测试库在 work/reopen 下创建，启动 Virtuoso 后可在 mini_qa 中检查实例阵列、三组 DRC 边界图形和十组测试电路。生产器件库与测试库分开注册。
 
-### mini 五管运放
+### 端到端电路例（五管运放与五级环振）
 
-完整门禁通过 [ota5t/verify.py](../pdks/mini/qa/e2e/ota5t/verify.py) 运行 [10 个检查项](../pdks/mini/qa/e2e/ota5t/cases.csv)。完整本地库直接复验已有视图，纯源码包重建 OA。实测数据保存在本次工作目录的 ota5t/verification.json，成功后另存 ota5t.json 并纳入快照校验。随库的 verification.json 记录设计基准，不能替代本次执行。失败时查 ota5t.log 及 ota5t/ 下的 DRC、LVS、xRC、仿真日志。
+完整门禁对 `mini` 以及全部 6 个本地评估节点（`mock180` / `mock130` / `mock90` / `mock65` / `mock40` / `mock28`）均自动执行 [五级反相器环振](../sdk/ring.py)（`ring5`，7 项检查）与 [五管单级 OTA](../sdk/ota.py)（`ota5t`，10 项检查）。以 `mini` 为例，门禁通过 [ota5t/verify.py](../pdks/mini/qa/e2e/ota5t/verify.py) 运行 [10 个检查项](../pdks/mini/qa/e2e/ota5t/cases.csv)：本地存在预编译 `mini_ota` 视图时直接复验已有视图，纯源码包与各 `mock*` 节点则从脚本重建 OA。实测数据保存在本次工作目录的 `ota5t/verification.json`，成功后另存 `ota5t.json` 与 `ring5.json` 并纳入快照校验。随库的 `verification.json` 仅记录参考基准，不能替代本次执行。失败时查 `ota5t.log` 及 `ota5t/` 下的 DRC、LVS、xRC 与仿真日志。
 
-该例采用显式体端理想连接。基于 mini 的简化金属 RC 检查输入匹配、输出寄生和供电电阻敏感性。门禁要求窄线和器件宽度错误被检出，延长输出 M2 时电容增量符合面积模型。完整测例仅对 mini 启用。修改测试脚本或基准后，在复核变更与分发授权后同步更新 sdk/ota.py 中的源文件摘要及对应测试。
+OTA 测例采用显式体端理想连接，基于简化金属 RC 检查输入匹配、输出寄生和供电电阻敏感性。门禁要求窄线和器件宽度错误被检出，延长输出 M2 时电容增量符合面积模型。自建增量工艺（非 `mini` 且非 `mock*`）默认不启用 `ota5t` 和 `ring5`。修改 `pdks/mini/qa/e2e/ota5t/` 下的脚本或基准后，须在复核变更与分发授权后同步更新 [sdk/ota.py](../sdk/ota.py) 中的 `DIGEST` 摘要及对应测试。
 
 ## 会话与证据
 
@@ -29,9 +29,10 @@ tools/accept-pdk.sh mini
 | 随库测试 | 每个 ID 均通过，结果与验收摘要匹配 | qa-results.json |
 | 独立加载 | 阵列逐参数回读，十组版图几何及原理图连接与回归一致 | reopen/observations.json、reopen/mini_qa |
 | 模型 | Spectre 三角单点回归及器件曲线扫描 | spectre_qa/qa/model、characterization |
-| 五管 OTA | 10 项均通过，前后仿和对照实验均有实测结果 | ota5t.json、ota5t.log |
+| 五级环振 | `mini` 及 `mock*`：三角 × 两档负载（5 / 20 fF）频率、占空比、周期稳定性、摆幅及角/负载排序均通过 | ring5.json |
+| 五管 OTA | `mini` 及 `mock*`：10 项均通过，前后仿和对照实验均有实测结果 | ota5t.json、ota5t.log |
 | 预检 | 生成物和资料无失败，单元测试非空且全部执行通过 | preflight.json、unittest.log |
-| 来源和重建 | mini 按白名单打包、安装、重建，核对输入摘要、交付文件及手册，再单独加载器件库并核对 OA 视图。验收使用重建后的输入 | source.zip、rebuild.log、installed/regenerated |
+| 来源和重建 | `mini` 按白名单打 MIT 源码包、安装、独立重建并核对输入摘要、交付文件及手册，验收使用重建后的输入；`mock*` 核对本地 `provenance.json` 并运行 `reproduce` 复建；自建增量库直接生成交付源码树 | source.zip、rebuild.log、installed/regenerated、reproduction |
 | mini 交付库 | 安装源码包后复建独立库，另起进程通过 INCLUDE 重开交付库，逐个检查 layout 参数化属性、CDF 字段、符号和停止视图、显示包 | reproduction、reopen/read.log、report.json 的 preflight.reopened_pcells |
 | Calibre DRC | 实际 GDS 通过，低于规则限值一格全部检出，等于和高于限值全部通过 | calibre/{below,equal,above,stream}/drc.summary |
 | Calibre LVS | 各测试单元与同名 auCdl 网表匹配，篡改 MOS、电阻宽度与 MOM 指条数后均出现属性错误 | calibre/单元名/lvs.report，反例目录带 _bad |
