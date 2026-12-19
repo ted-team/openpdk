@@ -1,0 +1,8 @@
+default_value:
+  drain_aa_spacing: 20
+  source_aa_spacing: 20
+  drain_gate_spacing: 100
+  source_gate_spacing: 100
+  drain_width: 320
+  source_width: 320
+  gate_extrude_height: 220

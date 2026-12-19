@@ -1,0 +1,19 @@
+layer_name: M2
+layer_purpose: drawing
+layer: 12
+datatype: 0
+min_width: 70
+max_width: null
+min_spacing: 70
+min_spacing_to: null
+min_area: 4900
+en: null
+en_to: null
+spacing_table_size: []
+spacing_table_parallel: []
+max_current_density: 0.1
+thick_metal: false
+r0: 1.0
+c0:
+  - 2.9999999999999994e-22
+  - 0

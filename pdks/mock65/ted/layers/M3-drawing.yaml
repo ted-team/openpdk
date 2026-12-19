@@ -1,0 +1,19 @@
+layer_name: M3
+layer_purpose: drawing
+layer: 14
+datatype: 0
+min_width: 100
+max_width: null
+min_spacing: 100
+min_spacing_to: null
+min_area: 10000
+en: null
+en_to: null
+spacing_table_size: []
+spacing_table_parallel: []
+max_current_density: 0.1
+thick_metal: false
+r0: 0.8
+c0:
+  - 2.5e-22
+  - 0

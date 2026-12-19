@@ -1,0 +1,19 @@
+layer_name: M1
+layer_purpose: drawing
+layer: 10
+datatype: 0
+min_width: 180
+max_width: null
+min_spacing: 180
+min_spacing_to: null
+min_area: 32400
+en: null
+en_to: null
+spacing_table_size: []
+spacing_table_parallel: []
+max_current_density: 0.1
+thick_metal: false
+r0: 2.0
+c0:
+  - 5e-22
+  - 0

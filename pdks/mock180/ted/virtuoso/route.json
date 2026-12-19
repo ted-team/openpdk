@@ -1,0 +1,86 @@
+{
+    "metals": {
+        "PO": {
+            "direction": "horizontal",
+            "width": 180,
+            "spacing": 250,
+            "route": true,
+            "priority": 1,
+            "name": "PO"
+        },
+        "M1": {
+            "direction": "vertical",
+            "width": 240,
+            "spacing": 240,
+            "route": true,
+            "priority": 1,
+            "name": "M1"
+        },
+        "M2": {
+            "direction": "horizontal",
+            "width": 280,
+            "spacing": 280,
+            "route": true,
+            "priority": 1,
+            "name": "M2"
+        },
+        "M3": {
+            "direction": "vertical",
+            "width": 280,
+            "spacing": 280,
+            "route": true,
+            "priority": 1,
+            "name": "M3"
+        },
+        "M4": {
+            "direction": "horizontal",
+            "width": 400,
+            "spacing": 400,
+            "route": true,
+            "priority": 1,
+            "name": "M4"
+        }
+    },
+    "vias": {
+        "CO": [
+            {
+                "left": 80,
+                "top": 80,
+                "right": 80,
+                "bottom": 80,
+                "width": 200,
+                "spacing": 240
+            }
+        ],
+        "VIA1": [
+            {
+                "left": 60,
+                "top": 60,
+                "right": 60,
+                "bottom": 60,
+                "width": 240,
+                "spacing": 240
+            }
+        ],
+        "VIA2": [
+            {
+                "left": 60,
+                "top": 60,
+                "right": 60,
+                "bottom": 60,
+                "width": 240,
+                "spacing": 240
+            }
+        ],
+        "VIA3": [
+            {
+                "left": 80,
+                "top": 80,
+                "right": 80,
+                "bottom": 80,
+                "width": 240,
+                "spacing": 240
+            }
+        ]
+    }
+}

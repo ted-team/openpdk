@@ -1,5 +1,5 @@
 simulator lang=spectre
-include "../../../models/spectre/tt.scs"
+include "../../../oa/models/spectre/tt.scs"
 simulatorOptions options temp=27 tnom=27 reltol=1e-5
 parameters load=5f
 Vdd (vdd 0) vsource dc=1.1

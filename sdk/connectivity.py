@@ -5,7 +5,8 @@ import re
 
 from .spec import check
 
-METALS = {"M1": (2.0, 0.5), "M2": (1.0, 0.3)}  # ohm/square, fF/um^2
+METALS = {"M1": (2.0, 0.5), "M2": (1.0, 0.3), "M3": (0.8, 0.25), "M4": (0.4, 0.2)}  # ohm/square, fF/um^2
+VIAS = {"V1": ("M1", "M2"), "V2": ("M2", "M3"), "V3": ("M3", "M4")}
 VIA_R = 1.0
 PREFIX = "__opdk_"
 
@@ -103,17 +104,18 @@ class _Graph:
                     self.couplings.append(
                         (i, j, 0.05 * max(c - a, d - b) / -min(c - a, d - b))
                     )
-        for raw in layout.get("V1", []):
-            v = _rect(raw)
-            ends = []
-            for layer in METALS:
-                covered = sum(
-                    _area(_overlap(r, v)) for metal, r in self.tiles if layer == metal
-                )
-                check(math.isclose(covered, _area(v)), f"open V1 {v} on {layer}")
-                ends.append(self.locate((layer, *_center(v))))
-            self.vias.append(ends)
-            self.nets.join(ends[0][0], ends[1][0])
+        for vlayer, (bot_m, top_m) in VIAS.items():
+            for raw in layout.get(vlayer, []):
+                v = _rect(raw)
+                ends = []
+                for layer in (bot_m, top_m):
+                    covered = sum(
+                        _area(_overlap(r, v)) for metal, r in self.tiles if layer == metal
+                    )
+                    check(math.isclose(covered, _area(v)), f"open {vlayer} {v} on {layer}")
+                    ends.append(self.locate((layer, *_center(v))))
+                self.vias.append(ends)
+                self.nets.join(ends[0][0], ends[1][0])
         self.ports = {}
         self.external = {}
         check(len(set(k.lower() for k in ports)) == len(ports), "duplicate SPICE port")

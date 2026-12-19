@@ -1,0 +1,31 @@
+view:
+  - auCdl
+  - auLvs
+  - layout
+  - spectre
+  - symbol
+category: Capacitors
+model_map:
+  mom:
+    lvs: mom
+    sim: mom
+cdf_map: null
+initial:
+  lvs: x
+  spectre: x
+  hspice: x
+  hsim: x
+module_name: MomCap
+terminal_map:
+  PLUS: A
+  MINUS: B
+sim_to_cdf_map:
+  l_um: l
+  nfinger: m
+  nlayer: nlayer
+lvs_to_cdf_map:
+  l_um: l
+  nfinger: m
+  nlayer: nlayer
+nf_even: null
+finger_num_even: false

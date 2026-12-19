@@ -39,6 +39,8 @@ PALETTE = {
     "contact": ("#f3f7ff", "#1a2636", "checker"),
     "well": ("#d0b45e", "#806514", "outline"),
     "implant": ("#ff9c75", "#ab275c", "dots"),
+    "NP": ("#5ce6ff", "#006e8c", "outline"),
+    "PP": ("#ff80cf", "#a61c72", "outline"),
     "via": ("#ef76ff", "#932da0", "cross"),
     "RES": ("#cb8cf6", "#8038a3", "outline"),
     "LVT": ("#93cc56", "#486800", "outline"),
@@ -106,15 +108,15 @@ def style(layer, purpose, theme, routes, via_layers):
             role = "marker"
         else:
             role = "other"
-        if key in PALETTE and role == "marker":
-            color, fill = PALETTE[key][light], "outline"
+        if key in PALETTE and role in ("marker", "implant"):
+            color, fill = PALETTE[key][light], PALETTE[key][2]
         elif role in ("other", "marker"):
             color = generated_color(key, light)
             fill = "outline" if role == "marker" else "dots"
         else:
             color = PALETTE[role][light]
             fill = PALETTE[role][2]
-    line = "dash" if role in ("marker", "well") else "solid"
+    line = "dash" if role in ("marker", "well", "implant") else "solid"
     if purpose == "pin":
         color, fill, line = ("#15172d" if light else "#fffbe3"), "cross", "bold"
     elif purpose in ("label", "text"):
@@ -166,7 +168,14 @@ def plan(name, layers, theme="dark", overrides=None, routes=None, via_layers=())
 def from_spec(spec, name, theme="dark", overrides=None):
     tech = spec["technology"]
     layers = list(spec["layers"])
-    if "M1" in layers:
+    routes = tech.get("routes") or {}
+    for layer in ("PO", *routes):
+        if layer in spec["layers"]:
+            if layer == "PO" and not routes:
+                continue
+            layers.append(f"{layer}/pin")
+            layers.append(f"{layer}/label")
+    if not routes and "M1" in layers:
         layers.append("M1/pin")
     styles = {}
     for layer, row in tech.get("display", {}).items():

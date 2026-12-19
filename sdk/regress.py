@@ -61,7 +61,6 @@ def run(spec, lib, acceptance=False):
         technology["schematic"] = netlist.run(spec, lib)
     if acceptance:
         from . import mirror, connectivity, characterize
-
         from . import calibre_check
 
         technology["calibre"] = calibre_check.verify(
@@ -127,7 +126,7 @@ def run(spec, lib, acceptance=False):
             if spec["schematic"]:
                 check(
                     netlist.read_oa(cell, spec)
-                    == {"DUT": (name, ["a", "b"], dict(l=f"{length}u", w="1u"))},
+                    == {"DUT": (name, ["a", "b"], dict(w="1u", l=f"{length}u", m="1"))},
                     cell + " resistor schematic mismatch",
                 )
             ohms[cell] = {
@@ -135,21 +134,35 @@ def run(spec, lib, acceptance=False):
             }
     caps = {}
     for name, d in spec["capacitors"].items():
-        for length, count in mom.CASES:
-            cell = f"test_{name}_l{length}_m{count}"
+        for length, count, bot, top in mom.cases_for(spec):
+            suffix = f"_b{bot}t{top}" if (bot, top) != (2, 2) else ""
+            cell = f"test_{name}_l{length}_m{count}{suffix}"
             layout = read_shapes(cell, spec)
             drc(spec, layout)
-            ordered = sorted(layout["M2"], key=lambda r: r[1])
-            broken = dict(layout, M2=ordered[:1] + ordered[2:])
+            ml = f"M{bot}"
+            ordered = sorted(layout[ml], key=lambda r: r[1])
+            broken = dict(layout, **{ml: ordered[:1] + ordered[2:]})
             expect_failure(lambda: mom.extract(broken, spec), "MOM finger count")
             if spec["schematic"]:
                 check(
                     netlist.read_oa(cell, spec)
-                    == {"DUT": (name, ["a", "b"], dict(l=str(length), m=str(count)))},
+                    == {
+                        "DUT": (
+                            name,
+                            ["a", "b"],
+                            dict(
+                                l=str(length),
+                                m=str(count),
+                                botLayer=str(bot),
+                                topLayer=str(top),
+                                nlayer=str(top - bot + 1),
+                            ),
+                        )
+                    },
                     cell + " capacitor schematic mismatch",
                 )
             caps[cell] = {
-                c: mom.measure(layout, spec, name, length, count, c)
+                c: mom.measure(layout, spec, name, length, count, c, top - bot + 1)
                 for c in spec["corners"]
             }
     return dict(

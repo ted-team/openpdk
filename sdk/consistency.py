@@ -1,36 +1,54 @@
-"""Independent contracts for the SDK's generated SKILL and deck dialects.
-
-Static checks concern the emitted source. OA evaluation is verified separately.
-"""
+"""Independent contracts for the SDK's generated SKILL, CDF callbacks, technology, and decks."""
 import json
 import re
 from collections import Counter
 
+from . import geom, schematic, technology
 from .spec import model, mos_card
 from .technology import resolve
 
 
 def definitions(spec):
-    """Expose layout defaults (um or count) alongside CDF and netlist values."""
+    """Expose unified CDF, PCell, and netlist contracts for every declared device."""
+    m = geom.metrics(spec)
     result = {}
 
     def add(name, kind, item):
         cap = kind == "c"
         mos = kind in ("n", "p")
+        cdf_defs = dict(schematic.defaults(kind, spec))
         params = {}
-        dims = {"l": 4.0, "m": 4} if cap else {"w": 1.0, "l": 0.2 if mos else 4.0}
-        for key, value in dims.items():
-            params[key] = dict(
-                type="int" if key == "m" else "float",
-                default=value,
-                unit="count" if key == "m" else "um",
-                cdf=f"{value:g}" + ("" if cap else "u"),
-                netlist={"l": "l_um", "m": "nfinger"}[key] if cap else key,
+        for key, cdf_val in cdf_defs.items():
+            is_int = key in ("nf", "m", "botLayer", "topLayer", "nlayer")
+            net_key = (
+                {"l": "l_um", "m": "nfinger", "nlayer": "nlayer"}.get(key, key)
+                if cap
+                else key
             )
+            params[key] = dict(
+                type="int" if is_int else "float",
+                default=int(cdf_val) if is_int else geom.parse_um(cdf_val),
+                unit="layer" if key in ("botLayer", "topLayer", "nlayer") else ("count" if is_int else "um"),
+                cdf=cdf_val,
+                netlist=net_key,
+            )
+        pcell_keys = (
+            ("l", "m", "botLayer", "topLayer")
+            if cap
+            else (("w", "l", "nf") if mos else ("w", "l"))
+        )
+        pcell_params = {k: cdf_defs[k] for k in pcell_keys}
+        layout_terms = (
+            (["D", "G", "S", "B"] if kind == "p" else ["D", "G", "S"])
+            if mos
+            else ["A", "B"]
+        )
         result[name] = dict(
             kind=kind,
             terminals=list("DGSB" if mos else "AB"),
+            layout_terminals=layout_terms,
             parameters=params,
+            pcell_params=pcell_params,
             marker=item["marker"],
             corners=list(spec["corners"]),
             views=["layout"]
@@ -47,23 +65,21 @@ def definitions(spec):
     return result
 
 
-def _model(dev, name, c, spice, scs):
+def _model(dev, name, c, spice, scs, spec):
+    m = geom.metrics(spec)
     kind, d = dev["kind"], dev["model"]
     if kind in ("n", "p"):
         native = mos_card(name, kind, d, c)
     elif kind == "r":
         r = f"{d['sheet'] * c['r']:g}"
-        native = f"subckt {name} (a b)\nparameters w=1u l=4u\nRpoly (a b) resistor r={r}*l/w\nends {name}"
+        native = f"subckt {name} (a b)\nparameters w=1u l=4u\nRpoly (a b) resistor r=({r}*l/w)\nends {name}"
     else:
-        cap = f"(nfinger-1)*(l_um-0.4)*{d['edge_ff_um']}e-15"
-        native = f"subckt {name} (a b)\nparameters l_um=4 nfinger=4\nCmom (a b) capacitor c={cap}\nends {name}"
+        cap = f"nlayer*(nfinger-1)*(l_um-{m['mom_fw']:g})*{d['edge_ff_um']}e-15"
+        native = f"subckt {name} (a b)\nparameters l_um=4 nfinger=4 nlayer=1\nCmom (a b) capacitor c={cap}\nends {name}"
 
     def matches(text, template):
-        definitions = re.findall(r"(?im)^\s*\.?(?:model|subckt)\s+(\w+)", text)
-        return (
-            definitions.count(name) == 1
-            and "\n" + template + "\n" in "\n" + text + "\n"
-        )
+        defs = re.findall(r"(?im)^\s*\.?(?:model|subckt)\s+(\w+)", text)
+        return defs.count(name) == 1 and "\n" + template + "\n" in "\n" + text + "\n"
 
     return matches(spice if kind in ("n", "p") else scs, native)
 
@@ -86,19 +102,24 @@ def _views(dev, name, lib, block):
         block,
     )
     expected = [("model", name)] + [(k, p["cdf"]) for k, p in params.items()]
-    cdf = values == expected and "cdfSaveCDF(cdf)" in block
+    cdf = values == expected and "cdfSaveCDF(cdf)" in block and "?callback" in block
     cap = dev["kind"] == "c"
-    netkeys = " ".join(p["netlist"] for p in params.values())
-    mapping = "(nil l_um l nfinger m)" if cap else "nil"
+    mos = dev["kind"] in ("n", "p")
+    if mos:
+        sp_keys, sp_map = "w l nf m", "nil"
+        cdl_keys, cdl_map = "L W M", "(nil L l W w M m)"
+    elif dev["kind"] == "r":
+        sp_keys, sp_map = "w l m", "nil"
+        cdl_keys, cdl_map = "L W M", "(nil L l W w M m)"
+    else:
+        sp_keys, sp_map = "l_um nfinger nlayer", "(nil l_um l nfinger m)"
+        cdl_keys, cdl_map = "L_UM NFINGER NLAYER", "(nil L_UM l NFINGER m NLAYER nlayer)"
     valid = "cdf~>simInfo=" in block
     for view in dev["views"][2:]:
         lines = [
             s.strip() for s in block.splitlines() if s.strip().startswith(view + " ")
         ]
-        keys, prop = netkeys, mapping
-        if view == "auCdl":
-            keys = "L_UM NFINGER" if cap else "L W"
-            prop = "(nil L_UM l NFINGER m)" if cap else "(nil L l W w)"
+        keys, prop = (sp_keys, sp_map) if view == "spectre" else (cdl_keys, cdl_map)
         field = "componentName" if view == "spectre" else "modelName"
         name_prefix = "" if view == "spectre" else prefix
         valid &= len(lines) == 1 and all(
@@ -132,21 +153,30 @@ def _tech(spec, lib, read, report):
                 term in tf
                 for term in (
                     f'("{k}" "{r["direction"]}")',
-                    f'(minWidth "{k}" {r["width"]})',
-                    f'(minSpacing "{k}" {r["spacing"]})',
+                    f'(minWidth "{k}" {r["width"]:g})',
+                    f'(minSpacing "{k}" {r["spacing"]:g})',
                 )
             )
         for key, v in vias.items():
             w, s, x, y = (v[k] for k in ("width", "spacing", "lower", "upper"))
             valid &= (
-                f'({key} {v["bottom"]} {v["top"]} ("{v["cut"]}" {w} {w}) (1 1 ({s} {s})) ({x} {x}) ({y} {y})'
+                f'({key} {v["bottom"]} {v["top"]} ("{v["cut"]}" {w:g} {w:g}) (1 1 ({s:g} {s:g})) ({x:g} {x:g}) ({y:g} {y:g})'
                 in tf
             )
+        for cname, _ in technology.contact_vias(spec):
+            valid &= f"({cname} " in tf
         from .display import render, from_spec
 
-        mapping = [f"{k} drawing {v[0]} {v[1]}" for k, v in t["display"].items()]
+        pl_layers = set(technology.pin_label_layers(spec))
+        mapping = []
+        for k in layers:
+            g, d = t["display"][k][:2]
+            mapping.append(f"{k} drawing {g} {d}")
+            if k in pl_layers:
+                mapping.append(f"{k} pin {g} 1")
+                mapping.append(f"{k} label {g} 2")
         drf, bindings = render(from_spec(spec, lib))
-        display = (
+        display_ok = (
             read("display.drf") == drf
             and bindings in tf
             and tf.count("techDisplays(") == 1
@@ -155,13 +185,13 @@ def _tech(spec, lib, read, report):
             "@tech",
             "layermap",
             sorted(mapping) == sorted(read("layermap").splitlines()),
-            "GDS 层号和 datatype",
+            "GDS 层号、datatype 及 pin/label 映射",
         )
-        report("@tech", "display", display, "显示包、颜色和填充")
+        report("@tech", "display", display_ok, "显示包、颜色和填充")
     else:
         for key in ("layermap", "display"):
             report("@tech", key, None, "未启用技术模块")
-    report("@tech", "tech", valid, "tech.tf 图层、网格及已启用的布线和通孔约束")
+    report("@tech", "tech", valid, "tech.tf 图层、网格、标准通孔及布线约束")
 
 
 def inspect(spec, lib, folder):
@@ -192,6 +222,7 @@ def inspect(spec, lib, folder):
     report("@pdk", "manifest", manifest == spec, "请求与 manifest.json")
     _tech(spec, lib, read, report)
     il = read("build.il")
+    cb = read("callbacks.il")
     devices = definitions(spec)
     header = rf'pcDefinePCell\(list\(ddGetObj\("{lib}"\) "(\w+)" "layout"\)'
     cdf_header = rf'cdf=cdfCreateBaseCellCDF\(ddGetObj\("{lib}" "(\w+)"\)\)'
@@ -200,6 +231,7 @@ def inspect(spec, lib, folder):
         il.count("pcDefinePCell(") == len(names)
         and il.count("cdfCreateBaseCellCDF(")
         == (len(names) if spec["schematic"] else 0)
+        and all(fn in cb for fn in ("opdkMosCB", "opdkResCB", "opdkMomCB"))
         and all(
             Counter(re.findall(pattern, il)) == Counter(target)
             for pattern, target in (
@@ -208,12 +240,12 @@ def inspect(spec, lib, folder):
             )
         )
     )
-    report("@pdk", "inventory", inventory, "PCell 和 CDF 清单及重复声明")
+    report("@pdk", "inventory", inventory, "PCell、CDF 与回调清单及重复声明")
     chunks = re.split(cdf_header, il.partition(" close(views)")[0])
     blocks = dict(zip(chunks[1::2], chunks[2::2]))
     for name, dev in devices.items():
         signature = " ".join(
-            f"({key} {p['default']})" for key, p in dev["parameters"].items()
+            f'({key} "{val}")' for key, val in dev["pcell_params"].items()
         )
         pcell = (
             f'pcDefinePCell(list(ddGetObj("{lib}") "{name}" "layout")\n   ({signature})'
@@ -227,13 +259,13 @@ def inspect(spec, lib, folder):
         for key, ok, desc in zip(
             ("symbol", "cdf", "views"),
             flags,
-            ("符号、网络和引脚", "CDF 默认值及单位", "停止视图端口顺序、模型及参数映射"),
+            ("符号、网络和引脚", "CDF 默认值、单位与回调", "停止视图端口顺序、模型及参数映射"),
         ):
             report(name, key, ok, desc if ok is not None else "未启用原理图模块")
     for corner, c in spec["corners"].items():
         spice, scs = (read(corner + ext) for ext in (".sp", ".scs"))
         linked = f'include "{corner}.sp"' in scs.splitlines()
         for name, dev in devices.items():
-            valid = linked and _model(dev, name, c, spice, scs)
+            valid = linked and _model(dev, name, c, spice, scs, spec)
             report(name, "model." + corner, valid, corner + " 角模型定义及已启用的 Spectre 引用")
     return rows

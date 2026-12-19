@@ -1,0 +1,23 @@
+layer_name: V3
+layer_purpose: drawing
+layer: 15
+datatype: 0
+min_width: 80
+max_width: 80
+min_spacing: 100
+min_spacing_to: null
+min_area: 6400
+en:
+  M3-drawing:
+    - - 20
+      - 20
+  M4-drawing:
+    - - 30
+      - 30
+en_to: null
+spacing_table_size: []
+spacing_table_parallel: []
+max_current_density: null
+thick_metal: false
+r0: null
+c0: null

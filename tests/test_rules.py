@@ -13,11 +13,11 @@ class GridAndSpacingTests(unittest.TestCase):
         self.layout = {layer: [] for layer in self.spec["layers"]}
 
     def test_m2_spacing_both_axes(self):
-        self.assertEqual(resolve(self.spec)[0]["M2"]["spacing"], 0.2)
-        for distance in (0.1, 0.195, 0.2, 0.205):
+        self.assertEqual(resolve(self.spec)[0]["M2"]["spacing"], 0.28)
+        for distance in (0.1, 0.275, 0.28, 0.285):
             for dx, dy in ((1 + distance, 0), (0, 1 + distance)):
                 self.layout["M2"] = [(0, 0, 1, 1), (dx, dy, dx + 1, dy + 1)]
-                if distance < 0.2:
+                if distance < 0.28:
                     with self.assertRaisesRegex(ValueError, "M2.S"):
                         rules.drc(self.spec, self.layout)
                 else:
@@ -64,3 +64,18 @@ class GridAndSpacingTests(unittest.TestCase):
                 for rect in rects:
                     for v in rect:
                         self.assertAlmostEqual(v / 0.005, round(v / 0.005))
+
+    def test_new_rule_operators(self):
+        # exact_width rejects both undersized and oversized cuts
+        self.assertTrue(rules.passes(["exact_width", "CT", 0.2], dict(CT=[(0, 0, 0.2, 0.2)])))
+        self.assertFalse(rules.passes(["exact_width", "CT", 0.2], dict(CT=[(0, 0, 0.195, 0.195)])))
+        self.assertFalse(rules.passes(["exact_width", "CT", 0.2], dict(CT=[(0, 0, 0.205, 0.205)])))
+        # disjoint allows abutting, rejects overlap
+        self.assertTrue(rules.passes(["disjoint", "NP", "PP"], dict(NP=[(0, 0, 1, 1)], PP=[(1, 0, 2, 1)])))
+        self.assertFalse(rules.passes(["disjoint", "NP", "PP"], dict(NP=[(0, 0, 1, 1)], PP=[(0.9, 0, 2, 1)])))
+        # T-shape poly width union passes min width
+        t_po = [(0.44, 0, 0.64, 1.9), (0.36, 1.54, 0.72, 1.9)]
+        self.assertTrue(rules.passes(["width", "PO", 0.18], dict(PO=t_po), routes=("M1",)))
+        # extension rejects short gate endcap
+        self.assertTrue(rules.passes(["extension", "PO", "OD", 0.22], dict(OD=[(0, 0, 1, 1)], PO=[(0.4, -0.22, 0.6, 1.22)])))
+        self.assertFalse(rules.passes(["extension", "PO", "OD", 0.22], dict(OD=[(0, 0, 1, 1)], PO=[(0.4, -0.20, 0.6, 1.22)])))

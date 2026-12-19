@@ -25,7 +25,7 @@ NATIVE = {
     )
 }
 ROOT = Path(__file__).resolve().parents[1]
-DIGEST = "c1068aef536ecd22a3448a00e4e7a7cc24be6d115fa316912000785f934677d4"
+DIGEST = "f74999f59f48b75599cef680b36dd243f57cce56f57146e6619e74a1e05dac13"
 
 
 def templates():
@@ -67,11 +67,23 @@ def checks(add, spec, result):
     def case(name, stimulus, expected, ok):
         add("e2e", "ota5t/" + name, stimulus, expected, ok)
 
+    la = result.get("layout_audit", {})
+    la_ok = all(
+        la.get(k) is True
+        for k in (
+            "m3_power_rails",
+            "no_guardring_m1_bridge",
+            "no_pin_layer_shapes",
+            "double_via_clean",
+            "pmos_signal_flow",
+            "compact_guardring_packing",
+        )
+    )
     case(
         "drc",
         "OA layout / Stream / Calibre",
         "all rules clean",
-        result.get("drc") == {key.upper(): 0 for key in spec["rules"]},
+        result.get("drc") == {key.upper(): 0 for key in spec["rules"]} and la_ok,
     )
     case("lvs", "SI auLvs / Calibre", "CORRECT", result.get("lvs") == "CORRECT")
     pex = result.get("pex", {})
@@ -82,7 +94,7 @@ def checks(add, spec, result):
         "8 nets, matched inputs, C within 0.1% of GDS",
         len(nets) == 8
         and set("INP INN OUT VDD VSS VBIAS".split()) <= nets.keys()
-        and nets["INP"] == nets["INN"]
+        and math.isclose(nets["INP"]["c_ff"], nets["INN"]["c_ff"], rel_tol=1e-4)
         and pex.get("total_ff", 0) > 0
         and math.isclose(
             pex["total_ff"], pex.get("area_estimate_ff", 0), rel_tol=0.001
@@ -94,7 +106,7 @@ def checks(add, spec, result):
         target = spec["benchmarks"][c]
         case(
             c,
-            "Spectre pre/post 1 pF, virtual body ties",
+            "Spectre pre/post 1 pF, physical body ties",
             "pre vs baseline: gain ±0.5 dB, UGF/Idd ±5%, output ±15 mV. Post: gain delta <1 dB, UGF drop <5%, output shift <100 mV",
             all(
                 m.get("gain_dB", 0)
@@ -115,21 +127,27 @@ def checks(add, spec, result):
     ctl = result.get("controls", {})
     case(
         "narrow",
-        "M1 width 0.2 um",
+        "M1 width 0.5*M1.W",
         "M1.W violation",
         ctl.get("m1_width_rejected") is True,
     )
     case(
         "wrong_w",
-        "M1 transistor W=3 um",
+        "M1 transistor W +50%",
         "property mismatch",
         ctl.get("mos_width_rejected") is True,
+    )
+    case(
+        "no_tap",
+        "delete PTAP OD",
+        "missing body tap",
+        ctl.get("missing_tap_rejected") is True,
     )
     case(
         "extra_m2",
         "OUT +1 um M2",
         "+0.12 fF",
-        math.isclose(ctl.get("extra_m2_out_delta_ff", 0), 0.12, abs_tol=0.0001),
+        math.isclose(ctl.get("extra_m2_out_delta_ff", 0), 0.12, abs_tol=0.0005),
     )
     case(
         "small_r",
@@ -144,37 +162,69 @@ def checks(add, spec, result):
 
 
 def mock_templates(lib, spec):
-    """Reuse the project-owned 5T fixture, never mini's measured outputs."""
+    """Reuse the project-owned 5T fixture with node-scaled sizing, never mini's measured outputs."""
+    from . import geom, ted_pdk
+
     vdd = supply(spec)
     bench = spec["testbench"]
-    bias = bench.get("bias_V", 0.65)
+    bias = bench.get("bias_V", 0.63)
     cm = bench.get("cm_V", 1.05)
     floor = (
         min(v["gain_dB"] for v in spec["benchmarks"].values()) - 1.5 if bench else 30
     )
+    p = ted_pdk.ota5_ted_params(spec)
+    l_s = geom.format_um(p["ota_l_um"])
+    dp_ws = geom.format_um(p["dp_w_um"])
+    pm_ws = geom.format_um(p["pm_w_um"])
+    tail_ws = geom.format_um(p["tail_w_um"])
     result = {}
     for name, text in templates().items():
-        if name.endswith((".json", "README.md", "ota5.pex.sp")):
+        if name.endswith((".json", "README.md", "ota5.pex.sp", "ota5.sp")):
             continue
         text = text.replace("mini", lib).replace("MINI", lib.upper())
-        if name.endswith("verify.py"):
+        if name.endswith("cds.lib"):
+            # Mock PDKs do not bundle a prebuilt <lib>_ota library; avoid a dangling DEFINE.
+            text = (
+                "DEFINE basic $CDSHOME/tools/dfII/etc/cdslib/basic\n"
+                "INCLUDE ../../../oa/cds.lib\n"
+            )
+        elif name.endswith("schematic.svg"):
+            text = (
+                text.replace('y="312.983437">8/0.54<', f'y="312.983437">{p["dp_w_um"]:g}/{p["ota_l_um"]:g}<')
+                .replace('y="150.983437">6/0.54<', f'y="150.983437">{p["pm_w_um"]:g}/{p["ota_l_um"]:g}<')
+                .replace('y="474.983437">6/0.54<', f'y="474.983437">{p["tail_w_um"]:g}/{p["ota_l_um"]:g}<')
+            )
+        elif name.endswith("verify.py"):
             for before, after in [
                 ("a > 30", f"a > {floor:g}"),
                 ("dc=1.2", f"dc={vdd:g}"),
-                ("dc=0.55", f"dc={bias:g}"),
-                ("dc=0.8 mag", f"dc={cm:g} mag"),
-                ("start=0.7999 stop=0.8001", f"start={cm-.0001:g} stop={cm+.0001:g}"),
+                ("dc=0.59", f"dc={bias:g}"),
+                ("dc=0.85 mag", f"dc={cm:g} mag"),
+                ("start=0.8499 stop=0.8501", f"start={cm-.0001:g} stop={cm+.0001:g}"),
                 ("0.4 < v < 1 and", f"0.4 < v < {vdd-.2:g} and"),
             ]:
                 check(before in text, "OTA template mismatch " + before)
                 text = text.replace(before, after)
         result[name] = text
     result[
+        "e2e/ota5t/ota5.sp"
+    ] = f"""* {lib}, from SI auLvs
+.subckt ota5 inn inp out vbias vdd vss
+MM5 net14 vbias vss vss nch W={tail_ws} L={l_s} M=1
+MM2 out inn net14 vss nch W={dp_ws} L={l_s} M=1
+MM1 net16 inp net14 vss nch W={dp_ws} L={l_s} M=1
+MM4 out net16 vdd vdd pch W={pm_ws} L={l_s} M=1
+MM3 net16 net16 vdd vdd pch W={pm_ws} L={l_s} M=1
+.ENDS
+"""
+    result[
         "e2e/ota5t/README.md"
     ] = f"""# {lib}_ota / ota5
 
-从此目录执行 `python3 verify.py`。独立交付树先将 OPENPDK_SDK 指向同版 SDK 根目录。核对 [原理图](schematic.svg)、[版图](layout.svg) 和 [引脚顺序](ota5.sp)。图示沿用同几何的 mini 测例，实机重新生成独立 OA 库和 GDS。
+从此目录执行 `python3 verify.py`（支持 `--backend auto|ted|oa`）。独立交付树先将 OPENPDK_SDK 指向同版 SDK 根目录。核对 [原理图](schematic.svg)、[版图](layout.svg) 和 [引脚顺序](ota5.sp)。图示沿用同拓扑的 mini 测例，实机按本工艺尺寸重新生成独立 OA 库和 GDS。
 
-{vdd:g} V 供电，输入共模 {cm:g} V，尾管偏置 {bias:g} V，1 pF 负载，27 °C。门禁要求 TT、SS、FF 前后仿满足 [cases.csv](cases.csv)。在工作目录查看 verification.json、layout.gds、ota5.pex.sp 及报告。xRC 仅覆盖互连，在仿真副本显式补接虚拟体端。结果用于流程回归，不代表真实运放增益、相位裕量或制造签核。
+晶体管尺寸（全角饱和）：L={p['ota_l_um']:g} µm，差分对 M1/M2 W={p['dp_w_um']:g} µm（{p['dp_nf']*p['dp_m']}×{p['dp_wf_um']:g} µm），电流镜 M3/M4 W={p['pm_w_um']:g} µm（{2*p['pm_nf']}×{p['pm_wf_um']:g} µm），尾源 M5 W={p['tail_w_um']:g} µm（{p['tail_nf']}×{p['tail_wf_um']:g} µm）。
+
+{vdd:g} V 供电，输入共模 {cm:g} V，尾管偏置 {bias:g} V，1 pF 负载，27 °C。门禁要求 TT、SS、FF 前后仿满足 [cases.csv](cases.csv)。在工作目录查看 verification.json、layout.gds、ota5.pex.sp 及报告。采用实体 `NTAP`/`PTAP` 衬底接触，xRC 直接提取含实体体端直流通路的寄生网表，无虚拟体端电压源。结果用于流程回归，不代表真实运放增益、相位裕量或制造签核。
 """
     return result

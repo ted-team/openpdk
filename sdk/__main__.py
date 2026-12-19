@@ -1,7 +1,7 @@
 """Local SDK. Requests are editable, passing releases are immutable snapshots."""
 import sys
 from .query import parse, query
-from . import ring, ota, mom, manual, health, example, qa
+from . import example, health, manual, mom, ota, qa, ring, ted_pdk
 from .workspace import state, location
 import hashlib
 import json
@@ -71,13 +71,15 @@ def gate_preflight(pdk, spec, inputs, work):
     if local_mock(pdk.name):
         provenance = json.loads((pdk / "provenance.json").read_text())
         check(
-            provenance.get("scope") == "local-evaluation"
+            provenance.get("pdk") == pdk.name
+            and provenance.get("license") == "MIT"
             and provenance.get("definition_sha256")
             == hashlib.sha256((pdk / "pdk.json").read_bytes()).hexdigest(),
             pdk.name + " provenance mismatch",
         )
         target = example.rebuild(pdk, work / "reproduction")
         results["local_rebuild"] = True
+        results["license"] = provenance["license"]
     elif (pdk / "provenance.json").exists() or pdk.name == "mini":
         from . import distribution
 
@@ -114,12 +116,31 @@ def gate_preflight(pdk, spec, inputs, work):
         target = work / "reproduction" / "pdks" / pdk.name
         generate(spec, pdk.name, target, kit=True)
     results["oa_views"] = example.oa(target, spec)
-    native = pdk if (pdk / pdk.name / "tech.db").is_file() else target
+    native = pdk if (pdk / "oa" / pdk.name / "tech.db").is_file() else target
     results["reopened_pcells"] = example.verify_native(native, spec, work / "reopen")
     results.update(json.loads((work / "reopen/observations.json").read_text()))
     results["spectre"] = qa.spectre(
         pdk if (pdk / "pdk.json").is_file() else target, spec, work / "spectre_qa"
     )
+    ted_src = (pdk / "ted") if (pdk / "ted").is_dir() else (target / "ted")
+    results["ted_audit_ok"] = not ted_pdk.audit(ted_src, spec, pdk.name)
+    check(results["ted_audit_ok"], "TED 工艺目录离线审计失败")
+    if ted_pdk.find_ted_runtime():
+        print("QA ted/verify", work / "ted_verify", flush=True)
+        tv = ted_pdk.verify(
+            ted_src, spec, pdk.name, oa_dir=native / "oa", work=work / "ted_verify"
+        )
+        tv["status"] = "PASS" if tv.get("ok") else "FAIL"
+        results["ted_verify"] = tv
+        results["ted_verify_status"] = tv["status"]
+        write(work / "ted-verify.json", tv)
+    else:
+        results["ted_verify"] = {
+            "status": "skipped_no_runtime",
+            "ok": None,
+            "reason": "local TED runtime not detected",
+        }
+        results["ted_verify_status"] = "skipped_no_runtime"
     results["manual_ok"] = all(
         r["status"] == "pass" for r in rows if r["category"] == "manual"
     )
@@ -175,6 +196,8 @@ def test(pdk, spec, acceptance=False):
             ]
             if (work / "source.zip").exists():
                 files.append(work / "source.zip")
+            if (work / "ted-verify.json").exists():
+                files.append(work / "ted-verify.json")
             if "ota5t" in report:
                 files.extend([work / "ota5t.json", work / "ring5.json"])
             report["artifacts"] = {
@@ -226,6 +249,7 @@ def test(pdk, spec, acceptance=False):
                 "coverage.json",
                 "preflight.json",
                 "qa-results.json",
+                "ted-verify.json",
                 "ota5t.json",
                 "ring5.json",
             ):
@@ -292,7 +316,13 @@ def main():
             "qa requires Technology and Schematic",
         )
         if args.bundle and args.bundle.resolve() != pdk.resolve():
-            qa.check_bundle(args.bundle.resolve(), pdk, spec, args.run)
+            qa.check_bundle(
+                args.bundle.resolve(),
+                pdk,
+                spec,
+                args.run,
+                oa_only=getattr(args, "oa_only", False),
+            )
         if args.run:
             test(pdk, spec, True)
         return qa.summary(pdk, spec, args, ROOT, digest, write)
@@ -365,6 +395,25 @@ def main():
         return health.command(pdk, load(folder), args, ROOT, digest, write)
     if args.action == "doc":
         return manual.command(pdk, args)
+    if args.action == "serve":
+        from . import portal
+
+        return portal.serve(
+            pdk,
+            host=args.host,
+            port=args.port,
+            open_browser=not args.no_browser,
+        )
+    if args.action == "capture":
+        from . import capture
+
+        files = capture.run(pdk, out_dir=args.out, backend=args.backend)
+        print(f"已采集 {len(files)} 张 E2E 实测截图:", *(str(f) for f in files), sep="\n")
+        return
+    if args.action == "ted":
+        from . import ted_pdk
+
+        return ted_pdk.command(pdk, args)
     if args.action == "query":
         return query(pdk, args)
     if args.action == "ensure":

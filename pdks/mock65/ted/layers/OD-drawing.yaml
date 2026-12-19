@@ -1,0 +1,22 @@
+layer_name: OD
+layer_purpose: drawing
+layer: 1
+datatype: 0
+min_width: 80
+max_width: null
+min_spacing: 110
+min_spacing_to:
+  PO-drawing: 50
+  NW-drawing: 160
+min_area: 6400
+en: null
+en_to:
+  NW-drawing: 160
+  NP-drawing: 70
+  PP-drawing: 70
+spacing_table_size: []
+spacing_table_parallel: []
+max_current_density: null
+thick_metal: false
+r0: null
+c0: null

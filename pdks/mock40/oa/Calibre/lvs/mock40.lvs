@@ -1,0 +1,169 @@
+// Synthetic OpenPDK SVRF. Dimensions in um. Not for fabrication.
+LAYOUT SYSTEM GDSII
+LAYOUT PATH "layout.gds"
+LAYOUT PRIMARY "TOP"
+PRECISION 1000
+LAYER MAP 1 DATATYPE 0 1000
+LAYER g_OD 1000
+LAYER MAP 2 DATATYPE 0 1001
+LAYER g_PO 1001
+LAYER MAP 3 DATATYPE 0 1002
+LAYER g_CT 1002
+LAYER MAP 10 DATATYPE 0 1003
+LAYER g_M1 1003
+LAYER MAP 10 TEXTTYPE 0 1003
+LAYER MAP 10 TEXTTYPE 1 1003
+LAYER MAP 10 TEXTTYPE 2 1003
+LAYER MAP 5 DATATYPE 0 1004
+LAYER g_NW 1004
+LAYER MAP 6 DATATYPE 0 1005
+LAYER g_NP 1005
+LAYER MAP 7 DATATYPE 0 1006
+LAYER g_PP 1006
+LAYER MAP 20 DATATYPE 1 1007
+LAYER g_RES 1007
+LAYER MAP 21 DATATYPE 1 1008
+LAYER g_LVT 1008
+LAYER MAP 22 DATATYPE 1 1009
+LAYER g_HVT 1009
+LAYER MAP 12 DATATYPE 0 1010
+LAYER g_M2 1010
+LAYER MAP 12 TEXTTYPE 0 1010
+LAYER MAP 12 TEXTTYPE 1 1010
+LAYER MAP 12 TEXTTYPE 2 1010
+LAYER MAP 23 DATATYPE 1 1011
+LAYER g_MOM 1011
+LAYER MAP 11 DATATYPE 0 1012
+LAYER g_V1 1012
+LAYER MAP 14 DATATYPE 0 1013
+LAYER g_M3 1013
+LAYER MAP 14 TEXTTYPE 0 1013
+LAYER MAP 14 TEXTTYPE 1 1013
+LAYER MAP 14 TEXTTYPE 2 1013
+LAYER MAP 13 DATATYPE 0 1014
+LAYER g_V2 1014
+LAYER MAP 16 DATATYPE 0 1015
+LAYER g_M4 1015
+LAYER MAP 16 TEXTTYPE 0 1015
+LAYER MAP 16 TEXTTYPE 1 1015
+LAYER MAP 16 TEXTTYPE 2 1015
+LAYER MAP 15 DATATYPE 0 1016
+LAYER g_V3 1016
+SOURCE SYSTEM SPICE
+SOURCE PATH "source.cdl" "devices.cdl"
+SOURCE PRIMARY "TOP"
+LVS REPORT "lvs.report"
+MASK SVDB DIRECTORY "svdb" QUERY
+LVS FILTER UNUSED OPTION AB
+LVS POWER NAME "vdd"
+LVS GROUND NAME "vss"
+LVS RECOGNIZE GATES NONE
+LVS REDUCE PARALLEL MOS YES
+LVS REDUCE SERIES MOS NO
+TEXT LAYER g_M1 g_M2 g_M3 g_M4
+PORT LAYER TEXT g_M1 g_M2 g_M3 g_M4
+die = EXTENT
+psub = die NOT g_NW
+gate = g_OD AND g_PO
+sd = g_OD NOT g_PO
+// True implant-based source/drain and physical well/substrate taps (no VIRTUAL CONNECT).
+nsd = (sd AND g_NP) NOT g_NW
+psd = (sd AND g_PP) AND g_NW
+ntap = (sd AND g_NP) AND g_NW
+ptap = (sd AND g_PP) NOT g_NW
+CONNECT g_M1 g_M2 BY g_V1
+CONNECT g_M2 g_M3 BY g_V2
+CONNECT g_M3 g_M4 BY g_V3
+terminal_po = g_PO NOT g_RES
+CONNECT g_M1 nsd psd ntap ptap terminal_po BY g_CT
+SCONNECT ntap g_NW
+SCONNECT ptap psub
+seed_nch = (((gate NOT g_LVT) NOT g_HVT) AND g_NP) NOT g_NW
+DEVICE MN(nch) seed_nch terminal_po(G) nsd(S) nsd(D) psub(B) (S D)
+TRACE PROPERTY MN(nch) W W 0.0001
+TRACE PROPERTY MN(nch) L L 0.0001
+seed_pch = (((gate NOT g_LVT) NOT g_HVT) AND g_PP) AND g_NW
+DEVICE MP(pch) seed_pch terminal_po(G) psd(S) psd(D) g_NW(B) (S D)
+TRACE PROPERTY MP(pch) W W 0.0001
+TRACE PROPERTY MP(pch) L L 0.0001
+seed_nch_lvt = (((gate AND g_LVT) NOT g_HVT) AND g_NP) NOT g_NW
+DEVICE MN(nch_lvt) seed_nch_lvt terminal_po(G) nsd(S) nsd(D) psub(B) (S D)
+TRACE PROPERTY MN(nch_lvt) W W 0.0001
+TRACE PROPERTY MN(nch_lvt) L L 0.0001
+seed_pch_lvt = (((gate AND g_LVT) NOT g_HVT) AND g_PP) AND g_NW
+DEVICE MP(pch_lvt) seed_pch_lvt terminal_po(G) psd(S) psd(D) g_NW(B) (S D)
+TRACE PROPERTY MP(pch_lvt) W W 0.0001
+TRACE PROPERTY MP(pch_lvt) L L 0.0001
+seed_nch_hvt = (((gate AND g_HVT) NOT g_LVT) AND g_NP) NOT g_NW
+DEVICE MN(nch_hvt) seed_nch_hvt terminal_po(G) nsd(S) nsd(D) psub(B) (S D)
+TRACE PROPERTY MN(nch_hvt) W W 0.0001
+TRACE PROPERTY MN(nch_hvt) L L 0.0001
+seed_pch_hvt = (((gate AND g_HVT) NOT g_LVT) AND g_PP) AND g_NW
+DEVICE MP(pch_hvt) seed_pch_hvt terminal_po(G) psd(S) psd(D) g_NW(B) (S D)
+TRACE PROPERTY MP(pch_hvt) W W 0.0001
+TRACE PROPERTY MP(pch_hvt) L L 0.0001
+seed_rpoly = g_PO AND g_RES
+DEVICE R(rpoly) seed_rpoly terminal_po(POS) terminal_po(NEG) (POS NEG) [
+  PROPERTY W,L
+  W = 0.5*(PERIM_CO(POS,seed_rpoly)+PERIM_CO(NEG,seed_rpoly))
+  L = AREA(seed_rpoly)/W
+]
+TRACE PROPERTY R(rpoly) W W 0.0001
+TRACE PROPERTY R(rpoly) L L 0.0001
+// Per-layer MOM (0.14 um fingers/buses, 0.28 um pitch); parallel layers reduce only via real vias.
+inner_mom = SIZE g_MOM BY -0.14
+rim_mom = g_MOM NOT (SIZE g_MOM BY -0.035)
+mom_M1 = g_M1 AND g_MOM
+mom_gap_M1 = rim_mom NOT mom_M1
+mom_bad_M1 = NOT RECTANGLE mom_gap_M1 == 0.035 BY == 0.14
+seed_mom_M1 = (g_MOM INTERACT mom_M1 == 2) NOT INTERACT mom_bad_M1
+fingers_mom_M1 = (inner_mom AND mom_M1) OR rim_mom
+DEVICE mom seed_mom_M1 g_M1(A) g_M1(B) <fingers_mom_M1> (A B) [
+  PROPERTY NFINGER,L_UM,NLAYER
+  NFINGER = COUNT(fingers_mom_M1)+1
+  L_UM = PERIM(seed_mom_M1)*500000-(NFINGER*0.28-0.14)-0.42
+  NLAYER = 1
+]
+mom_M2 = g_M2 AND g_MOM
+mom_gap_M2 = rim_mom NOT mom_M2
+mom_bad_M2 = NOT RECTANGLE mom_gap_M2 == 0.035 BY == 0.14
+seed_mom_M2 = (g_MOM INTERACT mom_M2 == 2) NOT INTERACT mom_bad_M2
+fingers_mom_M2 = (inner_mom AND mom_M2) OR rim_mom
+DEVICE mom seed_mom_M2 g_M2(A) g_M2(B) <fingers_mom_M2> (A B) [
+  PROPERTY NFINGER,L_UM,NLAYER
+  NFINGER = COUNT(fingers_mom_M2)+1
+  L_UM = PERIM(seed_mom_M2)*500000-(NFINGER*0.28-0.14)-0.42
+  NLAYER = 1
+]
+mom_M3 = g_M3 AND g_MOM
+mom_gap_M3 = rim_mom NOT mom_M3
+mom_bad_M3 = NOT RECTANGLE mom_gap_M3 == 0.035 BY == 0.14
+seed_mom_M3 = (g_MOM INTERACT mom_M3 == 2) NOT INTERACT mom_bad_M3
+fingers_mom_M3 = (inner_mom AND mom_M3) OR rim_mom
+DEVICE mom seed_mom_M3 g_M3(A) g_M3(B) <fingers_mom_M3> (A B) [
+  PROPERTY NFINGER,L_UM,NLAYER
+  NFINGER = COUNT(fingers_mom_M3)+1
+  L_UM = PERIM(seed_mom_M3)*500000-(NFINGER*0.28-0.14)-0.42
+  NLAYER = 1
+]
+mom_M4 = g_M4 AND g_MOM
+mom_gap_M4 = rim_mom NOT mom_M4
+mom_bad_M4 = NOT RECTANGLE mom_gap_M4 == 0.035 BY == 0.14
+seed_mom_M4 = (g_MOM INTERACT mom_M4 == 2) NOT INTERACT mom_bad_M4
+fingers_mom_M4 = (inner_mom AND mom_M4) OR rim_mom
+DEVICE mom seed_mom_M4 g_M4(A) g_M4(B) <fingers_mom_M4> (A B) [
+  PROPERTY NFINGER,L_UM,NLAYER
+  NFINGER = COUNT(fingers_mom_M4)+1
+  L_UM = PERIM(seed_mom_M4)*500000-(NFINGER*0.28-0.14)-0.42
+  NLAYER = 1
+]
+LVS REDUCE mom PARALLEL [
+  TOLERANCE NFINGER 0 L_UM 0.0001
+  EFFECTIVE NFINGER, L_UM, NLAYER
+  NFINGER = MIN(NFINGER)
+  L_UM = MIN(L_UM)
+  NLAYER = SUM(NLAYER)
+]
+TRACE PROPERTY mom NFINGER NFINGER 0
+TRACE PROPERTY mom L_UM L_UM 0.0001
+TRACE PROPERTY mom NLAYER NLAYER 0

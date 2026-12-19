@@ -95,12 +95,23 @@ class HealthTests(TestCase):
                 self.assertEqual(pointer.read_text(), "old")
 
     def test_custom_pdk_audit_without_benchmarks(self):
+        from sdk import manual
+
         custom = self.root / "pdks/custom"
         cli.example.unpack(cli.PDKS / "mini", custom)
         req = custom / "requests/30-corners.json"
         data = json.loads(req.read_text())
         data.pop("benchmarks", None)
         req.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+        spec = cli.load(custom / "requests")
+        for kind, name, _, _ in manual.inventory(spec):
+            md = custom / "manual" / (manual.asset(kind, name) + ".md")
+            if md.is_file():
+                md.write_text(
+                    manual._adapt_passage(kind, name, md.read_text(), "custom", spec),
+                    encoding="utf-8",
+                )
+        manual.generate_qa_svgs(custom, spec)
         for action, extra in [("audit", ()), ("coverage", ("--device", "nch"))]:
             buf = io.StringIO()
             with patch(
@@ -113,3 +124,81 @@ class HealthTests(TestCase):
             if action == "audit":
                 (rel,) = [r for r in result["rows"] if r["check"] == "release"]
                 self.assertEqual((rel["status"], rel["category"]), ("untested", "gap"))
+
+    def test_unmatched_manual_error_never_swallowed(self):
+        with tempfile.TemporaryDirectory() as stage:
+            cli.generate(self.spec, "mini", Path(stage))
+            with patch.object(
+                health.manual,
+                "audit",
+                return_value=(["PDK.md — unexpected unprefixed failure"], {}),
+            ):
+                rows = health.static(self.pdk, self.spec, Path(stage))
+        catchall = [r for r in rows if r["check"] == "manual.other"]
+        self.assertEqual(len(catchall), 1)
+        self.assertEqual(catchall[0]["status"], "fail")
+        self.assertIn("unexpected unprefixed failure", catchall[0]["detail"])
+
+    def test_gate_inputs_binds_pdf_and_illustrators(self):
+        tools_dir = self.root / "tools"
+        tools_dir.mkdir(exist_ok=True)
+        (tools_dir / "illustrate_mini.py").write_text("# mini\n")
+        (tools_dir / "illustrate_symbols.py").write_text("# sym\n")
+        (self.pdk / "pdk.json").write_text("{}\n")
+        (self.pdk / "PDK.pdf").write_bytes(b"%PDF-1.4\n")
+        full = health.gate_inputs(self.root, self.pdk, portable=False)["files"]
+        port = health.gate_inputs(self.root, self.pdk, portable=True)["files"]
+        for key in ("example/PDK.pdf", "tools/illustrate_mini.py", "tools/illustrate_symbols.py"):
+            self.assertIn(key, full)
+            self.assertNotIn(key, port)
+
+    def test_runtime_surfaces_ted_verify_status(self):
+        devs = health.consistency.definitions(self.spec)
+        # 1. No report -> untested gate row
+        rows_empty = health.runtime(self.spec, devs, {}, "mini")
+        (ted_row,) = [r for r in rows_empty if r["check"] == "ted.verify"]
+        self.assertEqual((ted_row["status"], ted_row["category"]), ("untested", "gate"))
+
+        # 2. Report present without ted_verify -> explicit gap
+        rows_gap = health.runtime(self.spec, devs, {"pdk": "mini", "preflight": {}}, "mini")
+        (ted_row,) = [r for r in rows_gap if r["check"] == "ted.verify"]
+        self.assertEqual((ted_row["status"], ted_row["category"]), ("untested", "gap"))
+
+        # 3. Report with failing ted_verify -> fail gate
+        rows_fail = health.runtime(
+            self.spec,
+            devs,
+            {"pdk": "mini", "preflight": {"ted_verify": {"ok": False, "checks": {}}}, "artifacts": {}},
+            "mini",
+        )
+        (ted_row,) = [r for r in rows_fail if r["check"] == "ted.verify"]
+        self.assertEqual((ted_row["status"], ted_row["category"]), ("fail", "gate"))
+
+        # 4. Report with passing ted_verify and artifact -> pass gate
+        rows_pass = health.runtime(
+            self.spec,
+            devs,
+            {
+                "pdk": "mini",
+                "preflight": {"ted_verify": {"ok": True, "checks": {"ota5": {"ok": True}}}},
+                "artifacts": {"ted-verify.json": "abc"},
+            },
+            "mini",
+        )
+        (ted_row,) = [r for r in rows_pass if r["check"] == "ted.verify"]
+        self.assertEqual((ted_row["status"], ted_row["category"]), ("pass", "gate"))
+
+        # 5. Explicit skipped_no_runtime -> untested gap (never silently passing)
+        rows_skip = health.runtime(
+            self.spec,
+            devs,
+            {
+                "pdk": "mini",
+                "preflight": {"ted_verify": {"status": "skipped_no_runtime", "ok": None}},
+                "artifacts": {},
+            },
+            "mini",
+        )
+        (ted_row,) = [r for r in rows_skip if r["check"] == "ted.verify"]
+        self.assertEqual((ted_row["status"], ted_row["category"]), ("untested", "gap"))
+        self.assertIn("未检测到 TED 运行时", ted_row["detail"])

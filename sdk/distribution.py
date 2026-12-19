@@ -11,7 +11,7 @@ from .spec import check
 from . import ota
 
 PROVENANCE = "pdks/mini/provenance.json"
-POLICY_HASH = "dc1fa6ebb458728a805513aa6662852bac4d8b34047d44c63dce558aa07339c6"
+POLICY_HASH = "9caa8b95c4a297b5e32c296041b4bf9eb3fc3951b461698ecd4d1af8268f77e7"
 LICENSE_HASH = "0966ff16a5b6041f836772d94e2bc77eadbc5371cacc2e3f7f5022b6ab2f8c67"
 SCRIPT = "tools/accept-pdk.sh"
 INDEX = "SHA256SUMS"
@@ -38,6 +38,12 @@ def _verify(files):
     check(files.keys() == allowed, "source list differs from reviewed files")
     check(_hash(files["LICENSE"]) == LICENSE_HASH, "MIT license changed")
     for name, data in files.items():
+        if name.endswith(".png"):
+            check(
+                len(data) > 64 and data[:8] == b"\x89PNG\r\n\x1a\n",
+                "invalid PNG asset in " + name,
+            )
+            continue
         text = data.decode("utf-8")
         check(
             text.strip() and "\x00" not in text and not PRIVATE.search(text),
@@ -58,7 +64,7 @@ def _summary(raw, files):
 
 def package(root, pdk, destination):
     """Only explicitly reviewed paths may enter a local source archive."""
-    check(pdk == root / "pdks/mini", "MIT distribution only approved for mini")
+    check(pdk == root / "pdks/mini", "standalone ZIP packaging supports mini only")
     check(destination.suffix == ".zip", "expected .zip destination")
 
     def read(name):
@@ -77,11 +83,13 @@ def package(root, pdk, destination):
         "tests/test*.py",
         "pdks/mini/requests/*.json",
         "pdks/mini/manual/**/*",
-        "pdks/mini/skill/**/*",
-        "pdks/mini/models/**/*",
-        "pdks/mini/Calibre/**/*",
+        "pdks/mini/oa/*",
+        "pdks/mini/oa/skill/**/*",
+        "pdks/mini/oa/models/**/*",
+        "pdks/mini/oa/Calibre/**/*",
+        "pdks/mini/oa/mini/*.il",
+        "pdks/mini/ted/**/*",
         "pdks/mini/qa/**/*",
-        "pdks/mini/mini/*.il",
     ):
         for path in root.glob(pattern):
             if (

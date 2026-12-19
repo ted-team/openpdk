@@ -1,13 +1,15 @@
 {
   "base": {
-    "goal": "1.8 V 平面 CMOS，标准阈值器件与两层布线",
+    "goal": "1.8 V 平面 CMOS，标准阈值器件与四层布线与实体衬底接触",
     "source": "原创 BSIM4 教学模型，低高阈值按假设偏移。按本机仿真的器件与电路行为校准。",
     "layers": [
       "OD",
       "PO",
       "CT",
       "M1",
-      "NW"
+      "NW",
+      "NP",
+      "PP"
     ],
     "mos": {
       "svt": {
@@ -83,37 +85,102 @@
       "OD.W": [
         "width",
         "OD",
-        0.5
+        0.22
+      ],
+      "OD.S": [
+        "spacing",
+        "OD",
+        0.28
       ],
       "PO.W": [
         "width",
         "PO",
         0.18
       ],
+      "PO.S": [
+        "spacing",
+        "PO",
+        0.25
+      ],
+      "PO.EXT.OD": [
+        "extension",
+        "PO",
+        "OD",
+        0.22
+      ],
+      "OD.EXT.PO": [
+        "extension",
+        "OD",
+        "PO",
+        0.42
+      ],
+      "OD.S.PO": [
+        "spacing2",
+        "OD",
+        "PO",
+        0.1
+      ],
       "CT.W": [
-        "width",
+        "exact_width",
         "CT",
-        0.19
+        0.2
+      ],
+      "CT.S": [
+        "spacing",
+        "CT",
+        0.24
+      ],
+      "PO.S.CT": [
+        "spacing2",
+        "PO",
+        "CT",
+        0.16
       ],
       "M1.W": [
         "width",
         "M1",
-        0.3
-      ],
-      "NW.W": [
-        "width",
-        "NW",
-        0.5
+        0.24
       ],
       "M1.S": [
         "spacing",
         "M1",
-        0.15
+        0.24
+      ],
+      "NW.W": [
+        "width",
+        "NW",
+        0.86
+      ],
+      "NW.S": [
+        "spacing",
+        "NW",
+        0.86
+      ],
+      "NW.S.OD": [
+        "spacing2",
+        "NW",
+        "OD",
+        0.4
+      ],
+      "NP.W": [
+        "width",
+        "NP",
+        0.44
+      ],
+      "PP.W": [
+        "width",
+        "PP",
+        0.44
+      ],
+      "NP.DISJOINT.PP": [
+        "disjoint",
+        "NP",
+        "PP"
       ]
     }
   },
   "resistor": {
-    "goal": "增加双端条形电阻，验证两个长宽比的阻值",
+    "goal": "增加双端多晶硅条形电阻（多孔阵列 + RES 与 CT 间距），验证两个长宽比的阻值",
     "source": "原创矩形测试结构，方阻为假设值",
     "layers": [
       "RES"
@@ -129,18 +196,54 @@
         "width",
         "RES",
         0.4
+      ],
+      "RES.S.CT": [
+        "spacing2",
+        "RES",
+        "CT",
+        0.22
       ]
     }
   },
   "enclosure": {
-    "goal": "金属对接触孔四边至少包围 0.08 微米",
-    "source": "原创测试限制",
+    "goal": "接触孔、有源区、阱与注入层的完整包围规则",
+    "source": "mock180 原创按比例缩放包围规则",
     "rules": {
       "M1.ENC.CT": [
         "enclosure",
         "M1",
         "CT",
+        0.06
+      ],
+      "OD.ENC.CT": [
+        "enclosure",
+        "OD",
+        "CT",
         0.08
+      ],
+      "PO.ENC.CT": [
+        "enclosure",
+        "PO",
+        "CT",
+        0.08
+      ],
+      "NW.ENC.OD": [
+        "enclosure",
+        "NW",
+        "OD",
+        0.4
+      ],
+      "NP.ENC.OD": [
+        "enclosure",
+        "NP",
+        "OD",
+        0.18
+      ],
+      "PP.ENC.OD": [
+        "enclosure",
+        "PP",
+        "OD",
+        0.18
       ]
     }
   },
@@ -275,29 +378,44 @@
     },
     "benchmarks": {
       "tt": {
-        "f5": 2.15,
-        "f20": 1.09,
-        "gain_dB": 35.43,
-        "unity_MHz": 19.97,
-        "idd_uA": 19.94,
-        "vout_V": 1.176
+        "f5": 2.4749,
+        "f20": 1.3148,
+        "gain_dB": 38.015,
+        "unity_MHz": 40.112,
+        "idd_uA": 36.228,
+        "vout_V": 1.1233
       },
       "ss": {
-        "f5": 1.85,
-        "f20": 0.93,
-        "gain_dB": 36.84,
-        "unity_MHz": 14.12,
-        "idd_uA": 12.63,
-        "vout_V": 1.168
+        "f5": 2.1075,
+        "f20": 1.1088,
+        "gain_dB": 38.928,
+        "unity_MHz": 28.536,
+        "idd_uA": 23.566,
+        "vout_V": 1.1262
       },
       "ff": {
-        "f5": 2.49,
-        "f20": 1.28,
-        "gain_dB": 34.14,
-        "unity_MHz": 26.62,
-        "idd_uA": 29.58,
-        "vout_V": 1.185
+        "f5": 2.9083,
+        "f20": 1.5617,
+        "gain_dB": 37.169,
+        "unity_MHz": 53.504,
+        "idd_uA": 52.765,
+        "vout_V": 1.1199
       }
+    },
+    "testbench": {
+      "ring_l_um": 0.18,
+      "ring_wn_um": 1.0,
+      "ring_wp_um": 2.6,
+      "bias_V": 0.63,
+      "cm_V": 1.05,
+      "ota_l_um": 0.54,
+      "ota_dp_wf_um": 1.0,
+      "ota_dp_nf": 2,
+      "ota_dp_m": 4,
+      "ota_pm_wf_um": 1.5,
+      "ota_pm_nf": 2,
+      "ota_tail_wf_um": 0.75,
+      "ota_tail_nf": 8
     }
   },
   "vt": {
@@ -319,8 +437,8 @@
     }
   },
   "mom": {
-    "goal": "双端 MOM 电容，验证实际指长 l 和总指数量 m 对电容的影响",
-    "source": "原创单层示例，边缘电容系数是假设值，未标定",
+    "goal": "双端单层/多层叠层 MOM 电容，验证实际指长 l、总指数量 m 与叠层数对电容的影响",
+    "source": "原创插指 MOM 示例，边缘电容系数是假设值，未标定",
     "layers": [
       "M2",
       "MOM"
@@ -335,43 +453,111 @@
       "M2.W": [
         "width",
         "M2",
-        0.3
+        0.28
       ]
     }
   },
   "technology": {
-    "goal": "定义制造网格、GDS 映射、显示包与双层布线，并验证标准通孔及 GDS 往返",
-    "source": "mini 独立流程示例，映射、颜色与尺寸仅用于本库",
+    "goal": "定义制造网格、GDS 含 pin/label 映射、显示包、四层金属布线、标准接触/衬底/金属通孔与保护环模板，并验证 GDS 往返",
+    "source": "mock180 独立按比例缩放四层金属与通孔示例",
     "layers": [
-      "V1"
+      "V1",
+      "M3",
+      "V2",
+      "M4",
+      "V3"
     ],
     "rules": {
       "M2.S": [
         "spacing",
         "M2",
-        0.2
+        0.28
       ],
       "V1.W": [
-        "width",
+        "exact_width",
         "V1",
-        0.2
+        0.24
       ],
       "V1.S": [
         "spacing",
         "V1",
-        0.2
+        0.24
       ],
       "M1.ENC.V1": [
         "enclosure",
         "M1",
         "V1",
-        0.1
+        0.06
       ],
       "M2.ENC.V1": [
         "enclosure",
         "M2",
         "V1",
-        0.1
+        0.06
+      ],
+      "M3.W": [
+        "width",
+        "M3",
+        0.28
+      ],
+      "M3.S": [
+        "spacing",
+        "M3",
+        0.28
+      ],
+      "V2.W": [
+        "exact_width",
+        "V2",
+        0.24
+      ],
+      "V2.S": [
+        "spacing",
+        "V2",
+        0.24
+      ],
+      "M2.ENC.V2": [
+        "enclosure",
+        "M2",
+        "V2",
+        0.06
+      ],
+      "M3.ENC.V2": [
+        "enclosure",
+        "M3",
+        "V2",
+        0.06
+      ],
+      "M4.W": [
+        "width",
+        "M4",
+        0.4
+      ],
+      "M4.S": [
+        "spacing",
+        "M4",
+        0.4
+      ],
+      "V3.W": [
+        "exact_width",
+        "V3",
+        0.24
+      ],
+      "V3.S": [
+        "spacing",
+        "V3",
+        0.24
+      ],
+      "M3.ENC.V3": [
+        "enclosure",
+        "M3",
+        "V3",
+        0.06
+      ],
+      "M4.ENC.V3": [
+        "enclosure",
+        "M4",
+        "V3",
+        0.08
       ]
     },
     "technology": {
@@ -398,6 +584,14 @@
           5,
           0
         ],
+        "NP": [
+          6,
+          0
+        ],
+        "PP": [
+          7,
+          0
+        ],
         "RES": [
           20,
           1
@@ -421,16 +615,40 @@
         "V1": [
           11,
           0
+        ],
+        "M3": [
+          14,
+          0
+        ],
+        "V2": [
+          13,
+          0
+        ],
+        "M4": [
+          16,
+          0
+        ],
+        "V3": [
+          15,
+          0
         ]
       },
       "routes": {
         "M1": {
-          "direction": "horizontal",
+          "direction": "vertical",
           "spacing": "M1.S"
         },
         "M2": {
-          "direction": "vertical",
+          "direction": "horizontal",
           "spacing": "M2.S"
+        },
+        "M3": {
+          "direction": "vertical",
+          "spacing": "M3.S"
+        },
+        "M4": {
+          "direction": "horizontal",
+          "spacing": "M4.S"
         }
       },
       "vias": {
@@ -438,12 +656,22 @@
           "bottom": "M1",
           "cut": "V1",
           "top": "M2"
+        },
+        "VIA23": {
+          "bottom": "M2",
+          "cut": "V2",
+          "top": "M3"
+        },
+        "VIA34": {
+          "bottom": "M3",
+          "cut": "V3",
+          "top": "M4"
         }
       }
     }
   },
   "schematic": {
-    "goal": "为全部原语生成带 CDF 的 OA 符号和停止视图，验证反相器与无源器件原理图",
+    "goal": "为全部原语生成带 CDF 与交互回调的 OA 符号和停止视图，验证反相器与无源器件原理图及物理衬底连接 LVS",
     "source": "原创符号和连线，调用本机 Cadence basic 引脚及原生网表工具",
     "schematic": {
       "enabled": true

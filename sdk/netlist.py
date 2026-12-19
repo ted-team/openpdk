@@ -4,7 +4,8 @@ import math
 import subprocess
 import re
 import shlex
-from .schematic import devices, geometry, VIEWS
+from . import geom
+from .schematic import defaults, devices, geometry, VIEWS
 from .spec import check, supply
 from .technology import placements
 
@@ -80,8 +81,8 @@ def read_oa(cell, spec):
         kind = kinds[dev]
         pins = geometry(kind)[0]
         nets = [props[k] for k in pins]
-        keys = ["l", "m"] if kind == "c" else ["w", "l"]
-        params = {k: props[k] for k in keys}
+        def_map = dict(defaults(kind, spec))
+        params = {k: props.get(k, v) for k, v in def_map.items()}
         check(ref not in rows, "duplicate instance")
         rows[ref] = (dev, nets, params)
     return rows
@@ -92,7 +93,8 @@ def inverter(rows):
     lines = []
     for ref, (dev, nets, p) in sorted(rows.items()):
         nodes = " ".join("0" if x == "vss" else x for x in nets)
-        lines.append(f"{ref} {nodes} {dev} W={p['w']} L={p['l']}")
+        extra = f" nf={p['nf']} m={p['m']}" if "nf" in p else ""
+        lines.append(f"{ref} {nodes} {dev} W={p['w']} L={p['l']}{extra}")
     return "\n".join(lines)
 
 
@@ -104,9 +106,9 @@ def verify_deck(text, rows, cdl):
     ]
     check(len(lines) == len(rows), "unexpected device count")
     for ref, (dev, nets, params) in rows.items():
-        prefix = (
-            ("M" if len(nets) == 4 else "X" if "m" in params else "R") if cdl else ""
-        )
+        is_mos = len(nets) == 4
+        is_cap = "nlayer" in params or "botLayer" in params or (not is_mos and "w" not in params)
+        prefix = ("M" if is_mos else "X" if is_cap else "R") if cdl else ""
         (line,) = [v for v in lines if v[0] == prefix + ref]
         terms = " ".join(line[1:]).translate(str.maketrans("", "", "()[]$/")).split()
         check(
@@ -116,9 +118,19 @@ def verify_deck(text, rows, cdl):
         values = {
             k.lower(): v for k, v in (x.split("=", 1) for x in terms[len(nets) + 1 :])
         }
-        expected = (
-            dict(l_um=params["l"], nfinger=params["m"]) if "m" in params else params
-        )
+        if is_cap:
+            expected = dict(
+                l_um=params["l"],
+                nfinger=params["m"],
+                nlayer=params.get("nlayer", "1"),
+            )
+        elif is_mos:
+            if cdl:
+                expected = {k: params[k] for k in ("l", "w", "m") if k in params}
+            else:
+                expected = {k: params[k] for k in ("w", "l", "nf", "m") if k in params}
+        else:
+            expected = {k: params[k] for k in ("w", "l", "m") if k in params}
         check(values == expected, f"{ref} parameters {values} != {expected}")
 
 
@@ -164,21 +176,26 @@ test ac start=1M stop=2M lin=2
             r'^"V1:p" \((\S+) (\S+)\)', (raw / "test.ac").read_text(), re.M
         ).groups(),
     )
-    if "m" in p:
+    if dev in spec["capacitors"]:
+        m = geom.metrics(spec)
         value = -j / (2 * math.pi * 1e6) * 1e15
+        nlayer = int(p.get("nlayer", "1"))
         expected = (
-            (int(p["m"]) - 1)
-            * (float(p["l"]) - 0.4)
+            nlayer
+            * (int(p["m"]) - 1)
+            * (float(p["l"]) - m["mom_fw"])
             * spec["capacitors"][dev]["edge_ff_um"]
         )
         field = "capacitance_ff"
     else:
         value = -1 / i
+        mult = int(p.get("m", "1"))
         expected = (
-            float(p["l"][:-1])
-            / float(p["w"][:-1])
+            geom.parse_um(p["l"])
+            / geom.parse_um(p["w"])
             * spec["resistors"][dev]["sheet"]
             * spec["corners"]["tt"]["r"]
+            / mult
         )
         field = "resistance_ohm"
     check(math.isclose(value, expected, rel_tol=1e-5), stage + " electrical mismatch")

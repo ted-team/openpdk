@@ -1,0 +1,23 @@
+p:
+  belong_to: p
+  ring:
+    NP: 50
+  rect:
+    NW: 120
+n:
+  belong_to: n
+  ring:
+    PP: 50
+p_nw_ring:
+  belong_to: p
+  ring:
+    NP: 50
+    NW: 120
+p_without_nw:
+  belong_to: p
+  ring:
+    NP: 50
+p_empty:
+  belong_to: p
+n_empty:
+  belong_to: n

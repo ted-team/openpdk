@@ -1,0 +1,84 @@
+width:
+  OD:
+    - OD.W
+  PO:
+    - PO.W
+  CO:
+    - CT.W
+  M1:
+    - M1.W
+  NW:
+    - NW.W
+  NP:
+    - NP.W
+  PP:
+    - PP.W
+  RES:
+    - RES.W
+  M2:
+    - M2.W
+  VIA1:
+    - V1.W
+  M3:
+    - M3.W
+  VIA2:
+    - V2.W
+  M4:
+    - M4.W
+  VIA3:
+    - V3.W
+spacing:
+  OD:
+    - OD.S
+  PO:
+    - PO.S
+  "OD<=>PO":
+    - OD.S.PO
+  CO:
+    - CT.S
+  "PO<=>CO":
+    - PO.S.CT
+  M1:
+    - M1.S
+  NW:
+    - NW.S
+  "NW<=>OD":
+    - NW.S.OD
+  "NP<=>PP":
+    - NP.DISJOINT.PP
+  "RES<=>CO":
+    - RES.S.CT
+  M2:
+    - M2.S
+  VIA1:
+    - V1.S
+  M3:
+    - M3.S
+  VIA2:
+    - V2.S
+  M4:
+    - M4.S
+  VIA3:
+    - V3.S
+en:
+  OD:
+    - PO.EXT.OD
+    - NW.ENC.OD
+    - NP.ENC.OD
+    - PP.ENC.OD
+  PO:
+    - OD.EXT.PO
+  CO:
+    - M1.ENC.CT
+    - OD.ENC.CT
+    - PO.ENC.CT
+  VIA1:
+    - M1.ENC.V1
+    - M2.ENC.V1
+  VIA2:
+    - M2.ENC.V2
+    - M3.ENC.V2
+  VIA3:
+    - M3.ENC.V3
+    - M4.ENC.V3
+area: {}

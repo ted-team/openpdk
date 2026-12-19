@@ -56,10 +56,10 @@ class SDKTests(unittest.TestCase):
 
     def test_rules(self):
         spec = load(self.source)
-        self.assertEqual(len(boundaries(spec)), 14)
+        self.assertEqual(len(boundaries(spec)), 44)
         for side in range(4):
             metal = [-0.1, -0.1, 1.1, 1.1]
-            metal[side] += 0.03 if side < 2 else -0.03
+            metal[side] += 0.05 if side < 2 else -0.05
             self.assertFalse(
                 passes(spec["rules"]["M1.ENC.CT"], dict(M1=[metal], CT=[(0, 0, 1, 1)]))
             )
@@ -121,7 +121,7 @@ class SDKTests(unittest.TestCase):
         code, text = self.capture(
             "query", "drc", "mini", "M1.ENC.CT", "--exact", "--json"
         )
-        self.assertEqual(json.loads(text)["matches"][0]["min_um"], 0.08)
+        self.assertEqual(json.loads(text)["matches"][0]["min_um"], 0.06)
         base = cli.state(self.pdk) / "verified"
         path = base / "old/generated"
         path.mkdir(parents=True)
@@ -147,7 +147,7 @@ class SDKTests(unittest.TestCase):
             "MOM": [(0, 0, 2.8, 3.6)],
         }
         spec = load(self.source)
-        self.assertEqual(extract(layout, spec), ("mom", 2.4, 4))
+        self.assertEqual(extract(layout, spec), ("mom", 2.4, 4, 1))
         layout["M2"][2] = (0, 0.4, 0.4, 3.2)
         with self.assertRaisesRegex(ValueError, "connectivity"):
             extract(layout, spec)
@@ -163,7 +163,7 @@ class SDKTests(unittest.TestCase):
         self.assertEqual(code, 0)
         row = json.loads(text)["matches"][0]
         self.assertEqual(row["params_um"], ["l"])
-        self.assertEqual(row["params_int"], ["m"])
+        self.assertEqual(row["params_int"], ["m", "botLayer", "topLayer"])
 
     def test_doc_inventory_and_no_partial_output(self):
         template = cli.PDKS / "mini/manual"
@@ -194,18 +194,18 @@ class SDKTests(unittest.TestCase):
         self.call("doc", "mini")
         before = (template / "PDK.md").read_text()
         self.assertEqual(before.count("](manual/pcell/"), 8)
-        self.assertEqual(before.count("](manual/drc/"), 14)
+        self.assertEqual(before.count("](manual/drc/"), 44)
         self.call("doc", "mini")
         self.assertEqual(before, (template / "PDK.md").read_text())
         request = template / "requests/20-enclosure.json"
-        request.write_text(request.read_text().replace("0.08", "0.09"))
+        request.write_text(request.read_text().replace("0.06", "0.07"))
         code, out = self.capture("doc", "mini", "--check", "--json")
         self.assertEqual(code, 1)
         self.assertIn("M1.ENC.CT.svg", out)
 
     def test_technology(self):
         from sdk.build import generate
-        from sdk.technology import resolve
+        from sdk.technology import pin_label_layers, resolve
 
         spec = load(self.source)
         tech = spec["technology"]
@@ -214,7 +214,7 @@ class SDKTests(unittest.TestCase):
         rows = (output / "layermap").read_text().splitlines()
         tf = (output / "tech.tf").read_text()
         drf = (output / "display.drf").read_text()
-        self.assertEqual(len(rows), len(spec["layers"]))
+        self.assertEqual(len(rows), len(spec["layers"]) + 2 * len(pin_label_layers(spec)))
         for layer, (g, d) in tech["display"].items():
             self.assertIn(f"{layer} drawing {g} {d}", rows)
             self.assertIn(
@@ -284,9 +284,9 @@ class SDKTests(unittest.TestCase):
         code, text = self.capture("query", "layer", "demo", "MARK", "--exact", "--json")
         self.assertEqual(code, 0)
         item = json.loads(text)["matches"][0]
-        self.assertEqual((item["number"], item["gds"], item["datatype"]), (12, 30, 1))
+        self.assertEqual((item["number"], item["gds"], item["datatype"]), (18, 30, 1))
         code, text = self.capture("query", "tech", "demo", "--json")
-        self.assertEqual(len(json.loads(text)["matches"]), 4)
+        self.assertEqual(len(json.loads(text)["matches"]), 8)
 
     def test_schematic_inventory(self):
         from sdk.schematic import devices, geometry
@@ -297,7 +297,10 @@ class SDKTests(unittest.TestCase):
         code, text = self.capture("query", "symbol", "mini", "mom", "--json")
         self.assertEqual(code, 0)
         entry = json.loads(text)["matches"][0]
-        self.assertEqual(entry["cdf"], {"l": "4", "m": "4"})
+        self.assertEqual(
+            entry["cdf"],
+            {"l": "4", "m": "4", "botLayer": "2", "topLayer": "2", "nlayer": "1"},
+        )
         self.assertEqual(entry["views"], ["symbol", "spectre", "auCdl", "auLvs"])
 
     def test_schematic_netlist_mutations(self):
@@ -313,7 +316,188 @@ class SDKTests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 verify_deck(bad, rows, True)
-        cap = {"DUT": ("mom", ["a", "b"], dict(l="4", m="5"))}
-        verify_deck("DUT (a b) mom l_um=4 nfinger=5", cap, False)
+        cap = {
+            "DUT": (
+                "mom",
+                ["a", "b"],
+                dict(l="4", m="5", botLayer="2", topLayer="2", nlayer="1"),
+            )
+        }
+        verify_deck("DUT (a b) mom l_um=4 nfinger=5 nlayer=1", cap, False)
         with self.assertRaises(ValueError):
-            verify_deck("DUT (a b) mom l_um=4 m=5", cap, False)
+            verify_deck("DUT (a b) mom l_um=4 m=5 nlayer=1", cap, False)
+
+    def _all_pdk_specs(self):
+        repo_pdks = Path(__file__).resolve().parents[1] / "pdks"
+        specs = []
+        for name in ("mini", "mock180", "mock130", "mock90", "mock65", "mock40", "mock28"):
+            pdk_dir = repo_pdks / name
+            if (pdk_dir / "pdk.json").is_file() or (pdk_dir / "requests").is_dir():
+                specs.append((name, load(pdk_dir / "requests")))
+        self.assertEqual(len(specs), 7)
+        return specs
+
+    def test_audit001_rpoly_no_double_m(self):
+        import re
+        from sdk import build, spectre
+
+        specs = self._all_pdk_specs()
+        self.assertTrue(specs)
+        for name, spec in specs:
+            out = self.root / f"audit001_{name}"
+            build.generate(spec, name, out)
+            for corner in spec["corners"]:
+                scs = (out / f"{corner}.scs").read_text()
+                m = re.search(r"subckt rpoly \(a b\).*?ends rpoly", scs, re.S)
+                self.assertIsNotNone(m, f"{name}/{corner} missing subckt rpoly")
+                block = m.group(0)
+                self.assertIn("parameters w=1u l=4u\n", block)
+                self.assertNotIn("/m", block)
+                self.assertNotIn("m=1", block)
+
+        if shutil.which("spectre"):
+            mini_out = self.root / "audit001_mini"
+            deck = (
+                spectre.header("tt.scs")
+                + """V1 (n1 0) vsource dc=1
+R1 (n1 0) rpoly w=1u l=4u m=1
+V2 (n2 0) vsource dc=1
+R2 (n2 0) rpoly w=1u l=4u m=2
+V3 (n3 0) vsource dc=1
+R3 (n3 0) rpoly w=1u l=4u m=4
+V4 (n4 0) vsource dc=1
+X2 (n4 0) rpoly w=1u l=4u m=2
+save V1:p V2:p V3:p V4:p
+bias dc
+"""
+            )
+            row = spectre.run(
+                mini_out / "rpoly_m_check",
+                deck,
+                {"bias.dc": ["V1:p", "V2:p", "V3:p", "V4:p"]},
+            )["bias.dc"][0]
+            ohms = [-1.0 / i for i in row]
+            for actual, expected in zip(ohms, (400.0, 200.0, 100.0, 200.0)):
+                self.assertAlmostEqual(actual, expected, places=5)
+
+    def test_audit006_rpoly_res_pad_grid_sweep(self):
+        from sdk import build, geom, rules
+
+        for name, spec in self._all_pdk_specs():
+            m = geom.metrics(spec)
+            g = m["grid"]
+            n_lo = round(m["min_res_w"] / g)
+            n_hi = round(m["res_w"] / g)
+            self.assertLessEqual(n_lo, n_hi)
+            for n in range(n_lo, n_hi + 1):
+                w_um = round(n * g, 9)
+                boxes, _, _ = geom.rpoly_layout(spec, "RES", w_um, m["res_w"])
+                layout = {}
+                for layer, x0, y0, x1, y1 in boxes:
+                    layout.setdefault(layer, []).append((x0, y0, x1, y1))
+                (res_box,) = layout["RES"]
+                res_h = round(res_box[3] - res_box[1], 9)
+                self.assertGreaterEqual(
+                    res_h,
+                    m["res_w"] - 1e-9,
+                    f"{name} w={w_um}: RES height {res_h} < RES.W {m['res_w']}",
+                )
+                rules.drc(spec, layout)
+            layers = {k: i for i, k in enumerate(spec["layers"], 1)}
+            pcell = build._rpoly_pcell("rpoly", layers["RES"], spec, layers)
+            self.assertIn("resPad=ceiling(max(0.0", pcell)
+
+    def test_audit008_parse_um_and_callbacks(self):
+        from sdk import build, geom, mom, schematic
+
+        cases = [
+            ("4u", 4.0),
+            ("1000u", 1000.0),
+            ("1m", 1000.0),
+            ("2.5m", 2500.0),
+            ("28n", 0.028),
+            ("0.028u", 0.028),
+            ("4", 4.0),
+            ("0.028", 0.028),
+            ("0.005", 0.005),
+            ("4e-6", 4.0),
+            ("1e-3", 1000.0),
+            ("1E-3", 1000.0),
+            ("1e2", 100.0),
+            ("1e+06u", 1000000.0),
+            (" 4u ", 4.0),
+            ("0", 0.0),
+            ("0u", 0.0),
+            (4, 4.0),
+            (4.0, 4.0),
+            (0.028, 0.028),
+            (4e-6, 4.0),
+            (1e-3, 1000.0),
+            (2.5e-3, 2500.0),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                self.assertAlmostEqual(geom.parse_um(raw), expected, places=9)
+        for bad in ("bad", "", "   ", "4um", "4 u", "nan", "inf", True):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    geom.parse_um(bad)
+
+        spec = load(self.source)
+        self.assertEqual(
+            geom.mom_layout(spec, "MOM", "4u", 4)[0],
+            geom.mom_layout(spec, "MOM", 4, 4)[0],
+        )
+        cb = schematic.callbacks(spec)
+        self.assertIn("opdkSnapGrid(opdkParseUm(cdfgData->l->value))", cb)
+        self.assertNotIn("< 1e-3", cb)
+        layers = {k: i for i, k in enumerate(spec["layers"], 1)}
+        for code in (
+            build._mos_pcell("nch", "n", None, spec, layers),
+            build._rpoly_pcell("rpoly", layers["RES"], spec, layers),
+            mom.pcell("mini", "mom", spec, layers),
+        ):
+            self.assertNotIn("< 1e-3", code)
+
+    def test_audit014_round_half_away_from_zero(self):
+        from decimal import Decimal, ROUND_HALF_UP
+        from sdk import geom, rules
+
+        for g in (0.005, 0.001):
+            dg = Decimal(str(g))
+            for k in range(-20, 21):
+                half = Decimal(k) + (Decimal("0.5") if k >= 0 else Decimal("-0.5"))
+                val = float(half * dg)
+                expected = float(
+                    half.quantize(Decimal("1"), rounding=ROUND_HALF_UP) * dg
+                )
+                self.assertAlmostEqual(geom.snap(val, g), expected, places=9)
+
+        for name, spec in self._all_pdk_specs():
+            m = geom.metrics(spec)
+            g = m["grid"]
+            dg = Decimal(str(g))
+            for step in range(50):
+                wf_dec = Decimal(str(m["min_wf"])) + Decimal(step) * dg
+                wf = float(wf_dec)
+                boxes, _, info = geom.mos_layout(spec, "n", None, wf, m["po_w"], 1)
+                span_dec = Decimal(str(m["ct_w"])) + Decimal(info["nct"] - 1) * Decimal(
+                    str(m["ct_pitch"])
+                )
+                q = (wf_dec - span_dec) / Decimal("2") / dg
+                expected_y0 = float(
+                    q.quantize(Decimal("1"), rounding=ROUND_HALF_UP) * dg
+                )
+                if expected_y0 < m["od_enc_ct"] - 1e-9:
+                    expected_y0 = m["od_enc_ct"]
+                ct_ys = sorted(b[2] for b in boxes if b[0] == "CT")
+                self.assertAlmostEqual(
+                    ct_ys[0],
+                    expected_y0,
+                    places=9,
+                    msg=f"{name} step={step} wf={wf}",
+                )
+                layout = {}
+                for layer, x0, y0, x1, y1 in boxes:
+                    layout.setdefault(layer, []).append((x0, y0, x1, y1))
+                rules.drc(spec, layout)

@@ -1,11 +1,11 @@
 simulator lang=spectre
-include "../../../models/spectre/tt.scs"
+include "../../../oa/models/spectre/tt.scs"
 simulatorOptions options temp=27 tnom=27 reltol=1e-5
 parameters load=5f
 Vdd (vdd 0) vsource dc=1.2
 subckt inv a y rail
 Mn (y a 0 0) nch w=1u l=0.06u
-Mp (y a rail rail) pch w=2u l=0.06u
+Mp (y a rail rail) pch w=1.9u l=0.06u
 Cl (y 0) capacitor c=load
 ends inv
 X0 (x4 x0 vdd) inv

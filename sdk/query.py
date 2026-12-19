@@ -32,6 +32,7 @@ def parse():
     suite = sub.add_parser("qa", help="查看随库测例、运行门禁或严格核对当前验收")
     suite.add_argument("pdk")
     suite.add_argument("--bundle", type=Path, help="先核对独立导出的运行库及其测例")
+    suite.add_argument("--oa-only", action="store_true", help="显式允许独立交付目录仅含 OA（无 ted/）")
     suite.add_argument("--json", action="store_true")
     actions = suite.add_mutually_exclusive_group()
     actions.add_argument("--list", action="store_true", help="仅列出计划，免 EDA")
@@ -76,7 +77,7 @@ def parse():
             p.add_argument("request", type=Path, help="带递增数字前缀的 JSON 文件")
         if cmd == "ensure":
             p.add_argument(
-                "device", choices=["mom"], type=str.lower, help="单层插指 MOM 电容"
+                "device", choices=["mom"], type=str.lower, help="单/多层叠层 MOM 电容"
             )
             p.add_argument("--test", action="store_true", help="无论是否新增都执行完整回归")
     for action, desc in {
@@ -99,10 +100,46 @@ def parse():
     install = sub.add_parser("install", help="校验可信来源的源码包并解包到空目录")
     install.add_argument("archive", type=Path)
     install.add_argument("destination", type=Path)
-    doc = sub.add_parser("doc", help="检查模块资料并汇总 PDK.md")
+    doc = sub.add_parser("doc", help="检查模块资料并汇总 PDK.md（可选同时生成同源 PDF / HTML）")
     doc.add_argument("pdk", help="目标库名")
     doc.add_argument("--check", action="store_true", help="仅检查说明和插图")
     doc.add_argument("--json", action="store_true", help="输出 JSON 诊断")
+    doc.add_argument(
+        "--pdf",
+        nargs="?",
+        const=True,
+        default=False,
+        type=Path,
+        metavar="PATH",
+        help="从同一内容源生成 PDK.pdf（默认写入 <pdk>/PDK.pdf）",
+    )
+    doc.add_argument(
+        "--html",
+        type=Path,
+        metavar="PATH",
+        help="导出同源可交互 HTML 文档到指定路径",
+    )
+    srv = sub.add_parser("serve", help="启动本地 Web 文档服务并打开浏览器查看可交互手册与 PDF")
+    srv.add_argument("pdk", help="目标库名，例如 mini")
+    srv.add_argument("--host", default="127.0.0.1", help="监听地址，默认 127.0.0.1")
+    srv.add_argument("--port", type=int, default=0, help="监听端口，默认 0（自动分配空闲端口）")
+    srv.add_argument("--no-browser", action="store_true", help="仅启动服务，不自动打开浏览器")
+    cap = sub.add_parser("capture", help="调用 Virtuoso 与 Spectre 采集 E2E 真实原理图、版图与波形截图")
+    cap.add_argument("pdk", help="目标库名，例如 mini")
+    cap.add_argument("--out", type=Path, help="输出目录，默认写入 <pdk>/manual/e2e")
+    cap.add_argument(
+        "--backend",
+        choices=("auto", "ted", "oa"),
+        default="auto",
+        help="E2E 版图后端：auto（有 ted/ 与 TED 运行时则用 TED，否则退化为 OA）、ted 或 oa",
+    )
+    ted = sub.add_parser("ted", help="直接生成 TED 工艺产物（免适配流程）、离线审计或运行 TED 实机验证")
+    ted.add_argument("pdk", help="目标库名，例如 mini")
+    ted.add_argument("--out", type=Path, help="TED 产物输出目录，默认写入 <pdk>/ted")
+    ted.add_argument("--json", action="store_true", help="输出 JSON 格式结果")
+    ted_act = ted.add_mutually_exclusive_group()
+    ted_act.add_argument("--check", action="store_true", help="仅做离线结构与 SHA-256 摘要审计")
+    ted_act.add_argument("--verify", action="store_true", help="挂载真实 TED 运行时执行 GDS/DRC/LVS/OA PCell/Spectre 实机验证")
     q = sub.add_parser("query", help="只读查询模块", description="选择模块，用 query 模块 -h 查看参数和示例")
     kinds = q.add_subparsers(dest="module", required=True)
     for name, desc in MODULES.items():
@@ -125,7 +162,7 @@ def parse():
         argv = argv[1:] + ["-h"]
     if (
         not argv
-        or argv in (["query"], ["display"], ["calibre"], ["qa"])
+        or argv in (["query"], ["display"], ["calibre"], ["qa"], ["serve"], ["capture"], ["ted"])
         or (len(argv) == 2 and argv[0] == "query" and argv[1] in MODULES)
     ):
         argv += ["-h"]
@@ -149,7 +186,7 @@ def catalog(spec, kind, corner=None):
                 yield name, src, dict(
                     ports=list(geometry(family)[0]),
                     views=VIEWS,
-                    cdf=dict(defaults(family)),
+                    cdf=dict(defaults(family, spec)),
                     model=name,
                 )
         if kind == "layer":
@@ -190,17 +227,20 @@ def catalog(spec, kind, corner=None):
                 yield key, src, c
         if kind == "drc":
             for key, r in req.get("rules", {}).items():
-                yield key, src, dict(operator=r[0], layers=r[1:-1], min_um=r[-1])
+                if r[0] == "disjoint":
+                    yield key, src, dict(operator=r[0], layers=r[1:], min_um=None)
+                else:
+                    yield key, src, dict(operator=r[0], layers=r[1:-1], min_um=r[-1])
         if kind not in ("model", "lvs", "pcell"):
             continue
         for group, family, ports, recognition in [
-            ("mos", "MOS", "D G S B", "OD × PO，NW 判极性，阈值标记，CT/M1 连通，体端隐式，比较 W/L 与固定端口"),
-            ("resistors", "电阻 resistor", "A B", "PO 宽度、两个 CT 中心距、M1 分离及标记，比较 W/L"),
+            ("mos", "MOS", "D G S B", "OD × PO，NP/PP 注入与 NW 判极性，阈值标记，CT/M1 连通，物理体接触（M1_NW/M1_SUB），支持多指并联合并"),
+            ("resistors", "电阻 resistor", "A B", "PO 宽度、RES 标记与 CT 间距、两端多孔阵列与 M1 分离，比较 W/L"),
             (
                 "capacitors",
                 "MOM 电容 capacitor",
                 "A B",
-                "M2 双母线与交错金属指，标记覆盖，比较实际指长 l 与总指数量 m",
+                "M1–M4 单/多层双母线与交错金属指，通孔阵列连接叠层，标记覆盖，比较指长 l、总指数量 m 与层数 nlayer",
             ),
         ]:
             for key, d in req.get(group, {}).items():
@@ -213,12 +253,16 @@ def catalog(spec, kind, corner=None):
                             item.update(
                                 ports=ports,
                                 params_um=["l"],
-                                params_int=["m"],
+                                params_int=["m", "botLayer", "topLayer"],
                                 parameters={
-                                    "l": "母线内沿到指尖的长度，单位 µm，> 0.4，默认 4",
+                                    "l": "母线内沿到指尖的长度，单位 µm，> 指宽，默认 4",
                                     "m": "两端合计指数量，整数 >= 2，默认 4",
+                                    "botLayer": "起始金属层编号（1..4），默认 2",
+                                    "topLayer": "顶层金属层编号（botLayer..4），默认 2",
                                 },
                             )
+                        elif group == "mos":
+                            item.update(ports=ports, params_um=["w", "l"], params_int=["nf"])
                         else:
                             item.update(ports=ports, params_um=["w", "l"])
                     elif kind == "lvs":
@@ -235,10 +279,14 @@ def catalog(spec, kind, corner=None):
                             elif group == "resistors":
                                 values[cname] = dict(rsh_ohm=d["sheet"] * c["r"])
                             else:
+                                from . import geom
+
+                                fw = geom.metrics(spec)["mom_fw"]
                                 values[cname] = dict(
                                     edge_ff_um=d["edge_ff_um"],
-                                    formula="C_fF = (m-1) * (l-0.4) * edge_ff_um",
-                                    spice={"l": "l_um", "m": "nfinger"},
+                                    mom_fw_um=fw,
+                                    formula=f"C_fF = nlayer * (m-1) * (l-{fw:g}) * edge_ff_um",
+                                    spice={"l": "l_um", "m": "nfinger", "nlayer": "nlayer"},
                                 )
                         item.update(corners=values)
                     yield name, src, item

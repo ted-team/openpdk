@@ -164,12 +164,39 @@ def load(folder):
     check("tt" in spec["corners"] and "svt" in spec["mos"], "tt and svt required")
     bench = spec["testbench"]
     if bench:
+        req_bench = {"ring_l_um", "bias_V", "cm_V"}
+        opt_bench = {
+            "ring_wn_um",
+            "ring_wp_um",
+            "ota_l_um",
+            "ota_dp_wf_um",
+            "ota_dp_nf",
+            "ota_dp_m",
+            "ota_pm_wf_um",
+            "ota_pm_nf",
+            "ota_tail_wf_um",
+            "ota_tail_nf",
+        }
         check(
-            set(bench) == {"ring_l_um", "bias_V", "cm_V"}
+            req_bench <= set(bench) <= (req_bench | opt_bench)
             and spec["rules"]["PO.W"][-1] <= number(bench["ring_l_um"]) <= 0.2
             and 0 < number(bench["bias_V"]) < number(bench["cm_V"]) < supply(spec),
             "invalid circuit testbench",
         )
+        for k in ("ring_wn_um", "ring_wp_um", "ota_dp_wf_um", "ota_pm_wf_um", "ota_tail_wf_um"):
+            if k in bench:
+                check(number(bench[k]) > 0, f"invalid circuit testbench {k}")
+        if "ota_l_um" in bench:
+            check(
+                spec["rules"]["PO.W"][-1] <= number(bench["ota_l_um"]) <= 5.0,
+                "invalid circuit testbench ota_l_um",
+            )
+        for k in ("ota_dp_nf", "ota_dp_m", "ota_pm_nf", "ota_tail_nf"):
+            if k in bench:
+                check(
+                    type(bench[k]) is int and bench[k] >= 1,
+                    f"invalid circuit testbench {k}",
+                )
     for corner, row in spec["benchmarks"].items():
         check(
             corner in spec["corners"]
@@ -235,16 +262,32 @@ def load(folder):
         check(
             isinstance(r, list)
             and len(r) >= 3
-            and r[0] in ("width", "spacing", "enclosure"),
+            and r[0]
+            in (
+                "width",
+                "exact_width",
+                "spacing",
+                "spacing2",
+                "enclosure",
+                "extension",
+                "disjoint",
+            ),
             key,
         )
+        if r[0] == "disjoint":
+            check(
+                len(r) == 3 and all(layer in layers for layer in r[1:]) and r[1] != r[2],
+                key,
+            )
+            continue
+        expected_len = 4 if r[0] in ("enclosure", "spacing2", "extension") else 3
         check(
-            len(r) == (4 if r[0] == "enclosure" else 3)
+            len(r) == expected_len
             and all(layer in layers for layer in r[1:-1])
             and number(r[-1]) >= 0.001,
             key,
         )
-        check(r[0] != "enclosure" or r[1] != r[2], key)
+        check(expected_len != 4 or r[1] != r[2], key)
     if spec["schematic"]:
         check(
             list(spec["schematic"]) == ["enabled"]
@@ -252,7 +295,47 @@ def load(folder):
             "schematic requires enabled=true",
         )
     if spec["technology"]:
+        from . import geom
         from .technology import resolve
 
-        resolve(spec)
+        routes, _ = resolve(spec)
+        rules = spec["rules"]
+        if rules:
+            grid = number(spec["technology"]["grid_um"])
+            for rname, r in rules.items():
+                if r[0] == "disjoint":
+                    continue
+                val = number(r[-1])
+                check(
+                    abs(val / grid - round(val / grid)) < 1e-8,
+                    f"off-grid rule {rname}={val:g} for grid={grid:g}",
+                )
+                if r[0] == "exact_width":
+                    check(
+                        abs(val / (2 * grid) - round(val / (2 * grid))) < 1e-8,
+                        f"off-grid cut center {rname}={val:g} for grid={grid:g}",
+                    )
+            m = geom.metrics(spec)
+            for w_key, enc_key in (
+                ("NW.W", "NW.ENC.OD"),
+                ("NP.W", "NP.ENC.OD"),
+                ("PP.W", "PP.ENC.OD"),
+            ):
+                if w_key in rules and enc_key in rules:
+                    check(
+                        m["min_wf"] + 2 * number(rules[enc_key][-1]) >= number(rules[w_key][-1]) - 1e-9,
+                        f"min_wf + 2*{enc_key} < {w_key}",
+                    )
+            beol = [ml for ml in ("M1", "M2", "M3", "M4") if ml in routes]
+            for a, b in zip(beol, beol[1:]):
+                if f"{a}.W" in rules and f"{b}.W" in rules:
+                    check(
+                        number(rules[f"{a}.W"][-1]) <= number(rules[f"{b}.W"][-1]) + 1e-9,
+                        f"non-monotonic BEOL width {a}.W > {b}.W",
+                    )
+                if f"{a}.S" in rules and f"{b}.S" in rules:
+                    check(
+                        number(rules[f"{a}.S"][-1]) <= number(rules[f"{b}.S"][-1]) + 1e-9,
+                        f"non-monotonic BEOL spacing {a}.S > {b}.S",
+                    )
     return dict(spec, history=history)

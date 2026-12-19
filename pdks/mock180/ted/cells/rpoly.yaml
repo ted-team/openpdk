@@ -1,0 +1,31 @@
+view:
+  - auCdl
+  - auLvs
+  - layout
+  - spectre
+  - symbol
+category: Resistors
+model_map:
+  rpoly:
+    lvs: rpoly
+    sim: rpoly
+cdf_map: null
+initial:
+  lvs: r
+  spectre: x
+  hspice: x
+  hsim: x
+module_name: RpolySingle
+terminal_map:
+  PLUS: A
+  MINUS: B
+sim_to_cdf_map:
+  l: l
+  w: w
+  m: m
+lvs_to_cdf_map:
+  l: l
+  w: w
+  m: m
+nf_even: null
+finger_num_even: null

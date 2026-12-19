@@ -1,0 +1,18 @@
+layer_name: RES
+layer_purpose: drawing
+layer: 20
+datatype: 1
+min_width: 120
+max_width: null
+min_spacing: null
+min_spacing_to:
+  CT-drawing: 60
+min_area: 14400
+en: null
+en_to: null
+spacing_table_size: []
+spacing_table_parallel: []
+max_current_density: null
+thick_metal: false
+r0: null
+c0: null

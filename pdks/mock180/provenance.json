@@ -1,7 +1,6 @@
 {
   "pdk": "mock180",
-  "scope": "local-evaluation",
-  "origin": "Original simplified geometry and QA based on mini. Independent BSIM4 behavior fit to local simulation observations. No vendor cards, rule files or raw traces included.",
-  "definition_sha256": "c5f676884425a59cbc650aee71352a366efb6d530dba433cff47efe6bf507840",
-  "redistribution": "Unreviewed. Excluded from mini distribution."
+  "origin": "Original node-scaled 17-layer / 4-metal / 44-rule geometry and QA based on mini. Independent BSIM4 behavior fit to local simulation observations. No vendor cards, rule files or raw traces included.",
+  "definition_sha256": "2f378022c4788e5689ac8a967e2b90fc209078edf3947a001f7d1c00bf07011a",
+  "license": "MIT"
 }

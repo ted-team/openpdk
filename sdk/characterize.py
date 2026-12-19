@@ -3,7 +3,7 @@ import csv
 import json
 import math
 from pathlib import Path
-from . import spectre
+from . import geom, spectre
 
 from .consistency import definitions
 from .spec import check, mos_values
@@ -99,21 +99,40 @@ idvd dc dev=Vd param=dc start=0 stop={bias} step={step}
     )
 
 
-def _passive(path, name, device, c):
+def _passive(path, name, device, c, spec):
+    m = geom.metrics(spec)
     cap = device["kind"] == "c"
     sizes = (
-        [(length, m) for length in (2, 4, 6) for m in (2, 4, 5, 8)]
+        [(length, cnt) for length in (2, 4, 6) for cnt in (2, 4, 5, 8)]
         if cap
         else [(length, 1) for length in (1, 2, 4, 6, 8)]
     )
     lines = [spectre.header("models.scs")]
     signals = []
     for i, (length, other) in enumerate(sizes, 1):
-        args = f"l_um={length} nfinger={other}" if cap else f"l={length}u w={other}u"
+        args = (
+            f"l_um={length} nfinger={other} nlayer=1"
+            if cap
+            else f"l={length}u w={other}u m=1"
+        )
         lines.extend(
             [f"V{i} (x{i} 0) vsource dc=1 mag=1", f"X{i} (x{i} 0) {name} {args}"]
         )
         signals.append(f"V{i}:p")
+    extra_res = []
+    if not cap:
+        extra_res = [
+            ("Xm2", "xm2", "X", 4, 1, 2),
+            ("Rm2", "rm2", "R", 4, 1, 2),
+        ]
+        for tag, node, prefix, length, width, mult in extra_res:
+            lines.extend(
+                [
+                    f"V_{tag} ({node} 0) vsource dc=1 mag=1",
+                    f"{prefix}_{tag} ({node} 0) {name} l={length}u w={width}u m={mult}",
+                ]
+            )
+            signals.append(f"V_{tag}:p")
     lines.extend(
         [
             "save " + " ".join(signals),
@@ -128,8 +147,10 @@ def _passive(path, name, device, c):
         scale = data[0]
         _expect(scale, 1e6, str(path) + " frequency")
         currents = [z.imag for z in data[1:]]
+        extra_currents = []
     else:
-        currents = data
+        currents = data[: len(sizes)]
+        extra_currents = data[len(sizes) :]
     curves = {}
     for (length, other), current in zip(sizes, currents):
         label = f"{path} l={length}, {'m' if cap else 'w'}={other}"
@@ -138,7 +159,7 @@ def _passive(path, name, device, c):
             value = -current * 1e15 / (2 * math.pi * scale)
             _expect(
                 value,
-                (other - 1) * (length - 0.4) * device["model"]["edge_ff_um"],
+                (other - 1) * (length - m["mom_fw"]) * device["model"]["edge_ff_um"],
                 label + " fF",
             )
             curves.setdefault(f"cap_l{length}", []).append(
@@ -154,10 +175,25 @@ def _passive(path, name, device, c):
             curves.setdefault("resistance", []).append(
                 dict(l_um=length, resistance_ohm=value, w_um=other)
             )
+    m2_ohms = None
+    for (tag, _, _, length, width, mult), current in zip(extra_res, extra_currents):
+        label = f"{path} {tag} l={length}, w={width}, m={mult}"
+        check(current < 0, label + " current sign")
+        value = -1 / current
+        _expect(
+            value,
+            device["model"]["sheet"] * c["r"] * length / (width * mult),
+            label + " ohm",
+        )
+        m2_ohms = value
     return curves, (
         dict(frequency_Hz=1e6, cap_l4_m4_fF=curves["cap_l4"][1]["cap_fF"])
         if cap
-        else dict(voltage_V=1, sheet_ohm=curves["resistance"][0]["resistance_ohm"])
+        else dict(
+            voltage_V=1,
+            sheet_ohm=curves["resistance"][0]["resistance_ohm"],
+            r_l4_w1_m2_ohm=m2_ohms,
+        )
     )
 
 
@@ -219,7 +255,7 @@ def run(spec):
             curves, metrics = (
                 _mos(path, name, device, c, spec["rules"]["PO.W"][-1])
                 if mos
-                else _passive(path, name, device, c)
+                else _passive(path, name, device, c, spec)
             )
             all_curves[name][corner] = curves
             csvs = []

@@ -1,0 +1,23 @@
+layer_name: V1
+layer_purpose: drawing
+layer: 11
+datatype: 0
+min_width: 100
+max_width: 100
+min_spacing: 120
+min_spacing_to: null
+min_area: 10000
+en:
+  M1-drawing:
+    - - 30
+      - 30
+  M2-drawing:
+    - - 30
+      - 30
+en_to: null
+spacing_table_size: []
+spacing_table_parallel: []
+max_current_density: null
+thick_metal: false
+r0: null
+c0: null

@@ -1,0 +1,28 @@
+layer_name: CT
+layer_purpose: drawing
+layer: 3
+datatype: 0
+min_width: 90
+max_width: 90
+min_spacing: 120
+min_spacing_to:
+  PO-drawing: 60
+  RES-drawing: 90
+min_area: 8100
+en:
+  M1-drawing:
+    - - 30
+      - 30
+  OD-drawing:
+    - - 30
+      - 30
+  PO-drawing:
+    - - 30
+      - 30
+en_to: null
+spacing_table_size: []
+spacing_table_parallel: []
+max_current_density: null
+thick_metal: false
+r0: null
+c0: null

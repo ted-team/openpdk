@@ -1,0 +1,9 @@
+{
+    "alias": "mock28",
+    "origin": "openpdk_sdk",
+    "schema_version": 1,
+    "source_file_count": 75,
+    "source_manifest_digest": "cf144a4ecac2f35157c64c9d97427c43755df85120ef81f1d00eb9d04c4b740e",
+    "tpdk_id": "mock28",
+    "version": null
+}

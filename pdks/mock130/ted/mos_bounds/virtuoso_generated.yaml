@@ -1,0 +1,30 @@
+nch:
+  min_l: 130
+  max_l: 100000
+  min_w: 280
+  max_w: 500000
+pch:
+  min_l: 130
+  max_l: 100000
+  min_w: 280
+  max_w: 500000
+nch_lvt:
+  min_l: 130
+  max_l: 100000
+  min_w: 280
+  max_w: 500000
+pch_lvt:
+  min_l: 130
+  max_l: 100000
+  min_w: 280
+  max_w: 500000
+nch_hvt:
+  min_l: 130
+  max_l: 100000
+  min_w: 280
+  max_w: 500000
+pch_hvt:
+  min_l: 130
+  max_l: 100000
+  min_w: 280
+  max_w: 500000

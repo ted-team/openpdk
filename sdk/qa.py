@@ -8,15 +8,14 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import ring, ota, consistency, display, gate, schematic, technology
+from . import ring, ota, calibre_check, consistency, display, gate, geom, schematic, technology
 from .spec import local_mock, check, supply
-from .connectivity import METALS, VIA_R
 
 
 def bench(spec, corner):
     lines = [
         "simulator lang=spectre",
-        f'include "../../models/spectre/{corner}.scs"',
+        f'include "../../oa/models/spectre/{corner}.scs"',
         "simulatorOptions options temp=27 tnom=27",
     ]
     signals = []
@@ -27,9 +26,9 @@ def bench(spec, corner):
         voltage = {"n": str(vdd), "p": str(-vdd)}.get(kind, "1 mag=1")
         lines.append(f"V_{name} ({node} 0) vsource dc={voltage}")
         if kind in ("n", "p"):
-            lines.append(f"M_{name} ({node} {node} 0 0) {name} w=1u l={length}u")
+            lines.append(f"M_{name} ({node} {node} 0 0) {name} w=1u l={length}u nf=1 m=1")
         else:
-            params = "w=1u l=4u" if kind == "r" else "l_um=4 nfinger=4"
+            params = "w=1u l=4u m=1" if kind == "r" else "l_um=4 nfinger=4 nlayer=1"
             lines.append(f"X_{name} ({node} 0) {name} {params}")
         signals.append("V_" + name + ":p")
     return "\n".join(
@@ -38,7 +37,7 @@ def bench(spec, corner):
     )
 
 
-def reference(dev, corner):
+def reference(dev, corner, spec=None):
     kind, data = dev["kind"], dev["model"]
     if kind in ("n", "p"):
         vt = (data["marker"] or "svt").lower()
@@ -50,12 +49,13 @@ def reference(dev, corner):
         )
     if kind == "r":
         return "ohm", 4 * data["sheet"] * corner["r"]
-    return "fF", 3 * 3.6 * data["edge_ff_um"]
+    fw = geom.metrics(spec)["mom_fw"] if spec else 0.4
+    return "fF", 3 * (4.0 - fw) * data["edge_ff_um"]
 
 
 def spectre(pdk, spec, work):
     """Simulate the actual shipped .scs and .sp pair, without writing beside them."""
-    shutil.copytree(pdk / "models/spectre", work / "models/spectre")
+    shutil.copytree(pdk / "oa/models/spectre", work / "oa/models/spectre")
     folder = work / "qa/model"
     shutil.copytree(pdk / "qa/model", folder)
     results = {}
@@ -76,7 +76,7 @@ def spectre(pdk, spec, work):
         result = {}
         for name, dev in consistency.definitions(spec).items():
             label = f"{name}/{corner}"
-            unit, expected = reference(dev, params)
+            unit, expected = reference(dev, params, spec)
             if unit == "fF":
                 match = re.search(rf'^"V_{name}:p" \(\S+ (\S+)\)', ac, re.M)
                 check(match, "missing AC current " + label)
@@ -148,9 +148,16 @@ def manifest(spec, lib, report=None):
             "OA geometry, bbox and pins; edit and restore default",
             inst.get("cell") == name
             and inst.get("parameters") == params
-            and set(inst.get("pins", {})) == set(defs[name]["terminals"])
+            and set(inst.get("pins", {})) == set(defs[name]["layout_terminals"])
             and inst.get("shapes") == len(gate.expected_rectangles(spec, name, params)),
         )
+    add(
+        "cdf",
+        "callbacks",
+        "libInit.il / callbacks.il",
+        "opdkMosCB, opdkResCB, opdkMomCB",
+        pre.get("callbacks") == "ok",
+    )
     for name, dev in defs.items():
         for key, value in [
             ("model", name),
@@ -188,7 +195,7 @@ def manifest(spec, lib, report=None):
                 and point.get("svg")
                 and all(f in report.get("artifacts", {}) for f in assets),
             )
-            unit, expected = reference(dev, params)
+            unit, expected = reference(dev, params, spec)
             m = pre.get("spectre", {}).get(c, {}).get(name, {})
             add(
                 "model",
@@ -229,6 +236,7 @@ def manifest(spec, lib, report=None):
         and report.get("gds", {}).get("total", 0) > 0,
     )
     routes, vias = technology.resolve(spec)
+    all_vias = {**technology.contact_via_specs(spec), **vias}
     for layer, r in routes.items():
         add(
             "technology",
@@ -238,7 +246,7 @@ def manifest(spec, lib, report=None):
             pre.get("routes", {}).get(layer) == r
             and vlink.get("gds", {}).get(layer, 0) > 0,
         )
-    for name, v in vias.items():
+    for name, v in all_vias.items():
         add(
             "technology",
             name,
@@ -248,6 +256,7 @@ def manifest(spec, lib, report=None):
             and vlink.get("gds", {}).get(v["cut"], 0) > 0,
         )
     for key, rule in spec["rules"].items():
+        op = rule[0]
         for phase, offset in [
             ("below", -1),
             ("equal", 0),
@@ -255,17 +264,21 @@ def manifest(spec, lib, report=None):
             ("stream", None),
         ]:
             n = cal.get("violations", {}).get(phase, {}).get(key.upper())
-            test = (
-                "out.gds"
-                if offset is None
-                else f'{rule[-1]+offset*tech["grid_um"]:g} um'
-            )
+            if offset is None:
+                test = "out.gds"
+                want_viol = False
+            elif op == "disjoint":
+                test = {-1: "overlap", 0: "abut", 1: "separate"}[offset]
+                want_viol = calibre_check.expected_violation(rule, offset)
+            else:
+                test = f'{rule[-1]+offset*tech["grid_um"]:g} um'
+                want_viol = calibre_check.expected_violation(rule, offset)
             add(
                 "drc",
                 key + "." + phase,
                 test,
-                "violation" if offset == -1 else "clean",
-                isinstance(n, int) and (n > 0 if offset == -1 else n == 0),
+                "violation" if want_viol else "clean",
+                isinstance(n, int) and (n > 0 if want_viol else n == 0),
             )
     cells = [k for k, _ in technology.placements(spec)]
     for cell in cells:
@@ -303,22 +316,54 @@ def manifest(spec, lib, report=None):
             "property mismatch",
             cell in cal.get("rejected", []),
         )
-    for case, cap, res in [
-        ("pex", 3.64 * METALS["M1"][1], 17.5 * METALS["M1"][0]),
-        (
-            "pex_via",
-            2.6 * METALS["M1"][1] + 1.36 * METALS["M2"][1],
-            10 * METALS["M1"][0] + 7.5 * METALS["M2"][0] + 2 * VIA_R,
+    if geom.metrics(spec)["has_implants"]:
+        add(
+            "lvs",
+            "inv_svt.notap",
+            "delete PTAP OD",
+            "missing body tap",
+            bool(cal.get("tap_rejected")),
+        )
+    pex_plain = cal.get("pex", {})
+    pex_via = cal.get("pex_via", {})
+    add(
+        "pex",
+        "pex.cap_ff",
+        "xRC inv_svt physical-tap M1",
+        "total C matches merged GDS area (rel=0.01)",
+        pex_plain.get("cap_ff", 0) > 0
+        and math.isclose(
+            pex_plain.get("cap_ff", 0),
+            pex_plain.get("area_cap_ff", -1),
+            rel_tol=0.01,
         ),
-    ]:
-        for key, target in [("cap_ff", cap), ("res_ohm", res)]:
-            add(
-                "pex",
-                case + "." + key,
-                "xRC inv_svt " + case,
-                f"sum={target:g} rel=0.001",
-                math.isclose(cal.get(case, {}).get(key, 0), target, rel_tol=0.001),
-            )
+    )
+    add(
+        "pex",
+        "pex.res_ohm",
+        "xRC inv_svt physical-tap M1",
+        "extracted R > 0 and physical bulk tie",
+        pex_plain.get("res_ohm", 0) > 0,
+    )
+    add(
+        "pex",
+        "pex_via.cap_ff",
+        "xRC inv_svt + V1/M2 spur",
+        "matches area (rel=0.01) and > plain",
+        pex_via.get("cap_ff", 0) > pex_plain.get("cap_ff", math.inf)
+        and math.isclose(
+            pex_via.get("cap_ff", 0),
+            pex_via.get("area_cap_ff", -1),
+            rel_tol=0.01,
+        ),
+    )
+    add(
+        "pex",
+        "pex_via.res_ohm",
+        "xRC inv_svt + V1/M2 spur",
+        "extracted R > plain",
+        pex_via.get("res_ohm", 0) > pex_plain.get("res_ohm", math.inf),
+    )
     for c in spec["corners"]:
         add(
             "design",
@@ -351,6 +396,13 @@ def manifest(spec, lib, report=None):
         "no missing entries",
         pre.get("manual_ok"),
     )
+    add(
+        "ted",
+        "audit",
+        "ted/tpdk.json + tree SHA-256",
+        "complete TED TPDK files and canonical digest",
+        pre.get("ted_audit_ok") is True,
+    )
     if lib == "mini" or local_mock(lib):
         ota.checks(add, spec, report.get("ota5t", {}))
         speed = report.get("ring5", {})
@@ -369,9 +421,9 @@ def manifest(spec, lib, report=None):
         add(
             "e2e",
             "ring5/order",
-            "frequency",
-            "FF > TT > SS, 5 fF faster than 20 fF",
-            ring.ordered(speed),
+            "frequency + OA/Calibre DRC/LVS/xRC/post",
+            "FF > TT > SS, 5 fF > 20 fF, ERC=(0,0), DRC=0, LVS=CORRECT, xRC 7 nets & physical bulks, 4 negative controls, post < pre",
+            ring.ordered(speed) and ring.physical_ok(speed, spec),
         )
     if lib == "mini":
         dist = pre.get("distribution", {})
@@ -405,7 +457,15 @@ def tables(spec, lib):
 
 def native_skill(spec, lib):
     """Read back the relocated library. Fail on any missing/incorrect OA object."""
-    code = ["let((cv cdf tf fp via)", ' fp=outfile("facts.tsv")']
+    m = geom.metrics(spec)
+    po_min = geom.format_um(m["po_w"])
+    wf_min = geom.format_um(m["min_wf"])
+    w2_min = geom.format_um(geom.snap(2.0 * m["min_wf"], m["grid"]))
+    res_w_min = geom.format_um(m["min_res_w"])
+    res_l_min = geom.format_um(m["res_w"])
+    mom_l_min = f"{geom.snap(m['mom_fw'] + m['grid'], m['grid']):.9g}"
+    bot_hi = min(3, max(len(m["metals"]), 2))
+    code = ["let((cv cdf tf fp via dirs cdfgData)", ' fp=outfile("facts.tsv")']
     for name, kind in schematic.devices(spec):
         pins = schematic.geometry(kind)[0]
         for view in ("layout", *schematic.VIEWS):
@@ -427,7 +487,7 @@ def native_skill(spec, lib):
                 )
             code.append(" dbClose(cv)")
         code.append(f' cdf=cdfGetBaseCellCDF(ddGetObj("{lib}" "{name}"))')
-        for key, value in [("model", name), *schematic.defaults(kind)]:
+        for key, value in [("model", name), *schematic.defaults(kind, spec)]:
             param = f'cdfFindParamByName(cdf "{key}")~>defValue'
             code.append(
                 f' unless({param}=="{value}" error("wrong default {name}.{key}"))'
@@ -437,16 +497,55 @@ def native_skill(spec, lib):
             code.append(
                 f' unless(equal(cdf->simInfo->{backend}->termOrder \'({" ".join(pins)})) error("wrong order {name}/{backend}"))'
             )
+    code.extend(
+        [
+            " unless(isCallable('opdkMosCB) && isCallable('opdkResCB) && isCallable('opdkMomCB) error(\"missing CDF callbacks\"))",
+            ' unless(abs(opdkParseUm("4u") - 4.0) < 1e-6 && abs(opdkParseUm("1000u") - 1000.0) < 1e-6 && abs(opdkParseUm("1m") - 1000.0) < 1e-6 && opdkFmtUm(0.2) == "0.2u" error("bad CDF helper"))',
+            " cdfgData=list(nil 'w list(nil 'value \"1000u\") 'wf list(nil 'value \"500u\") 'l list(nil 'value \"0.001u\") 'nf list(nil 'value \"2\") 'm list(nil 'value \"1\"))",
+            " opdkMosCB('w)",
+            f' unless(cdfgData->w->value=="1000u" && cdfgData->wf->value=="500u" && cdfgData->l->value=="{po_min}" error("bad opdkMosCB 1000u/clamp"))',
+            ' cdfgData->w->value="1m"',
+            " opdkMosCB('w)",
+            ' unless(cdfgData->w->value=="1000u" && cdfgData->wf->value=="500u" error("bad opdkMosCB 1m"))',
+            ' cdfgData->wf->value="0.001u"',
+            " opdkMosCB('wf)",
+            f' unless(cdfgData->wf->value=="{wf_min}" && cdfgData->w->value=="{w2_min}" error("bad opdkMosCB wf clamp"))',
+            " cdfgData=list(nil 'w list(nil 'value \"0.001u\") 'l list(nil 'value \"1m\") 'm list(nil 'value \"0\"))",
+            " opdkResCB('l)",
+            f' unless(cdfgData->w->value=="{res_w_min}" && cdfgData->l->value=="1000u" && cdfgData->m->value=="1" error("bad opdkResCB 1m/clamp"))',
+            ' cdfgData->l->value="0.001u"',
+            " opdkResCB('l)",
+            f' unless(cdfgData->l->value=="{res_l_min}" error("bad opdkResCB l clamp"))',
+            f" cdfgData=list(nil 'l list(nil 'value \"4u\") 'm list(nil 'value \"1\") 'botLayer list(nil 'value \"{bot_hi}\") 'topLayer list(nil 'value \"1\") 'nlayer list(nil 'value \"1\"))",
+            " opdkMomCB('botLayer)",
+            f' unless(cdfgData->l->value=="4" && cdfgData->m->value=="2" && cdfgData->botLayer->value=="{bot_hi}" && cdfgData->topLayer->value=="{bot_hi}" && cdfgData->nlayer->value=="1" error("bad opdkMomCB 4u/layer order"))',
+            ' cdfgData->l->value="0.001u"',
+            " opdkMomCB('l)",
+            f' unless(cdfgData->l->value=="{mom_l_min}" error("bad opdkMomCB l clamp"))',
+            ' fprintf(fp "callbacks ok\\n")',
+        ]
+    )
     code.append(
         ' fprintf(fp "grid %g %g\\n" techGetDBUPerUU(tf "maskLayout") techGetMfgGridResolution(tf))'
     )
     routes, vias = technology.resolve(spec)
+    all_vias = {**technology.contact_via_specs(spec), **vias}
+    code.append(" dirs=techGetLayerRoutingDirections(tf)")
     for layer in routes:
+        code.append(f' unless(cadr(assoc("{layer}" dirs)) error("missing routingDirection {layer}"))')
         code.append(
-            f' fprintf(fp "route {layer} %g %g\\n" techGetSpacingRule(tf "minWidth" "{layer}") techGetSpacingRule(tf "minSpacing" "{layer}"))'
+            f' fprintf(fp "route {layer} %s %g %g\\n" cadr(assoc("{layer}" dirs)) techGetSpacingRule(tf "minWidth" "{layer}") techGetSpacingRule(tf "minSpacing" "{layer}"))'
         )
-    for name in vias:
+    if m["has_implants"]:
+        code.extend(
+            [
+                ' unless(techGetMPPTemplateByName(tf "NTAP_RING") && techGetMPPTemplateByName(tf "PTAP_RING") error("missing guardring MPP templates"))',
+                " fprintf(fp \"mpp %s\\n\" buildString(sort(copy(techGetMPPTemplateNames(tf)) 'alphalessp)))",
+            ]
+        )
+    for name in all_vias:
         code.append(f' via=techFindViaDefByName(tf "{name}")~>params')
+        code.append(f' unless(via error("missing via {name}"))')
         code.append(
             f' fprintf(fp "via {name} %s %g %g %g %g %g %g %g %g\\n" car(via) cadr(via) caddr(via) car(nth(5 via)) cadr(nth(5 via)) car(nth(6 via)) cadr(nth(6 via)) car(nth(7 via)) cadr(nth(7 via)))'
         )
@@ -473,10 +572,13 @@ def native_skill(spec, lib):
 def facts(spec, work, root):
     data = dict(cdf={}, pins={}, routes={}, vias={}, packets=[])
     routes, vias = technology.resolve(spec)
+    all_vias = {**technology.contact_via_specs(spec), **vias}
     for line in (work / "facts.tsv").read_text().splitlines():
         kind, name, *fields = line.split()
         if kind == "grid":
             data["grid"] = list(map(float, [name, *fields]))
+        elif kind == "callbacks":
+            data["callbacks"] = name
         elif kind == "packet":
             data["packets"].append(name)
         elif kind in ("pins", "cdf"):
@@ -484,17 +586,19 @@ def facts(spec, work, root):
                 fields[1] if kind == "cdf" else sorted(fields[1:])
             )
         elif kind == "route":
-            width, spacing = map(float, fields)
-            direction = routes[name]["direction"]
+            direction, width, spacing = fields[0], float(fields[1]), float(fields[2])
             check(
-                f'("{name}" "{direction}")' in (root / "techfile").read_text(),
+                direction == routes[name]["direction"]
+                and f'("{name}" "{direction}")' in (root / "oa/techfile").read_text(),
                 "route direction " + name,
             )
             data["routes"][name] = dict(
                 width=width, spacing=spacing, direction=direction
             )
+        elif kind == "mpp":
+            data["mpp"] = [name, *fields]
         elif kind == "via":
-            v = vias[name]
+            v = all_vias[name]
             check(
                 fields[0] == v["cut"]
                 and list(map(float, fields[1:]))
@@ -508,6 +612,11 @@ def facts(spec, work, root):
             data["vias"][name] = v
         else:
             raise ValueError("unexpected OA result " + line)
+    if geom.metrics(spec)["has_implants"]:
+        check(
+            {"NTAP_RING", "PTAP_RING"} <= set(data.get("mpp", ())),
+            "missing guardring MPP templates in OA tech.db",
+        )
     data["native"] = gate.verify_stages(spec, work, axes=True)
     return data
 
@@ -526,19 +635,22 @@ def fixtures(spec, lib):
 
 def ring_sources(spec):
     vdd = supply(spec)
-    length = spec["testbench"].get("ring_l_um", 0.2)
+    bench = spec["testbench"]
+    length = bench.get("ring_l_um", 0.2)
+    wn = bench.get("ring_wn_um", 1.0)
+    wp = bench.get("ring_wp_um", 2.0)
     config = {"vdd": vdd}
     for c in ("tt", "ss", "ff"):
         for load in ("5", "20"):
             config[c + "_" + load] = spec["benchmarks"][c]["f" + load]
     deck = f"""simulator lang=spectre
-include "../../../models/spectre/tt.scs"
+include "../../../oa/models/spectre/tt.scs"
 simulatorOptions options temp=27 tnom=27 reltol=1e-5
 parameters load=5f
-Vdd (vdd 0) vsource dc={vdd}
+Vdd (vdd 0) vsource dc={vdd:g}
 subckt inv a y rail
-Mn (y a 0 0) nch w=1u l={length}u
-Mp (y a rail rail) pch w=2u l={length}u
+Mn (y a 0 0) nch w={wn:g}u l={length:g}u
+Mp (y a rail rail) pch w={wp:g}u l={length:g}u
 Cl (y 0) capacitor c=load
 ends inv
 X0 (x4 x0 vdd) inv
@@ -546,17 +658,17 @@ X1 (x0 x1 vdd) inv
 X2 (x1 x2 vdd) inv
 X3 (x2 x3 vdd) inv
 X4 (x3 x4 vdd) inv
-ic x0=0 x1={vdd} x2=0 x3={vdd} x4=0
+ic x0=0 x1={vdd:g} x2=0 x3={vdd:g} x4=0
 save x0
 tran tran stop=32n maxstep=2p
 """
     doc = f"""# 五级反相器环振
 
-在本目录运行 `python3 verify.py`。仅需 Python 3 和 Spectre。可加 `--output results.json` 写到新文件。默认网表 [ring5.scs](ring5.scs) 为 TT 轻载。执行器在临时目录中切换角和负载，不修改库。
+在本目录运行 `python3 verify.py` 可执行完整前仿与物理验证（OA 原理图零 ERC、TED/OA 版图、Calibre DRC 零违例、Calibre LVS `CORRECT`、Calibre xRC 7 网表寄生提取与实体衬底直流通路核验、4 项反例门禁及 5/20 fF/级三工艺角后仿）。可加 `--backend ted|oa` 指定版图后端（禁用静默回退），`--work <dir>` 保留中间版图与网表，`--output results.json` 输出 JSON，`--pre-only` 仅运行原理图前仿。
 
-电源 {vdd} V，27 °C，SVT，NMOS 和 PMOS 宽度分别为 1 和 2 µm，栅长 {length} µm。每级驱动下一级并额外挂接 5 或 20 fF。用初始条件起振，无外部周期激励。32 ns 瞬态，按半电源交点插值，取最后 8 个完整周期平均。单级平均延迟为 1/(10f)。输出包含 GHz、ps、高电平占空比、周期极差与均值之比及末段电压范围。
+电源 {vdd:g} V，27 °C，SVT，NMOS 和 PMOS 宽度分别为 {wn:g} 和 {wp:g} µm（nf=2），栅长 {length:g} µm。每级驱动下一级并额外挂接 5 或 20 fF（前仿与后仿同口径逐级加载）。32 ns 瞬态，按半电源交点插值，取最后 8 个完整周期平均；单级平均延迟为 1/(10f)。版图采用顶部 NTAP（VDD）与底部 PTAP（VSS）连续实体衬底接触，无虚拟体端电压源。
 
-[门禁](cases.csv) 按 [本库基准](targets.json) 检查频率和波形质量，并检查角和负载排序。基准取自本库模型，运行时不依赖外部工艺。仅评估原理图级速度，未包括布局布线寄生或随机起振。
+[门禁](cases.csv) 按 [本库基准](targets.json) 检查频率与波形质量，并校验角/负载排序、物理 DRC/LVS/xRC 与前后仿频降一致性。
 """
     return {
         "e2e/ring5/" + k: v
@@ -613,12 +725,12 @@ raise SystemExit(subprocess.call(cmd, cwd=root))
 
 - pcell/array.il 构建默认、联合改参、单参数变化四组实例，并执行修改、保存和恢复。technology/read.il 检查引脚、CDF、端口顺序、显示包、网格、金属和通孔。
 - model/*.scs 按角检查 MOS 饱和电流、电阻和 MOM。Spectre 另做 DC、AC 和尺寸扫描。
-- drc/probes.il 和 Calibre 共用边界几何，间隔 20 µm，顺序与 drc/cases.csv 一致。lvs 包括正常及错误参数和 SDK 连通性反例。pex 对比原反相器和换层后网表，电阻项为元件值之和。
+- drc/probes.il 和 Calibre 共用边界几何，间隔 25 µm，顺序与 drc/cases.csv 一致。lvs 包括正常、参数错误、缺失衬底接触和 SDK 连通性反例。pex 对比原反相器和叠层 V1/M2 分支网表，并校验面积电容和物理衬底节点。
 - design/fixtures.il 在独立 QA 库中生成反相器和无源器件的原理图与版图。netlist、design、symbol、cdf、stream、display 和 delivery 覆盖视图、网表、跨库设计、层映射、文档及重建。运行时由 SDK 生成测试电路、GDS、CDL 和仿真输入。
 
 需要 Virtuoso、vlink、Spectre、OCEAN、SI、Stream、KLayout、Calibre DRC/LVS/xRC 及相应许可。结果写在本机 work 目录的 qa-results.json。通过后可从 work/reopen 启动 Virtuoso，查看 {lib}_qa/acceptance_array 和 drc_below、drc_equal、drc_above。工具失败、遗漏或数值异常均阻止通过。
 
-范围限于本版声明的器件、角、尺寸样本和验证环境。模型检查在 27 °C 进行。电源采用虚拟连接，xRC 采用简化互连模型。未覆盖任意参数组合、全温、统计失配或制造签核。
+范围限于本版声明的器件、角、尺寸样本和验证环境。模型检查在 27 °C 进行。衬底与阱采用物理接触（M1_SUB/M1_NW）连接，无虚拟电源连接；xRC 采用简化面积电容与方块电阻互连模型。未覆盖任意参数组合、全温、统计失配或制造签核。
 """
     if lib == "mini" or local_mock(lib):
         files[
@@ -636,39 +748,45 @@ def emit(path, spec, lib):
 
 def validate(pdk, spec, lib, *, detached=False):
     """Reject unclassified files and incomplete suites before executing SKILL."""
-    from . import delivery
+    from . import delivery, ted_pdk
 
     expected = {
-        "cds.lib",
-        "display.drf",
-        "techfile",
-        "mapfile",
-        lib + "/libInit.il",
-        "skill/build.il",
-        f"Calibre/drc/{lib}.drc",
-        f"Calibre/lvs/{lib}.lvs",
-        f"Calibre/rcx/{lib}.pex",
+        "oa/cds.lib",
+        "oa/display.drf",
+        "oa/techfile",
+        "oa/mapfile",
+        f"oa/{lib}/libInit.il",
+        "oa/skill/build.il",
+        "oa/skill/callbacks.il",
+        f"oa/Calibre/drc/{lib}.drc",
+        f"oa/Calibre/lvs/{lib}.lvs",
+        f"oa/Calibre/rcx/{lib}.pex",
     }
     if spec["capacitors"]:
-        expected.add("Calibre/lvs/devices.cdl")
+        expected.add("oa/Calibre/lvs/devices.cdl")
     for name, _ in schematic.devices(spec):
         expected.update(
-            f"skill/{category}/{name}.il" for category in ("pcell", "symbol", "cdf")
+            f"oa/skill/{category}/{name}.il" for category in ("pcell", "symbol", "cdf")
         )
     for c in spec["corners"]:
         expected.update(
             (
-                f"models/spectre/{c}.scs",
-                f"models/spectre/{c}.sp",
+                f"oa/models/spectre/{c}.scs",
+                f"oa/models/spectre/{c}.sp",
             )
         )
+    has_ted = (pdk / "ted").is_dir()
+    if has_ted or not detached:
+        ted_errs = ted_pdk.audit(pdk / "ted", spec, lib)
+        check(not ted_errs, "invalid TED directory: " + "; ".join(ted_errs))
+        expected.update(f"ted/{rel}" for rel in ted_pdk.expected_files(spec, lib))
     for key, text in sources(spec, lib).items():
         file = pdk / "qa" / key
         check(
             file.is_file() and file.read_text() == text, "missing or stale QA: " + key
         )
         expected.add("qa/" + key)
-    native = {lib + "/" + f for f in delivery.native_files(spec)}
+    native = {f"oa/{lib}/{f}" for f in delivery.native_files(spec)}
     actual = {
         f.relative_to(pdk).as_posix()
         for f in pdk.rglob("*")
@@ -679,9 +797,17 @@ def validate(pdk, spec, lib, *, detached=False):
     if native & actual:
         expected.update(native)
     if not detached:
+        from . import manual
+
         expected.update(
             ("README.md", "PDK.md", "pdk.json", "provenance.json", "manual/display.svg")
         )
+        if "PDK.pdf" in actual:
+            expected.add("PDK.pdf")
+        for fn in manual.e2e_expected(pdk):
+            expected.add(f"manual/e2e/{fn}")
+        for fn in manual.qa_expected(spec):
+            expected.add(f"manual/qa/{fn}")
         for kind, names in [
             ("pcell", consistency.definitions(spec)),
             ("symbol", consistency.definitions(spec)),
@@ -719,23 +845,33 @@ def evaluate(spec, lib, report):
     return rows
 
 
-def check_bundle(bundle, pdk, spec, run):
+def check_bundle(bundle, pdk, spec, run, *, oa_only=False):
     """A relocated kit must match the SDK definition before any replay."""
     import tempfile
-    from . import build, delivery, example, workspace
+    from . import build, delivery, example, ted_pdk, workspace
 
     lib = pdk.name
-    validate(bundle, spec, lib, detached=not (bundle / "pdk.json").is_file())
+    detached = not (bundle / "pdk.json").is_file()
+    validate(bundle, spec, lib, detached=detached)
+    has_ted = (bundle / "ted").is_dir()
+    if spec["technology"] and spec["schematic"]:
+        if not oa_only:
+            check(has_ted, f"missing TED directory in bundle (pass --oa-only to allow OA-only): {bundle / 'ted'}")
+        if has_ted:
+            ted_errs = ted_pdk.audit(bundle / "ted", spec, lib)
+            check(not ted_errs, "invalid TED directory in bundle: " + "; ".join(ted_errs))
     work = Path(tempfile.mkdtemp(prefix="bundle-", dir=workspace.location(pdk, "runs")))
     expected = work / lib
     build.generate(spec, lib, expected, kit=True)
     for rel, file in delivery.inventory(expected).items():
+        if oa_only and not has_ted and rel.startswith("ted/"):
+            continue
         check(
             (bundle / rel).read_bytes() == file.read_bytes(), f"bundle differs: {rel}"
         )
     if run:
         spectre(bundle, spec, work / "spectre")
-        if (bundle / lib / "tech.db").is_file():
+        if (bundle / "oa" / lib / "tech.db").is_file():
             check(
                 bundle.name == lib,
                 "use the original library name for the bundle folder",

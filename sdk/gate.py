@@ -5,22 +5,42 @@ import os
 import subprocess
 import uuid
 
-from . import netlist, schematic, stream, technology
+from . import geom, netlist, schematic, stream, technology
 from .spec import check, model
 
 
 def cases(spec, *, axes=False):
+    m = geom.metrics(spec)
+    po_def = geom.format_um(m["po_w"]) if m["po_w"] < 0.15 else "0.2u"
+    has_3m = len(m["metals"]) >= 3 and "V1" in spec["layers"] and "V2" in spec["layers"]
     for name, kind in schematic.devices(spec):
         if kind == "c":
-            pair = [dict(l=4.0, m=4), dict(l=6.0, m=7)]
+            pair = [
+                dict(l="4", m="4", botLayer="2", topLayer="2"),
+                dict(
+                    l="6",
+                    m="7",
+                    botLayer="1" if has_3m else "2",
+                    topLayer="3" if has_3m else "2",
+                ),
+            ]
         elif kind == "r":
-            pair = [dict(l=4.0, w=1.0), dict(l=6.0, w=1.5)]
+            pair = [dict(l="4u", w="1u"), dict(l="6u", w="1.5u")]
         else:
-            pair = [dict(l=0.2, w=1.0), dict(l=0.4, w=2.0)]
+            pair = [
+                dict(l=po_def, w="1u", nf="1"),
+                dict(l="0.4u", w="2u", nf="2"),
+            ]
         if axes:
-            pair.extend([{**pair[0], k: v} for k, v in pair[1].items()])
-            if kind in ("n", "p") and "bsim4" in spec["corners"]["tt"]:
-                pair[2]["l"] = spec["rules"]["PO.W"][-1]
+            if kind == "c":
+                pair.append(dict(l="6", m="4", botLayer="2", topLayer="2"))
+                pair.append(dict(l="4", m="7", botLayer="2", topLayer="2"))
+            elif kind == "r":
+                pair.append(dict(l="6u", w="1u"))
+                pair.append(dict(l="4u", w="1.5u"))
+            else:
+                pair.append(dict(l=geom.format_um(m["po_w"]), w="1u", nf="1"))
+                pair.append(dict(l=po_def, w="2u", nf="1"))
         for index, params in enumerate(pair):
             yield f"I_{name}_{index}", name, index, params
 
@@ -40,13 +60,10 @@ def generate(spec, lib, *, target=None):
         if idx:
             overrides = (
                 "list("
-                + " ".join(
-                    f'list("{k}" "{"int" if k=="m" else "float"}" {v})'
-                    for k, v in params.items()
-                )
+                + " ".join(f'list("{k}" "string" "{v}")' for k, v in params.items())
                 + ")"
             )
-        code += f'  dbCreateParamInstByMasterName(cv "{lib}" "{name}" "layout" "{ref}" {idx*14}:{i//columns*12} "R0" 1 {overrides})\n'
+        code += f'  dbCreateParamInstByMasterName(cv "{lib}" "{name}" "layout" "{ref}" {idx*16}:{i//columns*14} "R0" 1 {overrides})\n'
     code += "  dbSave(cv)\n  dbClose(cv)\n"
     for stage, index in (("acceptance", None), ("edited", 1), ("restored", 0)):
         if index is not None:
@@ -55,8 +72,7 @@ def generate(spec, lib, *, target=None):
                 if idx == index:
                     code += f'  inst=dbFindAnyInstByName(cv "I_{name}_0")\n'
                     for k, v in params.items():
-                        kind = "int" if k == "m" else "float"
-                        code += f'  dbReplaceProp(inst "{k}" "{kind}" {v})\n'
+                        code += f'  dbReplaceProp(inst "{k}" "string" "{v}")\n'
             code += "  dbSave(cv)\n  dbClose(cv)\n"
         code += f'  opdkReadBack("{stage}.tsv")\n'
     return (
@@ -77,15 +93,16 @@ procedure(opdkReadBack(file)
       unless(s~>objType=="rect" && s~>purpose=="drawing" error("Unexpected shape %L" s))
       fprintf(port "|%s %.9g %.9g %.9g %.9g" s~>layerName
         xCoord(car(s~>bBox)) yCoord(car(s~>bBox)) xCoord(cadr(s~>bBox)) yCoord(cadr(s~>bBox))))
-    unless(length(master~>shapes)==length(drawing)+if(length(master~>terminals)==4 then 1 else 0)
+    unless(length(master~>shapes)==length(drawing)
       error("Unexpected non-drawing shapes on %s" inst~>name))
     foreach(term master~>terminals
-      unless(term~>direction=="inputOutput" && term~>net~>name==term~>name && length(term~>pins)==1
+      unless(term~>direction=="inputOutput" && term~>net~>name==term~>name && length(term~>pins)>=1
         error("Invalid terminal %L" term))
-      fig=car(term~>pins)~>fig
-      unless(fig~>objType=="rect" && fig~>net==term~>net error("Invalid pin shape %L" fig))
-      fprintf(port "#%s %s %s %.9g %.9g %.9g %.9g" term~>name fig~>layerName fig~>purpose
-        xCoord(car(fig~>bBox)) yCoord(car(fig~>bBox)) xCoord(cadr(fig~>bBox)) yCoord(cadr(fig~>bBox))))
+      foreach(pin term~>pins
+        fig=pin~>fig
+        unless(fig~>objType=="rect" && fig~>net==term~>net error("Invalid pin shape %L" fig))
+        fprintf(port "#%s %s %s %.9g %.9g %.9g %.9g" term~>name fig~>layerName fig~>purpose
+          xCoord(car(fig~>bBox)) yCoord(car(fig~>bBox)) xCoord(cadr(fig~>bBox)) yCoord(cadr(fig~>bBox)))))
     fprintf(port "\\n"))
   close(port)
   dbClose(cv)
@@ -95,71 +112,46 @@ opdkAcceptance()
     )
 
 
+def _device_layout(spec, name, params):
+    if name in spec["capacitors"]:
+        marker = spec["capacitors"][name]["marker"]
+        return geom.mom_layout(
+            spec,
+            marker,
+            float(params["l"]),
+            int(params["m"]),
+            int(params.get("botLayer", 2)),
+            int(params.get("topLayer", 2)),
+        )[:2]
+    if name in spec["resistors"]:
+        marker = spec["resistors"][name]["marker"]
+        return geom.rpoly_layout(spec, marker, params["w"], params["l"])[:2]
+    marker = next(
+        d["marker"] for vt, d in spec["mos"].items() if model(name[0], vt) == name
+    )
+    return geom.mos_layout(
+        spec, name[0], marker, params["w"], params["l"], int(params.get("nf", 1))
+    )[:2]
+
+
 def expected_rectangles(spec, name, params):
     """Independent layout contract in master coordinates for the supported families."""
-    length = params["l"]
-    if name in spec["capacitors"]:
-        count = int(params["m"])
-        span = 0.8 * count - 0.4
-        marker = spec["capacitors"][name]["marker"]
-        boxes = [
-            (marker, 0, 0, span, length + 1.2),
-            ("M2", 0, 0, span, 0.4),
-            ("M2", 0, length + 0.8, span, length + 1.2),
-        ]
-        for i in range(count):
-            y = 0.4 if i % 2 == 0 else 0.8
-            boxes.append(("M2", i * 0.8, y, i * 0.8 + 0.4, y + length))
-    elif name in spec["resistors"]:
-        w = params["w"]
-        marker = spec["resistors"][name]["marker"]
-        boxes = [(marker, 0, 0, length, w), ("PO", -0.3, 0, length + 0.3, w)]
-        for x in (0, length):
-            for layer, d in (("CT", 0.1), ("M1", 0.2)):
-                boxes.append((layer, x - d, w / 2 - d, x + d, w / 2 + d))
-    else:
-        w = params["w"]
-        marker = next(
-            d["marker"] for vt, d in spec["mos"].items() if model(name[0], vt) == name
-        )
-        boxes = [
-            ("OD", 0, 0, 2 + length, w),
-            ("PO", 1, -0.3, 1 + length, w + 0.3),
-            ("CT", 0.4, 0.4, 0.6, 0.6),
-            ("CT", 1.4 + length, 0.4, 1.6 + length, 0.6),
-        ]
-        if marker:
-            boxes.append((marker, 0, 0, 2 + length, w))
+    boxes, _ = _device_layout(spec, name, params)
     return sorted((layer, *(round(x, 9) for x in coords)) for layer, *coords in boxes)
 
 
 def expected_pins(spec, name, params):
-    """Associate terminals with geometry in PCell master coordinates."""
-    boxes = expected_rectangles(spec, name, params)
-
-    def on(layer):
-        return [box for box in boxes if box[0] == layer]
-
-    if name in spec["capacitors"]:
-        buses = sorted(on("M2"), key=lambda box: box[2])
-        targets = {"A": buses[0], "B": buses[-1]}
-    elif name in spec["resistors"]:
-        targets = dict(zip(("A", "B"), on("M1")))
-    else:
-        w = params["w"]
-        targets = {
-            "D": on("CT")[1],
-            "G": on("PO")[0],
-            "S": on("CT")[0],
-            "B": ("M1", 0.4, w + 0.05, 0.6, w + 0.25),
-        }
+    """Associate terminals with sorted physical pin figures in PCell master coordinates."""
+    _, pins = _device_layout(spec, name, params)
     return {
-        terminal: dict(
-            layer=layer,
-            purpose="pin" if terminal == "B" and len(targets) == 4 else "drawing",
-            bbox_um=[round(x, 9) for x in coords],
+        terminal: sorted(
+            (
+                dict(layer=layer, purpose="drawing", bbox_um=[round(x, 9) for x in coords])
+                for layer, *coords in entries
+            ),
+            key=lambda p: (p["layer"], p["bbox_um"]),
         )
-        for terminal, (layer, *coords) in targets.items()
+        for terminal, entries in pins.items()
     }
 
 
@@ -174,13 +166,16 @@ def verify_instances(spec, text, *, edited=False, axes=False):
             ref in expected and ref not in records,
             "unexpected or duplicate PCell " + ref,
         )
-        params = {k: float(v) for k, v in (item.split("=", 1) for item in values)}
+        params = {
+            k: v.strip('"')
+            for k, v in (item.split("=", 1) for item in values)
+        }
         key = f"I_{name}_1" if edited and ref.endswith("_0") else ref
         check(
             name == expected[ref][0]
             and len(params) == len(values)
             and (name, params) == expected[key],
-            "PCell parameter mismatch " + ref,
+            f"PCell parameter mismatch {ref}: got {params}, expected {expected[key][1]}",
         )
         geometry = sorted(
             (layer, *map(float, coords))
@@ -196,14 +191,20 @@ def verify_instances(spec, text, *, edited=False, axes=False):
             round(max(b[i + 2] for b in target) - min(b[i] for b in target), 9)
             for i in (1, 2)
         ]
-        check([float(w), float(h)] == size, "PCell bounding box " + ref)
+        check(
+            all(abs(a - b) < 1e-6 for a, b in zip([float(w), float(h)], size)),
+            f"PCell bounding box {ref}: got {[float(w), float(h)]}, expected {size}",
+        )
         pins = {}
         for terminal in terminals:
-            key, layer, purpose, *coords = terminal.split()
-            check(key not in pins, "duplicate terminal " + ref + "." + key)
-            pins[key] = dict(
-                layer=layer, purpose=purpose, bbox_um=list(map(float, coords))
+            tname, layer, purpose, *coords = terminal.split()
+            pins.setdefault(tname, []).append(
+                dict(layer=layer, purpose=purpose, bbox_um=[round(float(c), 9) for c in coords])
             )
+        pins = {
+            k: sorted(v, key=lambda p: (p["layer"], p["bbox_um"]))
+            for k, v in pins.items()
+        }
         target_pins = expected_pins(spec, name, params)
         check(
             pins == target_pins,
@@ -258,7 +259,7 @@ def verify_json(data, lib, cell, rows, spec):
             "pin mismatch " + ref,
         )
         attrs = {p["name"]: p for p in obj["parameters"]}
-        for key, default in schematic.defaults(kinds[dev]):
+        for key, default in schematic.defaults(kinds[dev], spec):
             check(
                 attrs[key]["value"] == params[key]
                 and attrs[key]["defValue"] == default,
@@ -394,7 +395,6 @@ def run(spec, lib):
             coverage == {name for name, _ in schematic.devices(spec)},
             "incomplete schematic coverage",
         )
-        # A separate child Virtuoso session is launched for a disk Spectre export.
         cell = "inv_svt"
         text = s.export(lib, cell, "spectre")
         verify_spectre(text, netlist.read_oa(cell, spec))
@@ -413,7 +413,6 @@ def run(spec, lib):
         )
         counts = stream.compare_gds(gds, spec, stream.reference(spec))
         check(all(counts.values()), "layer without GDS test coverage")
-        # vlink leaves a netlist directory where standalone SI needs a file.
         if Path("netlist").is_dir():
             Path("netlist").rename(s.logs / "netlist")
         return dict(

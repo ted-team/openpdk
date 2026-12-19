@@ -5,11 +5,11 @@ import json
 from pathlib import Path
 import tempfile
 
-from . import ota, delivery, consistency, manual, technology
+from . import consistency, delivery, manual, ota, technology, ted_pdk
 from .build import generate
 from .workspace import state
 from .rules import boundaries
-from .spec import check
+from .spec import check, local_mock
 
 
 def gate_inputs(root, pdk, *, portable=False):
@@ -23,11 +23,21 @@ def gate_inputs(root, pdk, *, portable=False):
                 hashes["oa/" + rel] = hashlib.sha256(
                     (pdk / rel).read_bytes()
                 ).hexdigest()
-        library = pdk / pdk.name
+        library = delivery.oa_dir(pdk) / pdk.name
         for pattern in ("tech.db", ".oalib", "*/data.dm", "*/*/*.oa", "*/*/master.tag"):
             for f in library.glob(pattern):
                 hashes["oa/" + f.relative_to(library).as_posix()] = hashlib.sha256(
                     f.read_bytes()
+                ).hexdigest()
+        if (pdk / "pdk.json").exists() and (pdk / "PDK.pdf").is_file():
+            hashes["example/PDK.pdf"] = hashlib.sha256(
+                (pdk / "PDK.pdf").read_bytes()
+            ).hexdigest()
+        for tool_name in ("illustrate_mini.py", "illustrate_symbols.py"):
+            tool_file = root / "tools" / tool_name
+            if tool_file.is_file():
+                hashes["tools/" + tool_name] = hashlib.sha256(
+                    tool_file.read_bytes()
                 ).hexdigest()
     for label, folder, pattern in (
         ("license", root, "LICENSE"),
@@ -58,9 +68,11 @@ def static(pdk, spec, folder):
         dict(r, category="static") for r in consistency.inspect(spec, pdk.name, folder)
     ]
     errors, _ = manual.audit(pdk / "manual", spec)
+    matched = set()
     for kind, name, _, _ in manual.inventory(spec):
         key = manual.asset(kind, name)
         problems = [e for e in errors if e.startswith((key + ".md ", key + ".svg "))]
+        matched.update(problems)
         scope = (
             "@rule/" + name
             if kind == "drc"
@@ -75,6 +87,54 @@ def static(pdk, spec, folder):
                 "fail" if problems else "pass",
                 "；".join(problems) or key,
                 "manual",
+            )
+        )
+    if manual.e2e_expected(pdk):
+        problems = [e for e in errors if e.startswith("e2e/")]
+        matched.update(problems)
+        rows.append(
+            row(
+                "@docs/e2e",
+                "manual.e2e",
+                "fail" if problems else "pass",
+                "；".join(problems) or f"e2e（{len(manual.e2e_expected(pdk))} 张实测截图）",
+                "manual",
+            )
+        )
+    if manual.qa_expected(spec):
+        problems = [e for e in errors if e.startswith("qa/")]
+        matched.update(problems)
+        rows.append(
+            row(
+                "@docs/qa",
+                "manual.qa",
+                "fail" if problems else "pass",
+                "；".join(problems) or f"qa（{len(manual.qa_expected(spec))} 张 QA 可视化图）",
+                "manual",
+            )
+        )
+    unmatched = [e for e in errors if e not in matched]
+    if unmatched:
+        rows.append(
+            row(
+                "@docs/other",
+                "manual.other",
+                "fail",
+                "；".join(unmatched),
+                "manual",
+            )
+        )
+    if spec["technology"] and spec["schematic"] and (
+        delivery.ted_dir(pdk).is_dir() or (pdk / "pdk.json").is_file()
+    ):
+        ted_errs = ted_pdk.audit(delivery.ted_dir(pdk), spec, pdk.name)
+        rows.append(
+            row(
+                "@ted/tpdk",
+                "ted.audit",
+                "fail" if ted_errs else "pass",
+                "；".join(ted_errs) or "tpdk.json 与完整 TED 工艺目录",
+                "static",
             )
         )
     return rows
@@ -112,7 +172,7 @@ def evidence(pdk, revision, digest):
 
 def runtime(spec, devices, report, lib=None):
     rows = []
-    name = lib or report.get("pdk", "mini")
+    pdk_name = lib or report.get("pdk", "mini")
 
     def observed(scope, key, ok, detail):
         status = "untested" if not report else "pass" if ok else "fail"
@@ -121,7 +181,7 @@ def runtime(spec, devices, report, lib=None):
     if spec["technology"] and spec["schematic"]:
         from . import qa
 
-        cases = qa.manifest(spec, name, report)
+        cases = qa.manifest(spec, pdk_name, report)
         observed(
             "@pdk",
             "qa",
@@ -145,9 +205,10 @@ def runtime(spec, devices, report, lib=None):
             name,
             "layout.pin",
             all(
-                set(i.get("pins", {})) == set(devices[name]["terminals"]) for i in pair
+                set(i.get("pins", {})) == set(devices[name]["layout_terminals"])
+                for i in pair
             ),
-            "OA 引脚与端口，MOS B 为逻辑接入点",
+            "OA 物理版图引脚与端口（PMOS 含 NW 体端，NMOS 由外接 PTAP 连接）",
         )
         curves = report.get("characterization", {}).get(name, {})
         observed(
@@ -247,8 +308,13 @@ def runtime(spec, devices, report, lib=None):
         "calibre.lvs",
         cal.get("lvs") == [cell for cell, _ in technology.placements(spec)]
         and len(cal.get("rejected", []))
-        == 1 + len(spec["resistors"]) + len(spec["capacitors"]),
-        "Calibre LVS 与参数反例",
+        == 1 + len(spec["resistors"]) + len(spec["capacitors"])
+        and (
+            cal.get("tap_rejected") is True
+            if "NP" in spec["layers"] and "PP" in spec["layers"]
+            else True
+        ),
+        "Calibre 物理体接触 LVS、并行多指合并及参数/缺体接触反例",
     )
     observed(
         "@pdk",
@@ -283,8 +349,55 @@ def runtime(spec, devices, report, lib=None):
         ),
         "M1/V1/M2 分段 RC、耦合基准和电流镜前后仿",
     )
+    if spec["technology"] and spec["schematic"]:
+        ted_v = report.get("preflight", {}).get("ted_verify")
+        if not report:
+            observed(
+                "@ted/tpdk",
+                "ted.verify",
+                False,
+                "TED 运行时实机验证（GDS/DRC/LVS/OA PCell/Spectre）",
+            )
+        elif (
+            ted_v is not None
+            and not (isinstance(ted_v, dict) and ted_v.get("status") == "skipped_no_runtime")
+        ):
+            ted_ok = (
+                isinstance(ted_v, dict)
+                and ted_v.get("ok") is True
+                and "ted-verify.json" in report.get("artifacts", {})
+                and bool(ted_v.get("checks"))
+                and all(
+                    isinstance(v, dict) and v.get("ok") is True
+                    for v in ted_v["checks"].values()
+                )
+            )
+            observed(
+                "@ted/tpdk",
+                "ted.verify",
+                ted_ok,
+                "TED 运行时实机验证（GDS/DRC/LVS/OA PCell/Spectre）",
+            )
+        else:
+            rows.append(
+                row(
+                    "@ted/tpdk",
+                    "ted.verify",
+                    "untested",
+                    "本机门禁未检测到 TED 运行时，已跳过 TED 实机验证",
+                    "gap",
+                )
+            )
     release = report.get("preflight", {}).get("distribution", {})
-    if release or name == "mini":
+    if local_mock(pdk_name):
+        preflight = report.get("preflight", {})
+        observed(
+            "@pdk",
+            "release",
+            preflight.get("license") == "MIT" and preflight.get("local_rebuild"),
+            "MIT 来源声明、定义摘要与独立复建",
+        )
+    elif release or pdk_name == "mini":
         observed(
             "@pdk",
             "release",

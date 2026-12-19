@@ -29,6 +29,9 @@ design/test_mom_l4_m5.ss,Spectre,timing or passive value
 design/test_mom_l4_m8.tt,Spectre,timing or passive value
 design/test_mom_l4_m8.ff,Spectre,timing or passive value
 design/test_mom_l4_m8.ss,Spectre,timing or passive value
+design/test_mom_l4_m4_b1t3.tt,Spectre,timing or passive value
+design/test_mom_l4_m4_b1t3.ff,Spectre,timing or passive value
+design/test_mom_l4_m4_b1t3.ss,Spectre,timing or passive value
 design/mirror.tt,mirror12,pre + post
 design/mirror.ff,mirror12,pre + post
 design/mirror.ss,mirror12,pre + post

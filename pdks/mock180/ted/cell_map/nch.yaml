@@ -1,0 +1,31 @@
+nch:
+  type: NMOS
+  termOrder:
+    D: 1
+    G: 2
+    S: 3
+    B: 4
+  cellName: nch
+  modelName: nch
+  prefix: M
+  paramMapping:
+    l:
+      sch: l
+      sim: l
+      valType: string
+    nf:
+      sch: nf
+      sim: nf
+      valType: string
+    w:
+      sch: w
+      sim: w
+      valType: string
+    fw:
+      sch: wf
+      sim: null
+      valType: string
+    m:
+      sch: m
+      sim: m
+      valType: string

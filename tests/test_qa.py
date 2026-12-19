@@ -33,7 +33,7 @@ class QaTests(unittest.TestCase):
         self.assertEqual(
             {k.split("/")[0] for k in rows},
             set(
-                "model netlist design delivery symbol technology stream display cdf pcell drc lvs pex e2e".split()
+                "model netlist design delivery symbol technology stream display cdf pcell drc lvs pex e2e ted".split()
             ),
         )
         self.assertEqual(
@@ -70,12 +70,14 @@ class QaTests(unittest.TestCase):
                 k: v["status"] for k, v in rows.items() if k.startswith("e2e/ota5t/")
             }
 
-        self.assertEqual(len(cases()), 10)
+        self.assertEqual(len(cases()), 11)
         self.assertEqual(set(cases().values()), {"pass"})
         del data["post"]["ss"]
         data["controls"]["extra_m2_out_delta_ff"] = 0
+        data["controls"]["missing_tap_rejected"] = False
         self.assertEqual(cases()["e2e/ota5t/ss"], "fail")
         self.assertEqual(cases()["e2e/ota5t/extra_m2"], "fail")
+        self.assertEqual(cases()["e2e/ota5t/no_tap"], "fail")
         self.assertNotIn("e2e/ota5t/verify.py", qa.sources(self.spec, "another"))
 
     def test_new_corner(self):
@@ -99,7 +101,7 @@ class QaTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing or stale"):
                 qa.validate(p, self.spec, "mini")
             qa.emit(p, self.spec, "mini")
-            (p / "skill/pcell/unregistered.il").touch()
+            (p / "oa/skill/pcell/unregistered.il").touch()
             with self.assertRaisesRegex(ValueError, "inventory mismatch"):
                 qa.validate(p, self.spec, "mini")
 

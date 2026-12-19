@@ -1,4 +1,5 @@
-"""Device symbols use a 1/16 inch schematic grid, shared with the manual."""
+"""Device symbols, unified CDF with callbacks (Layout XL ready), and Spectre models."""
+from . import geom
 from .spec import model
 
 VIEWS = ("symbol", "spectre", "auCdl", "auLvs")
@@ -58,44 +59,152 @@ def point(x, y):
     return f"{x/16}:{y/16}"
 
 
-def defaults(kind):
-    return (
-        [("l", "4"), ("m", "4")]
-        if kind == "c"
-        else [("w", "1u"), ("l", "4u" if kind == "r" else "0.2u")]
-    )
+def defaults(kind, spec=None):
+    if kind == "c":
+        return [
+            ("l", "4"),
+            ("m", "4"),
+            ("botLayer", "2"),
+            ("topLayer", "2"),
+            ("nlayer", "1"),
+        ]
+    if kind == "r":
+        return [("w", "1u"), ("l", "4u"), ("m", "1")]
+    po_def = "0.2u"
+    if spec is not None:
+        m = geom.metrics(spec)
+        if m["po_w"] < 0.15:
+            po_def = geom.format_um(m["po_w"])
+    return [("w", "1u"), ("wf", "1u"), ("l", po_def), ("nf", "1"), ("m", "1")]
 
 
-def symbol_parts(lib, name, kind):
+def callbacks(spec):
+    """SKILL CDF callbacks enforcing DRC minimums, grid snapping, and w/wf/nf/nlayer sync."""
+    m = geom.metrics(spec)
+    g = m["grid"]
+    max_m = max(len(m["metals"]), 2)
+    return f"""/* OpenPDK CDF callbacks for Layout XL and schematic parameter synchronization. */
+procedure(opdkParseUm(val)
+ {geom.skill_parse_um("val")}
+)
+
+procedure(opdkSnapGrid(um)
+ {geom.skill_snap("um", g)}
+)
+
+procedure(opdkFmtUm(um)
+ sprintf(nil "%.9gu" opdkSnapGrid(um))
+)
+
+procedure(opdkMosCB(changed)
+ let((w wf l nf mv)
+  when(boundp('cdfgData) && cdfgData
+   nf=max(1 fix(round(if(stringp(cdfgData->nf->value) then cdfParseFloatString(cdfgData->nf->value) else float(cdfgData->nf->value)))))
+   mv=max(1 fix(round(if(stringp(cdfgData->m->value) then cdfParseFloatString(cdfgData->m->value) else float(cdfgData->m->value)))))
+   l=max({m['po_w']:g} opdkSnapGrid(opdkParseUm(cdfgData->l->value)))
+   if(changed == 'wf then
+    wf=max({m['min_wf']:g} opdkSnapGrid(opdkParseUm(cdfgData->wf->value)))
+    w=opdkSnapGrid(wf * nf)
+   else
+    w=max({m['min_wf']:g} * nf opdkSnapGrid(opdkParseUm(cdfgData->w->value)))
+    wf=max({m['min_wf']:g} opdkSnapGrid(w / nf))
+    w=opdkSnapGrid(wf * nf)
+   )
+   cdfgData->w->value=opdkFmtUm(w)
+   cdfgData->wf->value=opdkFmtUm(wf)
+   cdfgData->l->value=opdkFmtUm(l)
+   cdfgData->nf->value=sprintf(nil "%d" nf)
+   cdfgData->m->value=sprintf(nil "%d" mv)
+  )
+  t
+ ))
+
+procedure(opdkResCB(changed)
+ let((w l mv)
+  when(boundp('cdfgData) && cdfgData
+   w=max({m['min_res_w']:g} opdkSnapGrid(opdkParseUm(cdfgData->w->value)))
+   l=max({m['res_w']:g} opdkSnapGrid(opdkParseUm(cdfgData->l->value)))
+   mv=max(1 fix(round(if(stringp(cdfgData->m->value) then cdfParseFloatString(cdfgData->m->value) else float(cdfgData->m->value)))))
+   cdfgData->w->value=opdkFmtUm(w)
+   cdfgData->l->value=opdkFmtUm(l)
+   cdfgData->m->value=sprintf(nil "%d" mv)
+  )
+  t
+ ))
+
+procedure(opdkMomCB(changed)
+ let((lv mv bv tv)
+  when(boundp('cdfgData) && cdfgData
+   lv=max({m['mom_fw'] + g:g} opdkSnapGrid(opdkParseUm(cdfgData->l->value)))
+   mv=max(2 fix(round(if(stringp(cdfgData->m->value) then cdfParseFloatString(cdfgData->m->value) else float(cdfgData->m->value)))))
+   bv=min({max_m} max(1 fix(round(if(stringp(cdfgData->botLayer->value) then cdfParseFloatString(cdfgData->botLayer->value) else float(cdfgData->botLayer->value))))))
+   tv=min({max_m} max(bv fix(round(if(stringp(cdfgData->topLayer->value) then cdfParseFloatString(cdfgData->topLayer->value) else float(cdfgData->topLayer->value))))))
+   cdfgData->l->value=sprintf(nil "%.9g" lv)
+   cdfgData->m->value=sprintf(nil "%d" mv)
+   cdfgData->botLayer->value=sprintf(nil "%d" bv)
+   cdfgData->topLayer->value=sprintf(nil "%d" tv)
+   cdfgData->nlayer->value=sprintf(nil "%d" tv - bv + 1)
+  )
+  t
+ ))
+"""
+
+
+def symbol_parts(lib, name, kind, spec=None):
     pins, lines = geometry(kind)
     prefix = dict(n="M", p="M", r="R", c="X")[kind]
     order = " ".join(pins)
-    params = defaults(kind)
+    params = defaults(kind, spec)
+    cb_fn = {"n": "opdkMosCB", "p": "opdkMosCB", "r": "opdkResCB", "c": "opdkMomCB"}[kind]
     il = f"""
  cdf=cdfCreateBaseCellCDF(ddGetObj("{lib}" "{name}"))
  cdfCreateParam(cdf ?name "model" ?type "string" ?defValue "{name}" ?prompt "Model" ?editable "nil" ?storeDefault "yes")
 """
+    prompts = {
+        "w": "Total Width" if kind in "np" else "Width",
+        "wf": "Finger Width",
+        "l": "Finger length (um)" if kind == "c" else "Length",
+        "nf": "Fingers",
+        "m": "Finger count" if kind == "c" else "Multiplier",
+        "botLayer": "Bottom Metal (1-4)",
+        "topLayer": "Top Metal (1-4)",
+        "nlayer": "Layer Count",
+    }
     for key, value in params:
-        prompt = {
-            "w": "Width",
-            "l": "Finger length (um)" if kind == "c" else "Length",
-            "m": "Finger count",
-        }[key]
-        il += f' cdfCreateParam(cdf ?name "{key}" ?type "string" ?defValue "{value}" ?prompt "{prompt}" ?parseAsNumber "yes" ?parseAsCEL "yes" ?storeDefault "yes")\n'
-    keys = " ".join(k for k, _ in params)
-    netkeys = "l_um nfinger" if kind == "c" else keys
-    mapping = "(nil l_um l nfinger m)" if kind == "c" else "nil"
+        editable = '"nil"' if key == "nlayer" else '"t"'
+        cb_clause = "" if key == "nlayer" else f' ?callback "{cb_fn}(\'{key})"'
+        il += (
+            f' cdfCreateParam(cdf ?name "{key}" ?type "string" ?defValue "{value}"'
+            f' ?prompt "{prompts[key]}" ?editable {editable} ?parseAsNumber "yes"'
+            f' ?parseAsCEL "yes" ?storeDefault "yes"{cb_clause})\n'
+        )
+    if kind in "np":
+        label_keys = "w l nf"
+        netkeys = "w l nf m"
+        mapping = "nil"
+        cdlkeys = "L W M"
+        cdlmap = "(nil L l W w M m)"
+    elif kind == "r":
+        label_keys = "w l m"
+        netkeys = "w l m"
+        mapping = "nil"
+        cdlkeys = "L W M"
+        cdlmap = "(nil L l W w M m)"
+    else:
+        label_keys = "l m nlayer"
+        netkeys = "l_um nfinger nlayer"
+        mapping = "(nil l_um l nfinger m)"
+        cdlkeys = "L_UM NFINGER NLAYER"
+        cdlmap = "(nil L_UM l NFINGER m NLAYER nlayer)"
     comp = dict(n="nmos", p="pmos", r="res", c="subcircuit")[kind]
     cdlproc = "ansCdlSubcktCall" if kind == "c" else "ansCdlCompPrim"
     cdlcomp = f'"{name}"' if kind == "c" else comp
-    cdlkeys = "L_UM NFINGER" if kind == "c" else "L W"
-    cdlmap = "(nil L_UM l NFINGER m)" if kind == "c" else "(nil L l W w)"
     il += f"""
  cdf~>simInfo='(nil
    spectre (nil termOrder ({order}) namePrefix "" componentName "{name}" otherParameters (model) instParameters ({netkeys}) propMapping {mapping})
    auCdl (nil termOrder ({order}) namePrefix "{prefix}" componentName {cdlcomp} modelName "{name}" netlistProcedure {cdlproc} instParameters ({cdlkeys}) propMapping {cdlmap})
-   auLvs (nil termOrder ({order}) namePrefix "{prefix}" componentName {comp} modelName "{name}" netlistProcedure ansLvsCompPrim instParameters ({netkeys}) propMapping {mapping}))
- cdf~>paramLabelSet="{keys}"
+   auLvs (nil termOrder ({order}) namePrefix "{prefix}" componentName {cdlcomp} modelName "{name}" netlistProcedure {cdlproc} instParameters ({cdlkeys}) propMapping {cdlmap}))
+ cdf~>paramLabelSet="{label_keys}"
  cdfSaveCDF(cdf)
 """
     cdf = il
@@ -135,8 +244,8 @@ def symbol_parts(lib, name, kind):
     return cdf, il
 
 
-def symbol(lib, name, kind):
-    return "".join(symbol_parts(lib, name, kind))
+def symbol(lib, name, kind, spec=None):
+    return "".join(symbol_parts(lib, name, kind, spec))
 
 
 def circuit(lib, cell, instances, ports, wires, *, target=None, x_positions=None):
@@ -177,19 +286,32 @@ def circuit(lib, cell, instances, ports, wires, *, target=None, x_positions=None
 def generate(spec, lib):
     il = ' let((cdf views net fig label inst)\n views=outfile("views.txt")\n'
     for name, kind in devices(spec):
-        il += symbol(lib, name, kind)
+        il += symbol(lib, name, kind, spec)
     return il + " close(views)\n" + circuits(spec, lib) + " )\n"
+
+
+def inverter_params(vt, spec):
+    """Use nf=2 on inv_lvt to exercise multi-finger LVS parallel-MOS reduction."""
+    nf = "2" if vt == "lvt" else "1"
+    l_str = "0.2u"
+    mn_wf = "0.5u" if nf == "2" else "1u"
+    mp_wf = "1u" if nf == "2" else "2u"
+    return (
+        dict(w="1u", wf=mn_wf, l=l_str, nf=nf, m="1"),
+        dict(w="2u", wf=mp_wf, l=l_str, nf=nf, m="1"),
+    )
 
 
 def circuits(spec, lib, target=None):
     il = ""
     for vt in spec["mos"]:
+        mn_p, mp_p = inverter_params(vt, spec)
         il += circuit(
             lib,
             "inv_" + vt,
             [
-                ("Mn", model("n", vt), -8, dict(w="1u", l="0.2u")),
-                ("Mp", model("p", vt), 8, dict(w="2u", l="0.2u")),
+                ("Mn", model("n", vt), -8, mn_p),
+                ("Mp", model("p", vt), 8, mp_p),
             ],
             [
                 ("in", "input", -12, 0),
@@ -219,17 +341,28 @@ def circuits(spec, lib, target=None):
     for name in spec["resistors"]:
         for length in (2, 4):
             il += passive(
-                lib, f"test_{name}_{length}", name, dict(w="1u", l=f"{length}u"), target
+                lib,
+                f"test_{name}_{length}",
+                name,
+                dict(w="1u", l=f"{length}u", m="1"),
+                target,
             )
-    from .mom import CASES
+    from .mom import cases_for
 
     for name in spec["capacitors"]:
-        for length, count in CASES:
+        for length, count, bot, top in cases_for(spec):
+            suffix = f"_b{bot}t{top}" if (bot, top) != (2, 2) else ""
             il += passive(
                 lib,
-                f"test_{name}_l{length}_m{count}",
+                f"test_{name}_l{length}_m{count}{suffix}",
                 name,
-                dict(l=str(length), m=str(count)),
+                dict(
+                    l=str(length),
+                    m=str(count),
+                    botLayer=str(bot),
+                    topLayer=str(top),
+                    nlayer=str(top - bot + 1),
+                ),
                 target,
             )
     return il
@@ -247,18 +380,19 @@ def passive(lib, cell, name, params, target=None):
 
 
 def models(path, spec, corner, c, mos_deck):
+    m = geom.metrics(spec)
     (path / f"{corner}.sp").write_text(mos_deck)
     text = f'simulator lang=spectre\ninclude "{corner}.sp"\n'
     for dev, d in spec["resistors"].items():
         text += f"""subckt {dev} (a b)
 parameters w=1u l=4u
-Rpoly (a b) resistor r={d['sheet']*c['r']:g}*l/w
+Rpoly (a b) resistor r=({d['sheet']*c['r']:g}*l/w)
 ends {dev}
 """
     for dev, d in spec["capacitors"].items():
         text += f"""subckt {dev} (a b)
-parameters l_um=4 nfinger=4
-Cmom (a b) capacitor c=(nfinger-1)*(l_um-0.4)*{d['edge_ff_um']}e-15
+parameters l_um=4 nfinger=4 nlayer=1
+Cmom (a b) capacitor c=nlayer*(nfinger-1)*(l_um-{m['mom_fw']:g})*{d['edge_ff_um']}e-15
 ends {dev}
 """
     (path / f"{corner}.scs").write_text(text)

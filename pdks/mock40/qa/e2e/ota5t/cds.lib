@@ -1,3 +1,2 @@
 DEFINE basic $CDSHOME/tools/dfII/etc/cdslib/basic
-INCLUDE ../../../cds.lib
-DEFINE mock40_ota ./mock40_ota
+INCLUDE ../../../oa/cds.lib

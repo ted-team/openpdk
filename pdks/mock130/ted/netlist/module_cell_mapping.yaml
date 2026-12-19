@@ -1,0 +1,12 @@
+NMOS:
+  - nch
+  - nch_lvt
+  - nch_hvt
+PMOS:
+  - pch
+  - pch_lvt
+  - pch_hvt
+RpolySingle:
+  - rpoly
+MomCap:
+  - mom

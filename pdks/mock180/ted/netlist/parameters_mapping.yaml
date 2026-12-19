@@ -1,0 +1,42 @@
+aucdl:
+  Mosfet:
+    l: l
+    w: w
+    m: m
+  RpolySingle:
+    l: l
+    w: w
+    m: m
+  MomCap:
+    l: l_um
+    m: nfinger
+    nlayer: nlayer
+scs:
+  Mosfet:
+    l: l
+    w: w
+    nf: nf
+    finger: nf
+    m: m
+  RpolySingle:
+    l: l
+    w: w
+    m: m
+  MomCap:
+    l: l_um
+    m: nfinger
+    nlayer: nlayer
+json:
+  Mosfet:
+    l: l
+    w: w
+    nf: nf
+    m: m
+  RpolySingle:
+    l: l
+    w: w
+    m: m
+  MomCap:
+    l: l_um
+    m: nfinger
+    nlayer: nlayer

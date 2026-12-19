@@ -26,10 +26,11 @@ class AcceptanceTests(unittest.TestCase):
                 max(b[i + 2] for b in boxes) - min(b[i] for b in boxes) for i in (1, 2)
             ]
             coords = "".join("|" + " ".join(map(str, b)) for b in boxes)
-            for key, pin in gate.expected_pins(self.spec, name, params).items():
-                coords += "#" + " ".join(
-                    [key, pin["layer"], pin["purpose"], *map(str, pin["bbox_um"])]
-                )
+            for key, pins in gate.expected_pins(self.spec, name, params).items():
+                for pin in pins:
+                    coords += "#" + " ".join(
+                        [key, pin["layer"], pin["purpose"], *map(str, pin["bbox_um"])]
+                    )
             lines.append(f"{ref} {name} {len(boxes)} {w:g} {h:g} {fields}{coords}")
         return "\n".join(lines)
 
@@ -37,14 +38,18 @@ class AcceptanceTests(unittest.TestCase):
         text = self.inventory()
         lines = text.splitlines()
         self.assertEqual(len(gate.verify_instances(self.spec, text)), 16)
+        first = lines[0]
+        parts = first.split("|", 1)[0].split()
+        n0, w0, h0 = parts[2], parts[3], parts[4]
+        ct0 = next(seg for seg in first.split("|")[1:] if seg.startswith("CT "))
         for broken in [
             "\n".join(lines[:-1]),
             text + "\n" + lines[0],
             text.replace("m=7", "m=4"),
-            text.replace("4 2.2 1.6", "4 2.1 1.6"),
-            text.replace("4 2.2 1.6", "1 2.2 1.6"),
-            text.replace("|CT 0.4 0.4 0.6 0.6", "", 1).replace("nch 4", "nch 3", 1),
-            text.replace("|CT 0.4", "|CT 0.41", 1),
+            text.replace(f"{n0} {w0} {h0}", f"{n0} {float(w0)-0.1:g} {h0}", 1),
+            text.replace(f"{n0} {w0} {h0}", f"1 {w0} {h0}", 1),
+            text.replace("|" + ct0, "", 1).replace(f"nch {n0}", f"nch {int(n0)-1}", 1),
+            text.replace("|" + ct0, "|" + ct0.replace("0.08", "0.09", 1), 1),
             text.replace("|LVT ", "|HVT ", 1),
             text.replace("|M2 ", "|M1 ", 1),
         ]:
@@ -55,9 +60,9 @@ class AcceptanceTests(unittest.TestCase):
     def test_terminal_failures(self):
         text = self.inventory()
         for before, after in [
-            ("#B M1 pin 0.4 1.05 0.6 1.25", ""),
-            ("#B M1 pin 0.4 1.05 0.6 1.25", "#B CT drawing 0.4 0.4 0.6 0.6"),
-            ("#D CT drawing", "#S CT drawing"),
+            ("#B NW drawing", "#B M1 drawing"),
+            ("#D M1 drawing", "#S M1 drawing"),
+            ("#G PO drawing", "#G M1 drawing"),
             ("#A M1 drawing", "#A M2 drawing"),
             ("#B M2 drawing", "#B M2 pin"),
         ]:
@@ -82,7 +87,13 @@ class AcceptanceTests(unittest.TestCase):
                 file.write_text(original)
 
     def test_unmapped_device_and_terminal(self):
-        rows = {"DUT": ("mom", ["a", "b"], dict(l="4", m="5"))}
+        rows = {
+            "DUT": (
+                "mom",
+                ["a", "b"],
+                dict(l="4", m="5", botLayer="2", topLayer="2", nlayer="1"),
+            )
+        }
         obj = dict(
             name="DUT",
             cellName="mom",
@@ -91,6 +102,9 @@ class AcceptanceTests(unittest.TestCase):
             parameters=[
                 dict(name="l", defValue="4", value="4"),
                 dict(name="m", defValue="4", value="5"),
+                dict(name="botLayer", defValue="2", value="2"),
+                dict(name="topLayer", defValue="2", value="2"),
+                dict(name="nlayer", defValue="1", value="1"),
                 dict(name="model", value="mom"),
             ],
             simInfos={"spectre": {}, "auCdl": {}, "auLvs": {}},

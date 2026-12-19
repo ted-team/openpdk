@@ -1,15 +1,16 @@
 # mock180 · 1.8 V 平面 CMOS
 
-[工艺手册](PDK.md) · [器件库](mock180/) · [模型](models/) · [随库验收](qa/README.md) · [五管运放](qa/e2e/ota5t/README.md)
+[工艺手册](PDK.md) · [OA 器件库](oa/mock180/) · [TED TPDK](ted/) · [模型](oa/models/) · [随库验收](qa/README.md) · [五管运放](qa/e2e/ota5t/README.md)
 
-本地评估版，未获独立分发审核。几何采用项目自有结构，模型采用独立参数化的 BSIM4 4.8.1。参考工艺只用于本机仿真对照，运行本库无需访问该工艺。不得用于流片或将参数当成任何厂商的设计规则。
+本节点采用 [MIT 许可](../../LICENSE)，再分发时请保留版权及许可声明。几何采用项目自有结构，模型采用独立参数化的 BSIM4 4.8.1。参考工艺只用于本机仿真对照，运行本库无需访问该工艺。不得用于流片或将参数当成任何厂商的设计规则。
 
-在设计目录的 cds.lib 中添加 `INCLUDE /path/to/openpdk/pdks/mock180/cds.lib`，用 Virtuoso 打开 mock180。配置本机 basic 库。原理图选择 nch、pch 或其 _lvt / _hvt 变体，电阻 rpoly、电容 mom。MOS 四端顺序 D G S B，默认 W/L=1/0.2 µm，最小栅长 0.18 µm。布局参数单位 µm，原理图用带 u 的长度字符串。无 callback。源漏接触要求足够有源区覆盖，建议 W ≥ 1 µm。
+在设计目录的 cds.lib 中添加 `INCLUDE /path/to/openpdk/pdks/mock180/oa/cds.lib`，用 Virtuoso 打开 mock180。配置本机 basic 库。原理图选择 nch、pch 或其 _lvt / _hvt 变体，电阻 rpoly、电容 mom。MOS 四端顺序 D G S B，默认 W/L=1/0.2 µm，最小栅长 0.18 µm。原理图与版图统一采用带单位字符串参数并由 `oa/skill/callbacks.il` 自动对齐网格（0.005 µm）；MOS PCell 按单指宽自动排布多颗源漏 CT 并内置注入层，衬底与阱通过 `M1_SUB`/`M1_NW` 标准通孔或 `PTAP_RING`/`NTAP_RING` 保护环物理连接。
 
 从 SDK 根目录执行以下命令。
 
 ```bash
 python3 -m sdk reproduce mock180
+python3 -m sdk ted mock180 --verify
 python3 -m sdk deliver mock180 --oa
 python3 -m sdk query model mock180 nch --exact
 python3 pdks/mock180/qa/run.py --list
@@ -17,11 +18,11 @@ python3 pdks/mock180/qa/run.py
 python3 -m sdk qa mock180 --missing
 ```
 
-纯文本复建无需 EDA。OA 复建需要本机 Cadence 环境。完整门禁还需 vlink、Spectre、OCEAN、SI、Stream、KLayout Python 和 Calibre DRC/LVS/xRC。结果用 `python3 -m sdk paths mock180` 定位。MIT 分发门禁仅适用 mini，mock180 的分发项保持未验收。
+纯文本复建无需 EDA。OA 复建需要本机 Cadence 环境。完整门禁还需 vlink、Spectre、OCEAN、SI、Stream、KLayout Python 和 Calibre DRC/LVS/xRC。结果用 `python3 -m sdk paths mock180` 定位。本节点随仓库分发，验收时校验来源清单和定义摘要并独立复建。
 
 ## 性能对照
 
-使用 [Spectre](models/spectre/tt.scs) 的 BSIM4 模型。Spectre 保留同名 .sp。模型角 tt、ss、ff，不可混用多个角。三角均在 27 °C、VBS=0 下以本机 180 nm 核心标准阈值器件的 Spectre 仿真作对照。单管拟合使用 W/L 为 1/0.18、2/0.4、3/1 µm 的三种尺寸，同时约束五管 OTA 和环振性能。留出集为 1/0.2、4/0.4、2/0.6、1/0.36、5/0.18 µm。这些尺寸的单管曲线未进入拟合目标，部分尺寸也用于电路校准。下表为留出集绝对相对误差的平均值和最大值。
+使用 [Spectre](oa/models/spectre/tt.scs) 的 BSIM4 模型。Spectre 保留同名 .sp。模型角 tt、ss、ff，不可混用多个角。三角均在 27 °C、VBS=0 下以本机 180 nm 核心标准阈值器件的 Spectre 仿真作对照。单管拟合使用 W/L 为 1/0.18、2/0.4、3/1 µm 的三种尺寸，同时约束五管 OTA 和环振性能。留出集为 1/0.2、4/0.4、2/0.6、1/0.36、5/0.18 µm。这些尺寸的单管曲线未进入拟合目标，部分尺寸也用于电路校准。下表为留出集绝对相对误差的平均值和最大值。
 
 | 指标 | 样本数 | Spectre 均值 / 最大 |
 |---|---:|---:|
@@ -57,8 +58,8 @@ python3 -m sdk qa mock180 --missing
 
 ## 适用范围
 
-标准阈值器件之外，LVT/HVT 是人为设定的 ±80 mV 变体。MOM、电阻、层结构、接触、布线和 RC 沿用 mini 的合成假设。器件仅提供 W、L，不按版图提取结面积和周长。未校准温度、噪声、失配、射频、结电容、其他负载与尺寸的速度和良率，不提供 3.3 V IO。体端为逻辑接入点。
+标准阈值器件之外，LVT/HVT 是人为设定的 ±80 mV 变体。MOM、电阻、层结构、接触、布线和 RC 采用项目原创的合成教学参数。器件仅提供 W、L，不按版图提取结面积和周长。未校准温度、噪声、失配、射频、结电容、其他负载与尺寸的速度和良率，不提供 3.3 V IO。采用 17 层 / 4 层金属（M1–M4）与 44 条按比例缩放规则，支持真实实体衬底与阱接触。
 
 ## Calibre 规则
 
-[DRC](Calibre/drc/mock180.drc)、[LVS](Calibre/lvs/mock180.lvs)、[xRC](Calibre/rcx/mock180.pex) 均为项目生成的 SVRF。工作目录内提供 layout.gds、source.cdl 与 devices.cdl，将 TOP 设为实际顶层。推荐直接执行 `python3 pdks/mock180/qa/e2e/ota5t/verify.py`，生成标注后的 GDS、检查报告和后仿网表。无真实衬底接触，LVS 使用虚拟电源连接，后仿在网表副本显式补接体端。
+[DRC](oa/Calibre/drc/mock180.drc)、[LVS](oa/Calibre/lvs/mock180.lvs)、[xRC](oa/Calibre/rcx/mock180.pex) 均为项目生成的 SVRF。工作目录内提供 layout.gds、source.cdl 与 devices.cdl，将 TOP 设为实际顶层。推荐直接执行 `python3 pdks/mock180/qa/e2e/ota5t/verify.py`，生成标注后的 GDS、检查报告和后仿网表。LVS 采用 `NP`/`PP` 与 `SCONNECT ntap g_NW`/`ptap psub` 实体衬底连接（无 `VIRTUAL CONNECT`），端口文字经 `mapfile` 原生导出，xRC 直接提取含实体体端直流通路的寄生网表（无 `Vtie`）。

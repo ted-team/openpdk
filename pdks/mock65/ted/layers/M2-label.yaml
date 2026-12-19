@@ -1,0 +1,17 @@
+layer_name: M2
+layer_purpose: label
+layer: 12
+datatype: 2
+min_width: null
+max_width: null
+min_spacing: null
+min_spacing_to: null
+min_area: null
+en: null
+en_to: null
+spacing_table_size: []
+spacing_table_parallel: []
+max_current_density: null
+thick_metal: false
+r0: null
+c0: null

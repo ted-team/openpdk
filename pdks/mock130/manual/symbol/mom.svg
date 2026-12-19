@@ -6,7 +6,7 @@
 <text x="365" y="126" font-size="16">A · B</text>
 <path d="M365 149h260" stroke="#bacfdf"/>
 <text x="365" y="181" font-size="16">CDF defaults</text>
-<text x="365" y="211" font-size="18">l = 4 µm     m = 4</text>
+<text x="365" y="211" font-size="15">l=4   m=4   botLayer=2   topLayer=2   nlayer=1</text>
 <polyline points="175,50 175,137.5" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
 <polyline points="125,137.5 225,137.5" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
 <polyline points="175,250 175,162.5" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>

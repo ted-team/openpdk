@@ -9,9 +9,11 @@ lvs/test_mom_l4_m4,labelled GDS + auCdl,CORRECT
 lvs/test_mom_l4_m2,labelled GDS + auCdl,CORRECT
 lvs/test_mom_l4_m5,labelled GDS + auCdl,CORRECT
 lvs/test_mom_l4_m8,labelled GDS + auCdl,CORRECT
+lvs/test_mom_l4_m4_b1t3,labelled GDS + auCdl,CORRECT
 lvs/inv_svt.bad,alter W or NFINGER,property mismatch
 lvs/test_rpoly_2.bad,alter W or NFINGER,property mismatch
 lvs/test_mom_l2_m4.bad,alter W or NFINGER,property mismatch
+lvs/inv_svt.notap,delete PTAP OD,missing body tap
 lvs/mirror.short,SDK connectivity,reject
 lvs/mirror.body_error,SDK connectivity,reject
 lvs/mirror.gate_open,SDK connectivity,reject

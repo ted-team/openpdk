@@ -1,0 +1,61 @@
+nch:
+  min_l: 40
+  max_l: 100000
+  min_w: 100
+  max_w: 500000
+  ring_layer:
+    inner: {}
+    outer:
+      - NP-drawing
+pch:
+  min_l: 40
+  max_l: 100000
+  min_w: 100
+  max_w: 500000
+  ring_layer:
+    inner: {}
+    outer:
+      - NW-drawing
+      - PP-drawing
+nch_lvt:
+  min_l: 40
+  max_l: 100000
+  min_w: 100
+  max_w: 500000
+  ring_layer:
+    inner: {}
+    outer:
+      - NP-drawing
+      - LVT-drawing
+pch_lvt:
+  min_l: 40
+  max_l: 100000
+  min_w: 100
+  max_w: 500000
+  ring_layer:
+    inner: {}
+    outer:
+      - NW-drawing
+      - PP-drawing
+      - LVT-drawing
+nch_hvt:
+  min_l: 40
+  max_l: 100000
+  min_w: 100
+  max_w: 500000
+  ring_layer:
+    inner: {}
+    outer:
+      - NP-drawing
+      - HVT-drawing
+pch_hvt:
+  min_l: 40
+  max_l: 100000
+  min_w: 100
+  max_w: 500000
+  ring_layer:
+    inner: {}
+    outer:
+      - NW-drawing
+      - PP-drawing
+      - HVT-drawing

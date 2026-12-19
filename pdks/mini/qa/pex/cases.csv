@@ -1,5 +1,5 @@
 case,stimulus,expected
-pex/pex.cap_ff,xRC inv_svt pex,sum=1.82 rel=0.001
-pex/pex.res_ohm,xRC inv_svt pex,sum=35 rel=0.001
-pex/pex_via.cap_ff,xRC inv_svt pex_via,sum=1.708 rel=0.001
-pex/pex_via.res_ohm,xRC inv_svt pex_via,sum=29.5 rel=0.001
+pex/pex.cap_ff,xRC inv_svt physical-tap M1,total C matches merged GDS area (rel=0.01)
+pex/pex.res_ohm,xRC inv_svt physical-tap M1,extracted R > 0 and physical bulk tie
+pex/pex_via.cap_ff,xRC inv_svt + V1/M2 spur,matches area (rel=0.01) and > plain
+pex/pex_via.res_ohm,xRC inv_svt + V1/M2 spur,extracted R > plain

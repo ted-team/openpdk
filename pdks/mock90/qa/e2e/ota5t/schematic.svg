@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
-  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <!-- Created with matplotlib (https://matplotlib.org/) -->
 <svg height="576pt" version="1.1" viewBox="0 0 648 576" width="648pt" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
  <metadata>
@@ -45,6 +43,7 @@ z
     </defs>
     <g clip-path="url(#pf7306ebcd2)">
      <use style="fill:#68c8ee;stroke:#68c8ee;" x="198" xlink:href="#maa13cdf9cb" y="207"/>
+     <use style="fill:#68c8ee;stroke:#68c8ee;" x="198" xlink:href="#maa13cdf9cb" y="189"/>
     </g>
    </g>
    <g id="PathCollection_2">
@@ -148,8 +147,8 @@ L 288 450
    <g id="line2d_4">
     <path clip-path="url(#pf7306ebcd2)" d="M 162 126 
 L 135 126 
-L 135 207 
-L 198 207 
+L 135 189 
+L 198 189 
 " style="fill:none;stroke:#68c8ee;stroke-linecap:round;stroke-width:2;"/>
    </g>
    <g id="line2d_5">
@@ -480,31 +479,31 @@ L 333 454.68
     <text style="fill:#ffffff;font-family:DejaVu Sans;font-size:11px;font-stretch:normal;font-style:normal;font-weight:bold;text-anchor:middle;" transform="rotate(-0, 225, 268.535312)" x="225" y="268.535312">M1</text>
    </g>
    <g id="text_2">
-    <text style="fill:#aec3d6;font-family:DejaVu Sans;font-size:9px;font-stretch:normal;font-style:normal;font-weight:normal;text-anchor:middle;" transform="rotate(-0, 232.2, 312.983437)" x="232.2" y="312.983437">2/0.4</text>
+    <text style="fill:#aec3d6;font-family:DejaVu Sans;font-size:9px;font-stretch:normal;font-style:normal;font-weight:normal;text-anchor:middle;" transform="rotate(-0, 232.2, 312.983437)" x="232.2" y="312.983437">6.4/0.54</text>
    </g>
    <g id="text_3">
     <text style="fill:#ffffff;font-family:DejaVu Sans;font-size:11px;font-stretch:normal;font-style:normal;font-weight:bold;text-anchor:middle;" transform="rotate(-0, 423, 268.535312)" x="423" y="268.535312">M2</text>
    </g>
    <g id="text_4">
-    <text style="fill:#aec3d6;font-family:DejaVu Sans;font-size:9px;font-stretch:normal;font-style:normal;font-weight:normal;text-anchor:middle;" transform="rotate(-0, 415.8, 312.983437)" x="415.8" y="312.983437">2/0.4</text>
+    <text style="fill:#aec3d6;font-family:DejaVu Sans;font-size:9px;font-stretch:normal;font-style:normal;font-weight:normal;text-anchor:middle;" transform="rotate(-0, 415.8, 312.983437)" x="415.8" y="312.983437">6.4/0.54</text>
    </g>
    <g id="text_5">
     <text style="fill:#ffffff;font-family:DejaVu Sans;font-size:11px;font-stretch:normal;font-style:normal;font-weight:bold;text-anchor:middle;" transform="rotate(-0, 225, 106.535312)" x="225" y="106.535312">M3</text>
    </g>
    <g id="text_6">
-    <text style="fill:#aec3d6;font-family:DejaVu Sans;font-size:9px;font-stretch:normal;font-style:normal;font-weight:normal;text-anchor:middle;" transform="rotate(-0, 232.2, 150.983437)" x="232.2" y="150.983437">4/0.4</text>
+    <text style="fill:#aec3d6;font-family:DejaVu Sans;font-size:9px;font-stretch:normal;font-style:normal;font-weight:normal;text-anchor:middle;" transform="rotate(-0, 232.2, 150.983437)" x="232.2" y="150.983437">4.4/0.54</text>
    </g>
    <g id="text_7">
     <text style="fill:#ffffff;font-family:DejaVu Sans;font-size:11px;font-stretch:normal;font-style:normal;font-weight:bold;text-anchor:middle;" transform="rotate(-0, 477, 106.535312)" x="477" y="106.535312">M4</text>
    </g>
    <g id="text_8">
-    <text style="fill:#aec3d6;font-family:DejaVu Sans;font-size:9px;font-stretch:normal;font-style:normal;font-weight:normal;text-anchor:middle;" transform="rotate(-0, 484.2, 150.983437)" x="484.2" y="150.983437">4/0.4</text>
+    <text style="fill:#aec3d6;font-family:DejaVu Sans;font-size:9px;font-stretch:normal;font-style:normal;font-weight:normal;text-anchor:middle;" transform="rotate(-0, 484.2, 150.983437)" x="484.2" y="150.983437">4.4/0.54</text>
    </g>
    <g id="text_9">
     <text style="fill:#ffffff;font-family:DejaVu Sans;font-size:11px;font-stretch:normal;font-style:normal;font-weight:bold;text-anchor:middle;" transform="rotate(-0, 351, 430.535313)" x="351" y="430.535313">M5</text>
    </g>
    <g id="text_10">
-    <text style="fill:#aec3d6;font-family:DejaVu Sans;font-size:9px;font-stretch:normal;font-style:normal;font-weight:normal;text-anchor:middle;" transform="rotate(-0, 358.2, 474.983437)" x="358.2" y="474.983437">2/0.4</text>
+    <text style="fill:#aec3d6;font-family:DejaVu Sans;font-size:9px;font-stretch:normal;font-style:normal;font-weight:normal;text-anchor:middle;" transform="rotate(-0, 358.2, 474.983437)" x="358.2" y="474.983437">4.8/0.54</text>
    </g>
    <g id="text_11">
     <text style="fill:#fbc37b;font-family:DejaVu Sans;font-size:11px;font-stretch:normal;font-style:normal;font-weight:bold;text-anchor:middle;" transform="rotate(-0, 52.56, 291.035312)" x="52.56" y="291.035312">inp</text>

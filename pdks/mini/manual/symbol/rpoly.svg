@@ -6,7 +6,7 @@
 <text x="365" y="126" font-size="16">A · B</text>
 <path d="M365 149h260" stroke="#bacfdf"/>
 <text x="365" y="181" font-size="16">CDF defaults</text>
-<text x="365" y="211" font-size="18">w = 1 µm     l = 4 µm</text>
+<text x="365" y="211" font-size="15">w=1u   l=4u   m=1</text>
 <polyline points="175,50 175,87.5 150,100 200,125 150,150 200,175 150,200 175,212.5 175,250" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
 <circle cx="175" cy="50" r="6" fill="#087c80"/>
 <text x="175" y="32" text-anchor="middle" font-size="18">A</text>

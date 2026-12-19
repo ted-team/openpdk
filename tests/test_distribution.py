@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -18,13 +19,30 @@ class DistributionTests(unittest.TestCase):
         self.tree = self.base / "installed"
         self.assertEqual(dist.install(self.archive, self.tree), self.result)
 
+    def test_bundled_licenses(self):
+        for name in ("mini", "mock180", "mock130", "mock90", "mock65", "mock40", "mock28"):
+            pdk = self.root / "pdks" / name
+            # The standalone mini archive contains no other nodes.
+            if name != "mini" and not pdk.exists():
+                continue
+            with self.subTest(pdk=name):
+                data = json.loads((pdk / "provenance.json").read_text())
+                self.assertEqual(data["pdk"], name)
+                self.assertEqual(data["license"], "MIT")
+                self.assertEqual(
+                    data["definition_sha256"],
+                    hashlib.sha256((pdk / "pdk.json").read_bytes()).hexdigest(),
+                )
+
     def test_reproducible(self):
         self.assertEqual(self.result["license"], "MIT")
         self.assertTrue((self.tree / dist.SCRIPT).stat().st_mode & 0o111)
         self.assertFalse((self.tree / "pdks/mini/verified").exists())
-        self.assertFalse((self.tree / "pdks/mini/mini/tech.db").exists())
-        self.assertTrue((self.tree / "pdks/mini/mini/libInit.il").is_file())
-        self.assertTrue((self.tree / "pdks/mini/skill/pcell/mom.il").is_file())
+        self.assertFalse((self.tree / "pdks/mini/oa/mini/tech.db").exists())
+        self.assertTrue((self.tree / "pdks/mini/oa/mini/libInit.il").is_file())
+        self.assertTrue((self.tree / "pdks/mini/oa/skill/pcell/mom.il").is_file())
+        self.assertTrue((self.tree / "pdks/mini/ted/mini.yaml").is_file())
+        self.assertTrue((self.tree / "pdks/mini/ted/tpdk.json").is_file())
         for name in (
             "run.py",
             "model/tt.scs",
@@ -69,6 +87,12 @@ class DistributionTests(unittest.TestCase):
         obj["definition_sha256"] = dist.sha256(src.read_bytes()).hexdigest()
         policy.write_text(json.dumps(obj))
         reject()
+
+    def test_rogue_top_level_oa_file_rejected(self):
+        rogue = self.tree / "pdks/mini/oa/rogue.il"
+        rogue.write_text(";; unreviewed\n")
+        with self.assertRaisesRegex(ValueError, "unreviewed input"):
+            dist.package(self.tree, self.tree / "pdks/mini", self.archive)
 
     def test_invalid_package_does_not_write(self):
         invalid = self.base / "invalid.zip"

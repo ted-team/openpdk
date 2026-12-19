@@ -80,10 +80,17 @@ class CharacterizationTests(unittest.TestCase):
         self.assertGreater(report["pch"]["ff"]["ion_A"], report["pch"]["ss"]["ion_A"])
         self.assertAlmostEqual(report["mom"]["tt"]["cap_l4_m4_fF"], 2.16, delta=2.16e-5)
         self.assertAlmostEqual(report["rpoly"]["tt"]["sheet_ohm"], 100)
+        self.assertAlmostEqual(report["rpoly"]["tt"]["r_l4_w1_m2_ohm"], 200)
         self.assertIsNone(curves["nch"]["tt"]["idvg"][0]["gm_id_per_V"])
         for filename, before, after, reason in [
             ("tt.sp", "u0=447.45", "u0=400", "Ion"),
-            ("tt.scs", "r=100*l/w", "r=90*l/w", "ohm"),
+            ("tt.scs", "r=(100*l/w)", "r=(90*l/w)", "ohm"),
+            (
+                "tt.scs",
+                "parameters w=1u l=4u\nRpoly (a b) resistor r=(100*l/w)",
+                "parameters w=1u l=4u m=1\nRpoly (a b) resistor r=(100*l/w)/m",
+                "ohm",
+            ),
             ("tt.scs", "nfinger-1", "nfinger+1", "fF"),
         ]:
             with self.subTest(before=before):

@@ -43,12 +43,12 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(before, contents())
 
     def test_kit_drift(self):
-        (self.pdk / "models/spectre/tt.sp").write_text("wrong")
+        (self.pdk / "oa/models/spectre/tt.sp").write_text("wrong")
         with self.assertRaisesRegex(ValueError, "tt.sp"):
             example.reproduce(self.pdk, False)
 
     def test_native_gate_binding(self):
-        native = self.pdk / "mini/tech.db"
+        native = self.pdk / "oa/mini/tech.db"
         native.write_bytes(b"initial")
 
         def inputs(portable=False):
@@ -62,31 +62,34 @@ class ExampleTests(unittest.TestCase):
         native.write_bytes(b"changed")
         self.assertNotEqual(full, inputs())
         self.assertEqual(portable, inputs(True))
-        (self.pdk / "skill/pcell/mom.il").write_text("changed")
+        (self.pdk / "oa/skill/pcell/mom.il").write_text("changed")
         self.assertNotEqual(portable, inputs(True))
 
     def test_delivery(self):
         target = example.deliver(self.pdk, False)
-        self.assertEqual((target / "cds.lib").read_text(), "DEFINE mini ./mini\n")
-        self.assertEqual(len(list((target / "skill/pcell").glob("*.il"))), 8)
+        self.assertEqual((target / "oa/cds.lib").read_text(), "DEFINE mini ./mini\n")
+        self.assertEqual(len(list((target / "oa/skill/pcell").glob("*.il"))), 8)
         for name in ("nch", "mom"):
             for category in ("pcell", "cdf", "symbol"):
-                key = f"skill/{category}/{name}.il"
-                self.assertIn(key, (target / "skill/build.il").read_text())
+                key = f"oa/skill/{category}/{name}.il"
+                self.assertIn(f"skill/{category}/{name}.il", (target / "oa/skill/build.il").read_text())
                 self.assertEqual(
                     (target / key).read_bytes(), (self.pdk / key).read_bytes()
                 )
-        self.assertIn('include "tt.sp"', (target / "models/spectre/tt.scs").read_text())
-        self.assertTrue((target / "models/spectre/tt.sp").is_file())
-        self.assertFalse((target / "views.txt").exists())
-        self.assertFalse((target / "mini/tech.db").exists())
+        self.assertIn('include "tt.sp"', (target / "oa/models/spectre/tt.scs").read_text())
+        self.assertTrue((target / "oa/models/spectre/tt.sp").is_file())
+        self.assertTrue((target / "ted/mini.yaml").is_file())
+        self.assertTrue((target / "ted/tpdk.json").is_file())
+        self.assertFalse((target / "oa/views.txt").exists())
+        self.assertFalse((target / "oa/mini/tech.db").exists())
 
     def test_delivery_drift(self):
         for path in (
-            "skill/pcell/mom.il",
-            "Calibre/lvs/mini.lvs",
-            "mini/libInit.il",
-            "mapfile",
+            "oa/skill/pcell/mom.il",
+            "oa/Calibre/lvs/mini.lvs",
+            "oa/mini/libInit.il",
+            "oa/mapfile",
+            "ted/tpdk.json",
         ):
             f = self.pdk / path
             old = f.read_bytes()

@@ -1,16 +1,32 @@
-"""Cadence library distribution layout, independent of the test workspace."""
+"""Multi-format PDK distribution layout: oa/ (Cadence OA), ted/ (TED TPDK), qa/."""
 
-from . import ota, calibre, schematic, qa
+from . import calibre, ota, qa, schematic, ted_pdk
 
+OA_DIR = "oa"
+TED_DIR = "ted"
 ROOT_FILES = ("cds.lib", "display.drf", "techfile", "mapfile")
-MODULES = ("models", "skill", "Calibre", "qa")
+OA_MODULES = ("models", "skill", "Calibre")
+MODULES = (OA_DIR, TED_DIR, "qa")
+
+
+def oa_dir(pdk):
+    return pdk / OA_DIR
+
+
+def ted_dir(pdk):
+    return pdk / TED_DIR
 
 
 def inventory(pdk):
-    """Track portable runtime sources only. OA is a native, rebuildable output."""
-    files = [pdk / f for f in ROOT_FILES] + [pdk / pdk.name / "libInit.il"]
-    for name in MODULES:
-        files.extend((pdk / name).rglob("*"))
+    """Track portable runtime sources across oa/, ted/, and qa/. Compiled OA is rebuildable."""
+    oa = oa_dir(pdk)
+    files = [oa / f for f in ROOT_FILES] + [oa / pdk.name / "libInit.il"]
+    for name in OA_MODULES:
+        files.extend((oa / name).rglob("*"))
+    ted = ted_dir(pdk)
+    if ted.is_dir():
+        files.extend(ted.rglob("*"))
+    files.extend((pdk / "qa").rglob("*"))
     return {
         f.relative_to(pdk).as_posix(): f
         for f in files
@@ -29,28 +45,36 @@ def skill(path, category, name, code):
 def views(path, spec, lib):
     code = ' let((views)\n views=outfile("views.txt")\n'
     for name, kind in schematic.devices(spec):
-        cdf, symbol = schematic.symbol_parts(lib, name, kind)
+        cdf, symbol = schematic.symbol_parts(lib, name, kind, spec)
         code += skill(path, "cdf", name, "let((cdf)\n" + cdf + ")")
         code += skill(path, "symbol", name, "let((cv net fig label)\n" + symbol + ")")
     return code + " close(views)\n )\n"
 
 
 def finish(path, spec, lib):
-    (path / "cds.lib").write_text(f"DEFINE {lib} ./{lib}\n")
-    (path / lib).mkdir(exist_ok=True)
-    (path / lib / "libInit.il").write_text(
-        f'let((root)\n root=ddGetObj("{lib}")~>readPath\n'
-        ' drLoadDrf(strcat(root "/../display.drf") nil)\n)\n'
+    oa = oa_dir(path)
+    (oa / "cds.lib").write_text(f"DEFINE {lib} ./{lib}\n")
+    (oa / lib).mkdir(exist_ok=True)
+    (oa / lib / "libInit.il").write_text(
+        f'let((root cb drf)\n'
+        f' root=ddGetObj("{lib}")~>readPath\n'
+        ' cb=strcat(root "/../skill/callbacks.il")\n'
+        ' when(isFile(cb) load(cb))\n'
+        ' drf=strcat(root "/../display.drf")\n'
+        ' when(isCallable(\'drLoadDrf) && isFile(drf) drLoadDrf(drf nil))\n'
+        ')\n'
     )
-    (path / "tech.tf").rename(path / "techfile")
+    (oa / "tech.tf").rename(oa / "techfile")
     if spec["technology"]:
-        (path / "layermap").rename(path / "mapfile")
+        (oa / "layermap").rename(oa / "mapfile")
     for suffix, sim in [("scs", "spectre"), ("sp", "spectre")]:
-        for file in path.glob("*." + suffix):
-            dest = path / "models" / sim
+        for file in oa.glob("*." + suffix):
+            dest = oa / "models" / sim
             dest.mkdir(parents=True, exist_ok=True)
             file.rename(dest / file.name)
-    calibre.emit(path, spec, lib)
+    calibre.emit(oa, spec, lib)
+    if spec["technology"] and spec["schematic"]:
+        ted_pdk.emit(spec, lib, ted_dir(path), oa_rel="../oa")
     qa.emit(path, spec, lib)
 
 

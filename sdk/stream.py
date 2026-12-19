@@ -2,14 +2,16 @@
 from collections import Counter
 from pathlib import Path
 import subprocess
+from . import geom
 from .spec import check
-from .technology import placements, resolve
+from .technology import contact_vias, pin_label_layers, placements, resolve
 from .fixture import read_shapes
 from .rules import drc
 
 
 def reference(spec):
     t = spec["technology"]
+    m = geom.metrics(spec)
     result = {k: Counter() for k in spec["layers"]}
 
     def record(k, rect):
@@ -25,12 +27,35 @@ def reference(spec):
             for a, b, c, d in rows:
                 record(k, (a + x, b, c + x, d))
     via_layout = {k: [] for k in result}
-    for i, v in enumerate(resolve(spec)[1].values()):
-        for key, enc in [("cut", 0), ("bottom", v["lower"]), ("top", v["upper"])]:
-            h = v["width"] / 2 + enc
-            box = (-h, i * 10 - h, h, i * 10 + h)
-            record(v[key], box)
-            via_layout[v[key]].append(box)
+    cw, od_e, po_e, m1_e = m["ct_w"], m["od_enc_ct"], m["po_enc_ct"], m["m1_enc_ct"]
+    cvias = [name for name, _ in contact_vias(spec)]
+    all_vias = cvias + list(t["vias"])
+    _, resolved_vias = resolve(spec)
+    for i, name in enumerate(all_vias):
+        cx, cy = i * 6.0, -8.0
+        if name in ("M1_OD", "M1_PO", "M1_NW", "M1_SUB"):
+            bot = "PO" if name == "M1_PO" else "OD"
+            be = po_e if name == "M1_PO" else od_e
+            entries = [("CT", 0.0), (bot, be), ("M1", m1_e)]
+            if name == "M1_OD" and m["has_implants"]:
+                entries.append(("NP", be + m["np_enc_od"]))
+            elif name == "M1_NW":
+                entries.append(("NP", be + m["np_enc_od"]))
+                entries.append(("NW", max(be, m1_e) + m["nw_enc_od"]))
+            elif name == "M1_SUB":
+                entries.append(("PP", be + m["pp_enc_od"]))
+            for layer, enc in entries:
+                h = round(cw / 2.0 + enc, 9)
+                box = (round(cx - h, 9), round(cy - h, 9), round(cx + h, 9), round(cy + h, 9))
+                record(layer, box)
+                via_layout[layer].append(box)
+        else:
+            v = resolved_vias[name]
+            for key, enc in [("cut", 0.0), ("bottom", v["lower"]), ("top", v["upper"])]:
+                h = round(v["width"] / 2.0 + enc, 9)
+                box = (round(cx - h, 9), round(cy - h, 9), round(cx + h, 9), round(cy + h, 9))
+                record(v[key], box)
+                via_layout[v[key]].append(box)
     drc(spec, via_layout)
     return result
 
@@ -45,10 +70,17 @@ def compare_gds(path, spec, expected):
     tops = layout.top_cells()
     check(len(tops) == 1 and tops[0].name == "stream_check", "unexpected GDS root")
     mapping = {tuple(v[:2]): k for k, v in t["display"].items()}
+    pl_pairs = {
+        (t["display"][k][0], dt)
+        for k in pin_label_layers(spec)
+        for dt in (1, 2)
+    }
     actual = {k: Counter() for k in expected}
     for idx in layout.layer_indexes():
         info = layout.get_info(idx)
         key = (info.layer, info.datatype)
+        if key in pl_pairs:
+            continue
         check(key in mapping, f"{path} unmapped GDS layer {key}")
         for poly in db.Region(tops[0].begin_shapes_rec(idx)).each():
             check(poly.is_box(), f"{path} non-rectangular geometry")

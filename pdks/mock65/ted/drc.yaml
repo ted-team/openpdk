@@ -1,0 +1,14 @@
+grid_size: 5
+gds_precision: 1000
+tap:
+  np_margin: 70
+  pp_margin: 70
+rpoly:
+  network:
+    fused_layer:
+      - RES
+fin:
+  enable_fin_alignment: false
+  auto_add_text: false
+  fin_pitch: 0
+  fin_width: 0

@@ -1,0 +1,23 @@
+layer_name: V2
+layer_purpose: drawing
+layer: 13
+datatype: 0
+min_width: 70
+max_width: 70
+min_spacing: 90
+min_spacing_to: null
+min_area: 4900
+en:
+  M2-drawing:
+    - - 20
+      - 20
+  M3-drawing:
+    - - 20
+      - 20
+en_to: null
+spacing_table_size: []
+spacing_table_parallel: []
+max_current_density: null
+thick_metal: false
+r0: null
+c0: null

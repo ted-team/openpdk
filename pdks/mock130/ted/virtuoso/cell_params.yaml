@@ -1,0 +1,21 @@
+Mosfet:
+  map:
+    l: l
+    w: w
+    fw: wf
+    nf: nf
+    m: m
+  default: null
+Resistor:
+  map:
+    l: l
+    w: w
+    m: m
+  default: null
+Momcap:
+  map:
+    finger_l: l
+    finger_num: m
+    bottom_layer: botLayer
+    top_layer: topLayer
+  default: null

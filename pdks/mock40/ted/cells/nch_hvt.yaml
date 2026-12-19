@@ -1,0 +1,34 @@
+view:
+  - auCdl
+  - auLvs
+  - layout
+  - spectre
+  - symbol
+category: Mosfets
+model_map:
+  nch_hvt:
+    lvs: nch_hvt
+    sim: nch_hvt
+cdf_map: null
+initial:
+  lvs: m
+  spectre: m
+  hspice: m
+  hsim: m
+module_name: NMOS
+terminal_map:
+  D: D
+  G: G
+  S: S
+  B: B
+sim_to_cdf_map:
+  l: l
+  w: w
+  nf: nf
+  m: m
+lvs_to_cdf_map:
+  l: l
+  w: w
+  m: m
+nf_even: false
+finger_num_even: null

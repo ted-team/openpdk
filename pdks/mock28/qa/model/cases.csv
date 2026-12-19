@@ -42,8 +42,8 @@ model/rpoly.ff.spectre,model/ff.scs,360 ohm rel=1e-5 abs=3e-12
 model/rpoly.ss.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
 model/rpoly.ss.spectre,model/ss.scs,440 ohm rel=1e-5 abs=3e-12
 model/mom.tt.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
-model/mom.tt.spectre,model/tt.scs,2.16 fF rel=1e-5 abs=3e-12
+model/mom.tt.spectre,model/tt.scs,2.34 fF rel=1e-5 abs=3e-12
 model/mom.ff.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
-model/mom.ff.spectre,model/ff.scs,2.16 fF rel=1e-5 abs=3e-12
+model/mom.ff.spectre,model/ff.scs,2.34 fF rel=1e-5 abs=3e-12
 model/mom.ss.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
-model/mom.ss.spectre,model/ss.scs,2.16 fF rel=1e-5 abs=3e-12
+model/mom.ss.spectre,model/ss.scs,2.34 fF rel=1e-5 abs=3e-12

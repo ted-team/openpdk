@@ -1,0 +1,17 @@
+layer_name: NP
+layer_purpose: drawing
+layer: 6
+datatype: 0
+min_width: 320
+max_width: null
+min_spacing: null
+min_spacing_to: null
+min_area: 102400
+en: null
+en_to: null
+spacing_table_size: []
+spacing_table_parallel: []
+max_current_density: null
+thick_metal: false
+r0: null
+c0: null

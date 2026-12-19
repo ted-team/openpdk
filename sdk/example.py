@@ -54,8 +54,9 @@ def rebuild(pdk, work):
 
 def oa(target, spec):
     lib = target.name
-    (target / "load.il").write_text('load("skill/build.il")\nexit()\n')
-    with (target / "console.log").open("w") as f:
+    oa_root = delivery.oa_dir(target)
+    (oa_root / "load.il").write_text('load("skill/build.il")\nexit()\n')
+    with (oa_root / "console.log").open("w") as f:
         subprocess.run(
             [
                 "virtuoso",
@@ -66,21 +67,21 @@ def oa(target, spec):
                 "-log",
                 "oa.log",
             ],
-            cwd=target,
+            cwd=oa_root,
             stdout=f,
             stderr=subprocess.STDOUT,
             timeout=180,
             check=True,
         )
-    log = (target / "oa.log").read_text()
-    check("BUILD_OK" in log and "*Error*" not in log, "see " + str(target / "oa.log"))
+    log = (oa_root / "oa.log").read_text()
+    check("BUILD_OK" in log and "*Error*" not in log, "see " + str(oa_root / "oa.log"))
     check(
-        {d.name for d in (target / lib).iterdir() if (d / "layout").is_dir()}
+        {d.name for d in (oa_root / lib).iterdir() if (d / "layout").is_dir()}
         == set(dict(schematic.devices(spec))),
         "unexpected OA layout inventory",
     )
-    count = netlist.validate_views(spec, target / "views.txt")
-    print("OA", target, "symbol/stop views", count)
+    count = netlist.validate_views(spec, oa_root / "views.txt")
+    print("OA", oa_root, "symbol/stop views", count)
     return count
 
 
@@ -94,14 +95,14 @@ def reproduce(pdk, with_oa):
 
 
 def deliver(pdk, with_oa):
-    """Export the usable library tree separately from any EDA scratch files."""
+    """Export the usable library tree (oa/, ted/, qa/) separately from any EDA scratch files."""
     spec = load(pdk / "requests")
     check(
         spec["technology"] and spec["schematic"],
         "delivery requires technology and schematic modules",
     )
     check(
-        pdk.name not in (*delivery.MODULES, *delivery.ROOT_FILES),
+        pdk.name not in delivery.MODULES,
         "library name conflicts with delivery directory",
     )
     work = Path(tempfile.mkdtemp(prefix="export-", dir=location(pdk, "delivery")))
@@ -113,12 +114,17 @@ def deliver(pdk, with_oa):
     files = delivery.inventory(stage)
     if with_oa:
         for rel in delivery.native_files(spec):
-            key = pdk.name + "/" + rel
+            key = f"{delivery.OA_DIR}/{pdk.name}/{rel}"
             files[key] = stage / key
     for key, source in files.items():
         dest = target / key
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, dest)
+    if (target / delivery.TED_DIR).is_dir():
+        from . import ted_pdk
+
+        ted_errs = ted_pdk.audit(target / delivery.TED_DIR, spec, pdk.name)
+        check(not ted_errs, "TED delivery audit failed: " + "; ".join(ted_errs))
     if with_oa:
         verify_native(target, spec, work / "reopen")
     print(target)
@@ -126,19 +132,22 @@ def deliver(pdk, with_oa):
 
 
 def verify_native(pdk, spec, work):
-    """Reopen a relocated, clean copy through cds.lib with no build session state."""
+    """Reopen a relocated, clean copy through oa/cds.lib with no build session state."""
     from . import qa
 
     work.mkdir(parents=True)
     root = work / "pdk"
     lib = pdk.name
+    oa_src = delivery.oa_dir(pdk)
     (root / lib).mkdir(parents=True)
-    for key in ("cds.lib", "display.drf"):
-        shutil.copyfile(pdk / key, root / key)
+    for key in ("cds.lib", "display.drf", "skill/callbacks.il"):
+        dest = root / key
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(oa_src / key, dest)
     for key in ("libInit.il", *delivery.native_files(spec)):
         dest = root / lib / key
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(pdk / lib / key, dest)
+        shutil.copyfile(oa_src / lib / key, dest)
     (work / (lib + "_qa")).mkdir()
     cds = subprocess.check_output(["cds_root", "virtuoso"], text=True).strip()
     shutil.copyfile(pdk / "qa/design/fixtures.il", work / "fixtures.il")

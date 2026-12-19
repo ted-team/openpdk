@@ -1,0 +1,88 @@
+file:
+  root: "${PDKS_FOLDER}/mock130"
+  spectre_model: "${PDKS_FOLDER}/mock130/models/toplevel.scs"
+  hspice_model: ""
+  layermap: "${PDKS_FOLDER}/mock130/foundry/mock130.layermap"
+  tf: "${PDKS_FOLDER}/mock130/foundry/techfile"
+  pcell: "${PDKS_FOLDER}/mock130/../oa/mock130"
+  display: "${PDKS_FOLDER}/mock130/foundry/display.drf"
+  cds_lib: "${PDKS_FOLDER}/mock130/foundry/cds.lib"
+  pv:
+    config: {}
+    lvs_rule: "${PDKS_FOLDER}/mock130/calibre/mock130.lvs"
+    drc_rule: "${PDKS_FOLDER}/mock130/calibre/mock130.drc"
+    pex_rule: "${PDKS_FOLDER}/mock130/calibre/mock130.pex"
+    subckts: "${PDKS_FOLDER}/mock130/calibre/devices.cdl"
+foundry: OPEN
+device_arch: planar
+library: mock130
+toolchain: calibre
+metal_num: 4
+corners:
+  - tt
+corner_map:
+  tt:
+    - tt
+  ff:
+    - ff
+  ss:
+    - ss
+settings:
+  global_supplies: false
+layer_map:
+  PO: PO
+  PO-pin: PO-pin
+  PO-label: PO-label
+  OD: OD
+  TAP: OD
+  NW: NW
+  TEXT: M1-label
+  M1: M1
+  M1-pin: M1-pin
+  M1-label: M1-label
+  M2: M2
+  M2-pin: M2-pin
+  M2-label: M2-label
+  M3: M3
+  M3-pin: M3-pin
+  M3-label: M3-label
+  M4: M4
+  M4-pin: M4-pin
+  M4-label: M4-label
+  CO: CT
+  VIA1: V1
+  VIA2: V2
+  VIA3: V3
+  NP: NP
+  PP: PP
+  RPDMY: RES
+  RPO: RES
+  VTL_N: LVT
+  VTL_P: LVT
+  VTH_N: HVT
+  VTH_P: HVT
+  MOMDMY: MOM
+cell_map:
+  nch: nch
+  nch_svt: nch
+  pch: pch
+  pch_svt: pch
+  nch_lvt: nch_lvt
+  pch_lvt: pch_lvt
+  nch_hvt: nch_hvt
+  pch_hvt: pch_hvt
+  rpoly: rpoly
+  rppo: rpoly
+  mom: mom
+  momcap: mom
+model_map:
+  nch: nch
+  pch: pch
+  nch_lvt: nch_lvt
+  pch_lvt: pch_lvt
+  nch_hvt: nch_hvt
+  pch_hvt: pch_hvt
+  rpoly: rpoly
+  rppo: rpoly
+  mom: mom
+  momcap: mom

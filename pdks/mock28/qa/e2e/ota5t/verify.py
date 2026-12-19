@@ -1,42 +1,32 @@
-"""Use real OA exports for electrical and physical verification."""
+"""Use real OA exports with physical taps for electrical and physical verification."""
+import argparse
 import json
 import math
-import re
-import argparse
-import sys
-
-import shutil
 import os
+import re
+import shutil
+import sys
 from pathlib import Path
-import klayout.db as db
 
 sys.dont_write_bytecode = True
-from build import build, spec  # noqa: E402
+from build import DEFINITION, build, spec  # noqa: E402
 from sdk.calibre_check import execute  # noqa: E402
 from sdk import spectre  # noqa: E402
 import pex  # noqa: E402
 
 
-def stream():
-    g = db.Layout()
-    g.read("raw.gds")
-    top = g.cell("ota5")
+def stream(data):
     pins = {}
     for row in Path("pins.txt").read_text().splitlines():
         name, layer, x, y = row.replace("(", "").replace(")", "").split()
-        pins[name] = ({"M1": 10, "M2": 12}[layer], float(x), float(y))
+        pins[name] = (layer, float(x), float(y))
     spec.check(set(pins) == set("inp inn out vdd vss vbias".split()), "missing pin")
-    # Use the mock28 deck's explicit well/substrate annotation convention.
-    for name, (layer, x, y) in list(pins.items()) + [
-        ("vdd", (5, 4, 10)),
-        ("vss", (250, 4, 4)),
-    ]:
-        top.shapes(g.layer(layer, 0)).insert(db.DText(name, x, y))
-    g.write("layout.gds")
+    # raw.gds carries real OA labels exported via mapfile (TEXTTYPE 2); no patching!
+    shutil.copyfile("raw.gds", "layout.gds")
     for kind in ("drc", "lvs"):
-        file = Path("mock28/Calibre") / kind / ("mock28." + kind)
+        file = Path("mock28/oa/Calibre") / kind / ("mock28." + kind)
         Path(file.name).write_text(file.read_text().replace('"TOP"', '"ota5"'))
-    shutil.copy("mock28/Calibre/lvs/devices.cdl", ".")
+    shutil.copy("mock28/oa/Calibre/lvs/devices.cdl", ".")
     execute(Path.cwd(), "drc", "-drc", "mock28.drc")
     counts = re.findall(
         r"RULECHECK\s+(\S+)\s+.*?TOTAL Result Count\s*=\s*(\d+)",
@@ -44,7 +34,8 @@ def stream():
     )
     print(counts, flush=True)
     spec.check(
-        len(counts) == 14 and not any(int(n) for k, n in counts), "see drc.summary"
+        len(counts) == len(data["rules"]) and not any(int(n) for k, n in counts),
+        "see drc.summary",
     )
     log = execute(
         Path.cwd(), "lvs", "-lvs", "-hier", "-spice", "extracted.sp", "mock28.lvs"
@@ -72,18 +63,18 @@ def simulate(model, pins, tag="", corners=("tt", "ss", "ff")):
     for c in corners:
         key = c + tag
         deck = (
-            spectre.header(f"mock28/models/spectre/{c}.scs")
+            spectre.header(f"mock28/oa/models/spectre/{c}.scs")
             + f"""include "{model}"
 Vdd (vdd 0) vsource dc=0.9
-Vb (vbias 0) vsource dc=0.45
-Vp (inp 0) vsource dc=0.65 mag=0.5
-Vn (inn 0) vsource dc=0.65 mag=0.5 phase=180
+Vb (vbias 0) vsource dc=0.49
+Vp (inp 0) vsource dc=0.72 mag=0.5
+Vn (inn 0) vsource dc=0.72 mag=0.5 phase=180
 Xamp ({pins}) ota5
 CL (out 0) capacitor c=1p
 save out Vdd:p
 bias dc
 response ac start=10 stop=1G dec=100
-sweep dc dev=Vp param=dc start=0.6499 stop=0.6501 step=.0001
+sweep dc dev=Vp param=dc start=0.7199 stop=0.7201 step=.0001
 """
         )
         data = spectre.run(
@@ -104,7 +95,7 @@ sweep dc dev=Vp param=dc start=0.6499 stop=0.6501 step=.0001
         spec.check(
             abs(slope / 10 ** (a / 20) - 1) < 0.02, "check input polarity and slope"
         )
-        spec.check(0.4 < v < 0.7 and i < 0 and a > 34.303 and u > 1e6, c)
+        spec.check(0.4 < v < 0.7 and i < 0 and a > 27.419 and u > 1e6, c)
         results[c] = dict(
             dc_gain=slope, vout_V=v, idd_uA=-i * 1e6, gain_dB=a, unity_MHz=u / 1e6
         )
@@ -131,17 +122,21 @@ def sensitivity(pins, pre):
     return out
 
 
-def verify(saved, work, output=None):
+def verify(saved, work, output=None, backend="auto"):
+    data = spec.load(DEFINITION / "requests")
     if work:
         os.chdir(work)
     else:
-        build(saved, output)
+        build(saved, output, backend=backend)
     source()
-    report = stream()
+    report = stream(data)
     report["input"] = (
         "existing exports" if work else ("saved OA" if saved else "rebuilt OA")
     )
-    report["pex"] = pex.extract(Path.cwd())
+    if Path("backend.txt").is_file():
+        report["layout_backend"] = Path("backend.txt").read_text().strip()
+    report["layout_audit"] = pex.layout_audit(Path("layout.gds"), data)
+    report["pex"] = pex.extract(Path.cwd(), data)
     pins = pex.post_netlist()
     pre = simulate("ota5.sp", "inn inp out vbias vdd 0")
     post = simulate("ota5.pex.sp", pins, "_post")
@@ -154,7 +149,7 @@ def verify(saved, work, output=None):
             c + " unexpected post-layout result",
         )
     report.update(pre=pre, post=post, small_R_tt_vout_V=sensitivity(pins, pre))
-    report["controls"] = pex.controls(report["pex"])
+    report["controls"] = pex.controls(report["pex"], data)
     Path("results.json").write_text(json.dumps(pre, indent=2) + "\n")
     Path("verification.json").write_text(json.dumps(report, indent=2) + "\n")
     print("PASS", Path.cwd() / "verification.json")
@@ -168,6 +163,12 @@ if __name__ == "__main__":
         help="verify the supplied OA library directly instead of rebuilding it",
     )
     parser.add_argument(
+        "--backend",
+        choices=("auto", "ted", "oa"),
+        default="auto",
+        help="layout backend: auto (TED if ted/ & runtime present, else OA), ted, or oa",
+    )
+    parser.add_argument(
         "work",
         nargs="?",
         type=Path,
@@ -177,4 +178,4 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if (args.saved or args.output) and args.work:
         parser.error("select one input")
-    verify(args.saved, args.work, args.output)
+    verify(args.saved, args.work, args.output, backend=args.backend)

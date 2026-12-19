@@ -33,7 +33,8 @@ class ConsistencyTests(unittest.TestCase):
 
     def test_injected_drift(self):
         for file, old, new, scope, key in [
-            ("build.il", "(w 1.0)", "(w 1.1)", "nch", "pcell"),
+            ("build.il", '(w "1u")', '(w "1.1u")', "nch", "pcell"),
+            ("callbacks.il", "opdkMosCB", "opdkBrokenCB", "@pdk", "inventory"),
             ("build.il", '?defValue "1u"', '?defValue "1"', "nch", "cdf"),
             ("build.il", 'dbMakeNet(cv "G")', 'dbMakeNet(cv "D")', "nch", "symbol"),
             ("build.il", "(D G S B)", "(S G D B)", "nch", "views"),

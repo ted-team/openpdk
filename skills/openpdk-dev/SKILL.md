@@ -40,7 +40,7 @@ description: 在 OpenPDK SDK 项目中根据需求新增或修改 PDK 器件、O
 
 开发前运行 `python3 -m sdk audit mini --missing`，用 `coverage mini --device mom --json` 核对器件定义、资料与实测状态，按目标库和器件替换。新增器件同步更新 consistency.definitions、静态判据与 gate.expected_rectangles。开发后检查 `consistency mini`、`coverage mini --drc`。实测证据过期须重新验收，untested 不算通过。
 
-增加端子时更新 expected_pins 和三阶段 OA 读回。需要电气表征时读 docs/characterization.md，运行 `python3 -m sdk characterize mini`。跨库设计参考 sdk/mirror.py 和 docs/connectivity.md，验证连通图的错接反例与提取前后性能。MOS B 使用逻辑接入标记，不能推断真实体接触已经形成。
+增加端子时更新 expected_pins 和三阶段 OA 读回。需要电气表征时读 docs/characterization.md，运行 `python3 -m sdk characterize mini`。跨库设计参考 sdk/mirror.py 和 docs/connectivity.md，验证多指晶体管与实体 PTAP 衬底接触的连通图反例与提取前后性能。
 
 mini 的源码包及验收重建见 docs/distribution.md。新增文件或修改工艺请求须核对来源与许可后更新分发清单及策略摘要。其他节点不得沿用 mini 授权。不得将第三方库、私有数据或运行日志打入源码包。
 
@@ -59,4 +59,4 @@ mini 的源码包及验收重建见 docs/distribution.md。新增文件或修改
 
 ## Calibre 规则交付
 
-维护 sdk/calibre.py 中的 SVRF 生成逻辑。按节点导出 Calibre/drc、Calibre/lvs、Calibre/rcx，LVS 配套原语声明。用 `python3 -m sdk calibre mini --top inv_svt` 检查生成结果。改动层号、器件或规则时同步更新交付树、门禁探针、文档和来源清单。用完整 gate 检查 Calibre 结果。复用同一输入的既有测试目录时用 calibre mini --verify 指向 work 目录，核对 DRC 违规及限值、LVS 正反例、xRC 金属和过孔的数值。分别说明端口标注、虚拟电源、适用的提取模型和缺失的签核能力。
+维护 sdk/calibre.py 中的 SVRF 生成逻辑。按节点导出 Calibre/drc、Calibre/lvs、Calibre/rcx，LVS 配套原语声明。用 `python3 -m sdk calibre mini --top inv_svt` 检查生成结果。改动层号、器件或规则时同步更新交付树、门禁探针、文档和来源清单。用完整 gate 检查 Calibre 结果。复用同一输入的既有测试目录时用 calibre mini --verify 指向 work 目录，核对 DRC 违规及限值、物理衬底 LVS 正反例（含缺失衬底接触反例）、xRC 物理体端直流通路及金属/过孔电容电阻增量。分别说明原生端口标注、实体衬底连接、适用的提取模型和缺失的签核能力。

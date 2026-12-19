@@ -59,26 +59,26 @@ class DisplayTests(unittest.TestCase):
             folder = Path(tmp)
             self.assertEqual(
                 (folder / "display.drf").read_bytes(),
-                (MINI / "display.drf").read_bytes(),
+                (MINI / "oa/display.drf").read_bytes(),
             )
             self.assertIn(
                 (folder / "techDisplays.tf").read_bytes(),
-                (MINI / "techfile").read_bytes(),
+                (MINI / "oa/techfile").read_bytes(),
             )
             self.assertEqual(
                 (folder / "preview.svg").read_bytes(),
                 (MINI / "manual/display.svg").read_bytes(),
             )
             rows = json.loads((folder / "display.json").read_text())["entries"]
-            self.assertEqual(len({r["packet"] for r in rows}), 12)
+            self.assertEqual(len({r["packet"] for r in rows}), 27)
             self.assertEqual(
-                [r["fill"] for r in rows if r["role"] == "metal"],
-                ["hatch", "backhatch", "cross"],
+                [r["fill"] for r in rows if r["role"] == "metal" and r["purpose"] == "drawing"],
+                ["hatch", "backhatch", "hatch", "backhatch"],
             )
             for r in rows:
                 self.assertIn(
                     'drGetPacket("display" "' + r["packet"] + '")',
-                    (MINI / "skill/build.il").read_text(),
+                    (MINI / "oa/skill/build.il").read_text(),
                 )
 
     def test_stability_and_theme(self):

@@ -1,7 +1,6 @@
 {
   "pdk": "mock40",
-  "scope": "local-evaluation",
-  "origin": "Original simplified two-metal kit with independent BSIM4 parameters fitted to local circuit observations. No external model cards, rules or simulation traces included.",
-  "definition_sha256": "3e71cba725abd4087a5b9d6beeeea0825d2bf8df2520e2c69864b491948e6879",
-  "redistribution": "Unreviewed. Excluded from mini distribution."
+  "origin": "Original node-scaled 17-layer / 4-metal / 44-rule geometry and QA based on mini. Independent BSIM4 behavior fit to local simulation observations. No vendor cards, rule files or raw traces included.",
+  "definition_sha256": "f8e841ec5b1c230e75905eb5c628c01611793fe7c900e09b618bec3a4bb9eecb",
+  "license": "MIT"
 }

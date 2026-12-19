@@ -1,57 +1,177 @@
 case,stimulus,expected
-drc/OD.W.below,0.499 um,violation
-drc/OD.W.equal,0.5 um,clean
-drc/OD.W.above,0.501 um,clean
+drc/OD.W.below,0.049 um,violation
+drc/OD.W.equal,0.05 um,clean
+drc/OD.W.above,0.051 um,clean
 drc/OD.W.stream,out.gds,clean
+drc/OD.S.below,0.069 um,violation
+drc/OD.S.equal,0.07 um,clean
+drc/OD.S.above,0.071 um,clean
+drc/OD.S.stream,out.gds,clean
 drc/PO.W.below,0.027 um,violation
 drc/PO.W.equal,0.028 um,clean
 drc/PO.W.above,0.029 um,clean
 drc/PO.W.stream,out.gds,clean
-drc/CT.W.below,0.189 um,violation
-drc/CT.W.equal,0.19 um,clean
-drc/CT.W.above,0.191 um,clean
+drc/PO.S.below,0.079 um,violation
+drc/PO.S.equal,0.08 um,clean
+drc/PO.S.above,0.081 um,clean
+drc/PO.S.stream,out.gds,clean
+drc/PO.EXT.OD.below,0.079 um,violation
+drc/PO.EXT.OD.equal,0.08 um,clean
+drc/PO.EXT.OD.above,0.081 um,clean
+drc/PO.EXT.OD.stream,out.gds,clean
+drc/OD.EXT.PO.below,0.079 um,violation
+drc/OD.EXT.PO.equal,0.08 um,clean
+drc/OD.EXT.PO.above,0.081 um,clean
+drc/OD.EXT.PO.stream,out.gds,clean
+drc/OD.S.PO.below,0.024 um,violation
+drc/OD.S.PO.equal,0.025 um,clean
+drc/OD.S.PO.above,0.026 um,clean
+drc/OD.S.PO.stream,out.gds,clean
+drc/CT.W.below,0.039 um,violation
+drc/CT.W.equal,0.04 um,clean
+drc/CT.W.above,0.041 um,violation
 drc/CT.W.stream,out.gds,clean
-drc/M1.W.below,0.299 um,violation
-drc/M1.W.equal,0.3 um,clean
-drc/M1.W.above,0.301 um,clean
+drc/CT.S.below,0.069 um,violation
+drc/CT.S.equal,0.07 um,clean
+drc/CT.S.above,0.071 um,clean
+drc/CT.S.stream,out.gds,clean
+drc/PO.S.CT.below,0.034 um,violation
+drc/PO.S.CT.equal,0.035 um,clean
+drc/PO.S.CT.above,0.036 um,clean
+drc/PO.S.CT.stream,out.gds,clean
+drc/M1.W.below,0.049 um,violation
+drc/M1.W.equal,0.05 um,clean
+drc/M1.W.above,0.051 um,clean
 drc/M1.W.stream,out.gds,clean
-drc/NW.W.below,0.499 um,violation
-drc/NW.W.equal,0.5 um,clean
-drc/NW.W.above,0.501 um,clean
-drc/NW.W.stream,out.gds,clean
-drc/M1.S.below,0.149 um,violation
-drc/M1.S.equal,0.15 um,clean
-drc/M1.S.above,0.151 um,clean
+drc/M1.S.below,0.049 um,violation
+drc/M1.S.equal,0.05 um,clean
+drc/M1.S.above,0.051 um,clean
 drc/M1.S.stream,out.gds,clean
-drc/RES.W.below,0.399 um,violation
-drc/RES.W.equal,0.4 um,clean
-drc/RES.W.above,0.401 um,clean
+drc/NW.W.below,0.239 um,violation
+drc/NW.W.equal,0.24 um,clean
+drc/NW.W.above,0.241 um,clean
+drc/NW.W.stream,out.gds,clean
+drc/NW.S.below,0.239 um,violation
+drc/NW.S.equal,0.24 um,clean
+drc/NW.S.above,0.241 um,clean
+drc/NW.S.stream,out.gds,clean
+drc/NW.S.OD.below,0.079 um,violation
+drc/NW.S.OD.equal,0.08 um,clean
+drc/NW.S.OD.above,0.081 um,clean
+drc/NW.S.OD.stream,out.gds,clean
+drc/NP.W.below,0.159 um,violation
+drc/NP.W.equal,0.16 um,clean
+drc/NP.W.above,0.161 um,clean
+drc/NP.W.stream,out.gds,clean
+drc/PP.W.below,0.159 um,violation
+drc/PP.W.equal,0.16 um,clean
+drc/PP.W.above,0.161 um,clean
+drc/PP.W.stream,out.gds,clean
+drc/NP.DISJOINT.PP.below,overlap,violation
+drc/NP.DISJOINT.PP.equal,abut,clean
+drc/NP.DISJOINT.PP.above,separate,clean
+drc/NP.DISJOINT.PP.stream,out.gds,clean
+drc/RES.W.below,0.089 um,violation
+drc/RES.W.equal,0.09 um,clean
+drc/RES.W.above,0.091 um,clean
 drc/RES.W.stream,out.gds,clean
-drc/M1.ENC.CT.below,0.079 um,violation
-drc/M1.ENC.CT.equal,0.08 um,clean
-drc/M1.ENC.CT.above,0.081 um,clean
+drc/RES.S.CT.below,0.043 um,violation
+drc/RES.S.CT.equal,0.044 um,clean
+drc/RES.S.CT.above,0.045 um,clean
+drc/RES.S.CT.stream,out.gds,clean
+drc/M1.ENC.CT.below,0.014 um,violation
+drc/M1.ENC.CT.equal,0.015 um,clean
+drc/M1.ENC.CT.above,0.016 um,clean
 drc/M1.ENC.CT.stream,out.gds,clean
-drc/M2.W.below,0.299 um,violation
-drc/M2.W.equal,0.3 um,clean
-drc/M2.W.above,0.301 um,clean
+drc/OD.ENC.CT.below,0.014 um,violation
+drc/OD.ENC.CT.equal,0.015 um,clean
+drc/OD.ENC.CT.above,0.016 um,clean
+drc/OD.ENC.CT.stream,out.gds,clean
+drc/PO.ENC.CT.below,0.014 um,violation
+drc/PO.ENC.CT.equal,0.015 um,clean
+drc/PO.ENC.CT.above,0.016 um,clean
+drc/PO.ENC.CT.stream,out.gds,clean
+drc/NW.ENC.OD.below,0.089 um,violation
+drc/NW.ENC.OD.equal,0.09 um,clean
+drc/NW.ENC.OD.above,0.091 um,clean
+drc/NW.ENC.OD.stream,out.gds,clean
+drc/NP.ENC.OD.below,0.049 um,violation
+drc/NP.ENC.OD.equal,0.05 um,clean
+drc/NP.ENC.OD.above,0.051 um,clean
+drc/NP.ENC.OD.stream,out.gds,clean
+drc/PP.ENC.OD.below,0.049 um,violation
+drc/PP.ENC.OD.equal,0.05 um,clean
+drc/PP.ENC.OD.above,0.051 um,clean
+drc/PP.ENC.OD.stream,out.gds,clean
+drc/M2.W.below,0.049 um,violation
+drc/M2.W.equal,0.05 um,clean
+drc/M2.W.above,0.051 um,clean
 drc/M2.W.stream,out.gds,clean
-drc/M2.S.below,0.199 um,violation
-drc/M2.S.equal,0.2 um,clean
-drc/M2.S.above,0.201 um,clean
+drc/M2.S.below,0.049 um,violation
+drc/M2.S.equal,0.05 um,clean
+drc/M2.S.above,0.051 um,clean
 drc/M2.S.stream,out.gds,clean
-drc/V1.W.below,0.199 um,violation
-drc/V1.W.equal,0.2 um,clean
-drc/V1.W.above,0.201 um,clean
+drc/V1.W.below,0.049 um,violation
+drc/V1.W.equal,0.05 um,clean
+drc/V1.W.above,0.051 um,violation
 drc/V1.W.stream,out.gds,clean
-drc/V1.S.below,0.199 um,violation
-drc/V1.S.equal,0.2 um,clean
-drc/V1.S.above,0.201 um,clean
+drc/V1.S.below,0.069 um,violation
+drc/V1.S.equal,0.07 um,clean
+drc/V1.S.above,0.071 um,clean
 drc/V1.S.stream,out.gds,clean
-drc/M1.ENC.V1.below,0.099 um,violation
-drc/M1.ENC.V1.equal,0.1 um,clean
-drc/M1.ENC.V1.above,0.101 um,clean
+drc/M1.ENC.V1.below,0.014 um,violation
+drc/M1.ENC.V1.equal,0.015 um,clean
+drc/M1.ENC.V1.above,0.016 um,clean
 drc/M1.ENC.V1.stream,out.gds,clean
-drc/M2.ENC.V1.below,0.099 um,violation
-drc/M2.ENC.V1.equal,0.1 um,clean
-drc/M2.ENC.V1.above,0.101 um,clean
+drc/M2.ENC.V1.below,0.014 um,violation
+drc/M2.ENC.V1.equal,0.015 um,clean
+drc/M2.ENC.V1.above,0.016 um,clean
 drc/M2.ENC.V1.stream,out.gds,clean
+drc/M3.W.below,0.049 um,violation
+drc/M3.W.equal,0.05 um,clean
+drc/M3.W.above,0.051 um,clean
+drc/M3.W.stream,out.gds,clean
+drc/M3.S.below,0.049 um,violation
+drc/M3.S.equal,0.05 um,clean
+drc/M3.S.above,0.051 um,clean
+drc/M3.S.stream,out.gds,clean
+drc/V2.W.below,0.049 um,violation
+drc/V2.W.equal,0.05 um,clean
+drc/V2.W.above,0.051 um,violation
+drc/V2.W.stream,out.gds,clean
+drc/V2.S.below,0.069 um,violation
+drc/V2.S.equal,0.07 um,clean
+drc/V2.S.above,0.071 um,clean
+drc/V2.S.stream,out.gds,clean
+drc/M2.ENC.V2.below,0.014 um,violation
+drc/M2.ENC.V2.equal,0.015 um,clean
+drc/M2.ENC.V2.above,0.016 um,clean
+drc/M2.ENC.V2.stream,out.gds,clean
+drc/M3.ENC.V2.below,0.014 um,violation
+drc/M3.ENC.V2.equal,0.015 um,clean
+drc/M3.ENC.V2.above,0.016 um,clean
+drc/M3.ENC.V2.stream,out.gds,clean
+drc/M4.W.below,0.099 um,violation
+drc/M4.W.equal,0.1 um,clean
+drc/M4.W.above,0.101 um,clean
+drc/M4.W.stream,out.gds,clean
+drc/M4.S.below,0.099 um,violation
+drc/M4.S.equal,0.1 um,clean
+drc/M4.S.above,0.101 um,clean
+drc/M4.S.stream,out.gds,clean
+drc/V3.W.below,0.059 um,violation
+drc/V3.W.equal,0.06 um,clean
+drc/V3.W.above,0.061 um,violation
+drc/V3.W.stream,out.gds,clean
+drc/V3.S.below,0.079 um,violation
+drc/V3.S.equal,0.08 um,clean
+drc/V3.S.above,0.081 um,clean
+drc/V3.S.stream,out.gds,clean
+drc/M3.ENC.V3.below,0.014 um,violation
+drc/M3.ENC.V3.equal,0.015 um,clean
+drc/M3.ENC.V3.above,0.016 um,clean
+drc/M3.ENC.V3.stream,out.gds,clean
+drc/M4.ENC.V3.below,0.019 um,violation
+drc/M4.ENC.V3.equal,0.02 um,clean
+drc/M4.ENC.V3.above,0.021 um,clean
+drc/M4.ENC.V3.stream,out.gds,clean
