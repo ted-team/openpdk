@@ -1,10 +1,10 @@
-# 连通性 LVS 与互连 RC
+# Connectivity LVS and Interconnect RC
 
-[connectivity.py](../sdk/connectivity.py) 以读回的器件实例、端子探针和金属矩形为输入。可在同一平面连接任意数量的已知实例。器件型号、参数、引脚名及其物理坐标由调用方从 OA 读取。CT、PO 等器件内部连接应先映射到可访问的金属。体端需要独立指定探针。此模块不会从裸扩散图形识别器件或推导井连接。
+[connectivity.py](../sdk/connectivity.py) takes read-back device instances, terminal probes, and metal rectangles as input, supporting any number of known instances on a shared plane. Device models, parameters, pin names, and physical coordinates are read from OA by the caller. Internal device connections on `CT` or `PO` must be mapped onto accessible metal first, and bulk terminals require explicit probes. This module does not recognize devices from raw diffusion shapes or infer well ties.
 
-## 使用
+## Usage
 
-坐标单位为 µm，矩形依次为左、下、右、上。每个外部网络提供一个名称和一个金属探针，SPICE 端口名限于字母、数字、下划线，保留 `__opdk_` 前缀。下例演示两个端子的电阻及其外接引线。
+Coordinates are in µm, with rectangles ordered as `(left, bottom, right, top)`. Each external net provides a name and a metal probe; SPICE port names are restricted to letters, digits, and underscores, and the `__opdk_` prefix is reserved. The example below demonstrates a two-terminal resistor with external leads:
 
 ```python
 from sdk import connectivity as c
@@ -22,33 +22,33 @@ print(rc["spice"])
 print(rc["devices"]["R1"]["pins"])
 ```
 
-`extract` 计算同层矩形的几何并集。共边长度大于零时连通，仅角点接触时分离。V1 的整个矩形需要在两层金属上均有覆盖。探针必须命中唯一连通分量。DRC 的制造网格、线宽、包围和间距仍需在输入端独立校验。
+`extract` computes the geometric union of same-layer rectangles. Shapes sharing an edge of positive length connect; corner-only touches stay disconnected. The entire `V1` rectangle must be covered by both adjacent metals, and every probe must hit a unique connected component. DRC manufacturing grid, width, enclosure, and spacing checks must still be enforced independently on the input.
 
-`compare` 要求实例名、模型、参数及端子集合一致。网络按引脚集合建立双射，内部网络允许改名。外部网络必须保持原名。将提取结果经 JSON 存取后，需要在比对时重新传入 `ports=ports`。调用方应独立核对原理图和版图的顶层端口清单。此实现不识别等效器件并联、源漏互换、层次实例重命名或未接器件的浮空金属。
+`compare` requires matching instance names, models, parameters, and terminal sets. Nets are matched bijectively by pin sets, allowing internal nets to be renamed while external ports must retain exact names. After serializing and reloading extracted results via JSON, pass `ports=ports` again when calling `compare`. Callers must independently verify schematic and layout top-level port lists. Parallel device reduction, source/drain swapping, hierarchical instance renaming, and floating unconnected metal are not handled here.
 
-## RC 回标
+## RC Back-Annotation
 
-`pex` 返回的 `spice` 只含 R、C 元件。使用 `devices` 中的回标引脚网名生成器件行，与 SPICE 片段、模型及激励组合后运行。原始设备网名仅适用于前仿。电阻名称保留 Ropdk 前缀，电容名称保留 Copdk 前缀。
+The `spice` string returned by `pex` contains only `R` and `C` elements. Instantiate devices using the back-annotated pin net names in `devices` together with the RC snippet, models, and stimulus; original device net names are only for pre-layout simulation. Resistor names reserve the `Ropdk` prefix and capacitors reserve `Copdk`.
 
-| 项 | 示例假设 |
+| Item | Synthetic Assumption |
 | --- | --- |
-| M1 方阻、对地电容密度 | 2 Ω/□、0.5 fF/µm² |
-| M2 方阻、对地电容密度 | 1 Ω/□、0.3 fF/µm² |
-| M3 方阻、对地电容密度 | 1 Ω/□、0.25 fF/µm² |
-| M4 方阻、对地电容密度 | 0.5 Ω/□、0.18 fF/µm² |
-| V1 / V2 / V3 | 每个通孔 1 Ω |
-| 同层异网边缘耦合 | 投影相交长度除以侧向净距，再乘 0.05 fF |
-| 跨层异网正对耦合 | 重叠面积乘以 0.1 fF/µm² |
+| `M1` sheet resistance, ground capacitance density | 2 Ω/□, 0.5 fF/µm² |
+| `M2` sheet resistance, ground capacitance density | 1 Ω/□, 0.3 fF/µm² |
+| `M3` sheet resistance, ground capacitance density | 1 Ω/□, 0.25 fF/µm² |
+| `M4` sheet resistance, ground capacitance density | 0.5 Ω/□, 0.18 fF/µm² |
+| `V1` / `V2` / `V3` | 1 Ω per via |
+| Same-layer different-net fringe coupling | Projected overlap length divided by lateral spacing, times 0.05 fF |
+| Cross-layer different-net overlap coupling | Overlap area times 0.1 fF/µm² |
 
-金属并集拆分为不重复计面积的矩形。每块沿长轴在探针、中心、通孔和连接边中点切段，按方阻乘以段长与线宽之比计算电阻。方形优先取水平轴。电容集中在每块中心。忽略横向扩展电阻、同网耦合和屏蔽，缺少硅数据校准。r_ohm 表示所有输出电阻之和，端到端等效值需要求解电路。cg_ff 与 cc_ff 分别为输出对地电容和耦合电容之和。
+Metal unions are partitioned into non-overlapping rectangles so area is never double-counted. Each tile is segmented along its long axis at probes, center, vias, and shared-edge midpoints, with segment resistance equal to sheet resistance times length-to-width ratio (squares default to horizontal). Capacitance is lumped at each tile center. Lateral spreading resistance, same-net coupling, shielding, and silicon calibration are omitted. `r_ohm` is the sum of all emitted resistors (end-to-end effective resistance requires circuit solution); `cg_ff` and `cc_ff` are total ground and coupling capacitances.
 
-## 验证
+## Verification
 
 ```bash
 python3 -m unittest discover -s tests -p test_connectivity.py -v
 python3 -c 'from sdk.connectivity import selftest; print(selftest())'
 ```
 
-自检基准含两根 5 × 1 的 M1、一个 V1 和一根 7 × 1 的 M2。驱动路径长 4 µm 和 6 µm，邻线探针至集中电容再计 2 µm。电阻之和为 8 + 1 + 6 + 4 = 19 Ω，地电容 7.1 fF，平行边缘与正对耦合合计 0.35 fF。自检要求删除通孔和桥接异网的反例均被拒绝。
+The built-in self-test contains two 5 × 1 `M1` traces, one `V1`, and one 7 × 1 `M2` trace. The driven path has 4 µm and 6 µm segments, plus 2 µm from the neighbor probe to its lumped capacitor. Total resistance is 8 + 1 + 6 + 4 = 19 Ω, ground capacitance is 7.1 fF, and parallel-edge plus overlap coupling totals 0.35 fF. The self-test verifies that deleting the via or bridging distinct nets is rejected.
 
-单元测试另覆盖平移、分段、重叠、内网改名、错误体连接、模型或尺寸不符以及双通孔链。安装 Spectre 时，会对双通孔链施加 1 mA 直流，串联 1 kΩ 负载，验证 17 Ω 互连的输入电压为 1.017 V。
+Unit tests additionally cover translation, segmentation, overlaps, internal net renaming, wrong bulk ties, model/size mismatches, and dual-via chains. When Spectre is installed, a 1 mA DC source drives the dual-via chain into a 1 kΩ load and verifies that the 17 Ω interconnect produces an input voltage of 1.017 V.

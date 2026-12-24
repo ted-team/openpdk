@@ -323,18 +323,18 @@ def arguments(parser, *, standalone=False):
     if standalone:
         parser.set_defaults(pdk=None)
     else:
-        parser.add_argument("pdk", nargs="?", help="SDK 工艺名，或用 --layers / --layermap")
+        parser.add_argument("pdk", nargs="?", help="SDK PDK name, or use --layers / --layermap")
     group = parser.add_mutually_exclusive_group(required=standalone)
     group.add_argument(
-        "--layers", nargs="+", metavar="LAYER[/PURPOSE]", help="按顺序列出图层，默认 drawing"
+        "--layers", nargs="+", metavar="LAYER[/PURPOSE]", help="ordered layers (default purpose: drawing)"
     )
-    group.add_argument("--layermap", type=Path, help="四列文本，层名、用途、GDS 层号、datatype")
-    parser.add_argument("--name", help="显示资源命名空间")
+    group.add_argument("--layermap", type=Path, help="4-column text map: layer, purpose, GDS layer, datatype")
+    parser.add_argument("--name", help="display resource namespace")
     parser.add_argument("--theme", choices=["dark", "light"], default="dark")
     parser.add_argument(
-        "--overrides", type=Path, help="局部样式 JSON，按 layer/purpose 指定 color、fill、line"
+        "--overrides", type=Path, help="partial style override JSON keyed by layer/purpose (color, fill, line)"
     )
-    parser.add_argument("--out", type=Path, help="输出目录，默认在 ~/.ted/openpdk 下新建")
+    parser.add_argument("--out", type=Path, help="output directory (default: fresh folder under ~/.ted/openpdk)")
 
 
 def command(args, pdks=None):

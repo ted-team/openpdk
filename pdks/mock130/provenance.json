@@ -1,6 +1,6 @@
 {
   "pdk": "mock130",
   "origin": "Original node-scaled 17-layer / 4-metal / 44-rule geometry and QA based on mini. Independent BSIM4 behavior fit to local simulation observations. No vendor cards, rule files or raw traces included.",
-  "definition_sha256": "890315a3f5a46e318a9241a7618523b57d05fbbdca11c27e804bbe74a115dacd",
+  "definition_sha256": "746c64392b246f576eed26ff004f9bfb9c58d9eb47de947154776234990d80f9",
   "license": "MIT"
 }

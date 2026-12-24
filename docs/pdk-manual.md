@@ -1,32 +1,32 @@
-# PDK 手册格式规范 v1
+# PDK Manual Format Specification v1
 
-每个 PDK 的手册以单一规范文档模型（`sdk/manual.py` 的 `document()`）为唯一内容源，同步产出三种形态：
-1. **Markdown (`pdks/<库>/PDK.md`)**：版本控制友好，插图使用相对路径，分发时一并保留同级 `manual/` 目录。
-2. **交互式 Web 文档 (`python3 -m sdk serve <库>`)**：由 `sdk/portal.py` 启动本地多线程 HTTP 服务并打开浏览器，提供全局即时检索、DRC 按算子/图层筛选、工艺角参数对照、MOS/rpoly/MOM 实时几何与电学计算器、全屏图例/截图缩放查看器及深浅色主题切换。
-3. **同源矢量 PDF (`python3 -m sdk doc <库> --pdf`)**：通过无头 Chromium 对同一 HTML DOM 与 `@media print` 样式直接导出 A4 分页 PDF（`pdks/<库>/PDK.pdf`），与 `PDK.md` 及 Web 文档严格同源。
+Each PDK manual is rendered from a single canonical document model (`document()` in `sdk/manual.py`) into three synchronized outputs:
+1. **Markdown (`pdks/<pdk>/PDK.md`)**: Version-control friendly, using relative paths to figures; keep the sibling `manual/` directory intact when distributing.
+2. **Interactive Web Documentation (`python3 -m sdk serve <pdk>`)**: Served locally by a multithreaded HTTP server in `sdk/portal.py`, offering instant full-text search, DRC filtering by operator/layer, corner comparison, live MOS/`rpoly`/MOM geometry & electrical calculators, full-screen figure/screenshot lightbox zoom, and dark/light theme toggle.
+3. **Single-Source Vector PDF (`python3 -m sdk doc <pdk> --pdf`)**: Exported directly to paginated A4 PDF (`pdks/<pdk>/PDK.pdf`) from the exact same HTML DOM and `@media print` rules via headless Chromium, strictly synchronized with `PDK.md` and the Web portal.
 
-汇总器负责目录、编号、查询清单中的字段、来源索引及本机验收查询方法。设计者负责各项说明和图，禁止以汇总时生成的占位文字或空白图代替。
+The assembler generates the table of contents, section numbering, specification metadata tables, provenance index, and local audit instructions. Authors provide prose descriptions and diagrams for each item; placeholder text or blank figures are strictly rejected.
 
-紧凑示例（含 `pdk.json` 的 `mini` 及各 `mock*`）把说明正文保存在 `PDK.md` 的 HTML 注释标记（`<!-- pdk:<key> --> ... <!-- /pdk -->`）之间，仅保留一套正文，下表中的逐项 Markdown 由 `python3 -m sdk reproduce <库>` 还原到本机工作区；编辑紧凑示例正文时保留成对的 `pdk` 标记和条目名。增量开发库（使用 `requests/*.json`）则将各条目 `.md` 与 `.svg` 直接存放在 `pdks/<库>/manual/` 目录下。
+Compact examples (`mini` and `mock*`, which store `pdk.json`) embed authored prose inside HTML comment markers (`<!-- pdk:<key> --> ... <!-- /pdk -->`) in `PDK.md` so only one copy of the text is maintained. Individual Markdown files listed below are unpacked into a local workspace by `python3 -m sdk reproduce <pdk>`. Preserve matching `pdk` markers and keys when editing compact examples. Incremental PDKs (using `requests/*.json`) store per-item `.md` and `.svg` files directly under `pdks/<pdk>/manual/`.
 
-## 章节与责任
+## Sections and Responsibilities
 
-| 顺序 | 章节 | 开发时提交的内容，路径相对于 manual |
+| Order | Section | Authored Content (paths relative to `manual/`) |
 | --- | --- | --- |
-| 1 | 工艺概览 | overview.md 说明工艺特点、适用范围、能力边界和单位 |
-| 2 | 安装与使用 | usage.md 说明工具依赖、构建、库绑定和仿真入口 |
-| 3 | 层定义 | layer/层名.md 说明物理用途，层号取自技术定义 |
-| 4 | 模型与工艺角 | model/器件名.md 说明模型行为和调用示例，corner/角名.md 说明变化含义，参数取自对应角 |
-| 5 | 原理图符号与参数化版图 | 启用 schematic 时需提供 symbol/器件名.md 与同名 SVG，标明引脚、CDF 单位和默认值。pcell/器件名.md 说明参数单位、默认值、约束与实例用法，同名 SVG 标出结构和关键尺寸 |
-| 6 | 设计规则检查（DRC） | drc/规则号.md 说明测量方式和修正建议，每条规则独立配同名 SVG，含层名、限值、尺寸线和合规与违规对照 |
-| 7 | 版图与原理图比对（LVS） | lvs/器件名.md 记录识别、参数比较与典型错误 |
-| 8 | 寄生提取（PEX） | pex.md 说明提取对象、单位、假设、回标方法和限制 |
-| 9 | 验证与限制 | validation.md 说明测试流程、判据和缺口；含 E2E 测例的工艺须同步提供 `manual/e2e/` 下的 6 张实机截图（OTA5 与 Ring5 的 Virtuoso 原理图/版图与 Spectre 仿真波形 PNG，由 `python3 -m sdk capture <库>` 采集）。波形 PNG 须通过标准 `tEXt` 元数据（`opdk_sim=pre+post`）声明已验证后仿，否则 `manual.e2e_assets()` 严格降级标注为“原理图前仿”，绝不静默宣称“前后仿”。用本机 audit 查询与当前版本一致的证据 |
-| 10 | 质量保证（QA）与实测结果 | 由 `sdk/manual.py` 从 `qa.manifest()`、实测 `verification.json`、`spec["benchmarks"]` 及本机验收快照自动汇总生成，按验证域阐明 QA 执行内容并给出量化实测表（Web 端另提供可折叠明细） |
-| 11 | 变更与来源 | 汇总各请求文件的目标和来源，修改旧项时同步更新对应说明 |
+| 1 | Process Overview | `overview.md` describing process highlights, scope, capability boundaries, and units |
+| 2 | Installation and Usage | `usage.md` describing tool dependencies, build, library binding, and simulation entrypoints |
+| 3 | Layer Definitions | `layer/<LAYER>.md` explaining physical purpose; layer numbers come from the tech spec |
+| 4 | Models and Process Corners | `model/<device>.md` explaining model behavior and instantiation examples; `corner/<corner>.md` explaining corner shifts; parameters come from the corner definitions |
+| 5 | Schematic Symbols and Parameterized Layouts | When `schematic` is enabled, provide `symbol/<device>.md` and matching SVG documenting pins, CDF units, and defaults. `pcell/<device>.md` documents parameter units, defaults, constraints, and usage, with a matching SVG showing geometry and key dimensions |
+| 6 | Design Rule Checking (DRC) | `drc/<RULE>.md` explaining measurement semantics and fix guidance, paired with a dedicated `<RULE>.svg` showing layers, limit, dimension lines, and pass/fail comparisons |
+| 7 | Layout Versus Schematic (LVS) | `lvs/<device>.md` documenting recognition, parameter comparison, and typical errors |
+| 8 | Parasitic Extraction (PEX) | `pex.md` describing extraction scope, units, assumptions, back-annotation flow, and limits |
+| 9 | Verification and Limitations | `validation.md` documenting test flow, criteria, and gaps; PDKs with E2E fixtures must also ship 6 real screenshots under `manual/e2e/` (OTA5 and Ring5 Virtuoso schematic/layout + Spectre waveform PNGs captured via `python3 -m sdk capture <pdk>`). Waveform PNGs must carry standard `tEXt` metadata (`opdk_sim=pre+post`) to claim verified post-layout simulation; otherwise `manual.e2e_assets()` strictly degrades captions to "schematic pre-layout" and never silently claims "pre+post". Query exact-revision evidence via local `audit` |
+| 10 | Quality Assurance (QA) and Measured Results | Auto-assembled by `sdk/manual.py` from `qa.manifest()`, checked-in `verification.json`, `spec["benchmarks"]`, and local acceptance snapshots, summarizing per-domain QA checks, data-driven SVGs, and quantitative tables (with collapsible case details on Web) |
+| 11 | Changes and Provenance | Summarizes each request file's goal and origin; update corresponding prose whenever revising prior items |
 
-## 开发和校验
+## Authoring and Validation
 
-先写模块及其测试，再随改动提交上述资料。器件由同名 model、pcell、lvs 三个条目覆盖。插图文件采用自包含 SVG，禁止 `<!DOCTYPE` 外部声明，根元素须带有效 `viewBox` 和 `data-id`（条目名称），须有 `<title>` 和实际图形元素。DRC 图还需 `data-rule`（原规则数组的紧凑 JSON）且图中文字包含 `{限值:g} µm` 字样，修改数字或图层后需重新出图。`mini` 的 PCell / DRC / 显示图例由 `python3 -m tools.illustrate_mini <本机通过运行目录>` 生成，符号图由 `python3 -m tools.illustrate_symbols` 生成，两者均独立于 `doc` 汇总命令。
+Implement each module and its tests first, then commit the manual assets alongside the change. Every device requires matching `model`, `pcell`, and `lvs` entries. Illustrations must be self-contained SVGs with no `<!DOCTYPE` declaration, a valid `viewBox` and matching `data-id` on the root `<svg>`, a non-empty `<title>`, and actual graphical primitives. DRC SVGs must also include `data-rule` (compact JSON of the rule array) and contain `{limit:g} µm` in text (for non-`disjoint` rules); regenerate figures whenever values or layers change. For `mini`, PCell/DRC/display illustrations are generated by `python3 -m tools.illustrate_mini <passing-run-dir>` and symbol figures by `python3 -m tools.illustrate_symbols`, both decoupled from `sdk doc`.
 
-在项目根运行 `python3 -m sdk doc mini --check` 查看全部缺项（含全部 SVG 校验、`manual/e2e/*.png` PNG 头校验，以及反泄漏与数值自洽校验：子 180 nm 节点禁止残留 `180 nm`、非 `mini` 工艺禁止残留 `mini`/`sdk package`、全文禁止 `。。`、精确方孔边长/MOS 默认 `l`/MOM 示例电容/有效工艺角 `Vth` 偏移与工艺定义一致），加 `--json` 供自动化读取。按报告修复后执行 `python3 -m sdk doc mini`（或追加 `--pdf` / `--html` 同源生成 PDF 与 HTML），运行 `python3 -m sdk serve mini` 启动本地浏览器交互查看。缺失、空白、占位说明、数值失配、损坏或不对应的图均阻止覆盖已有手册。新增工具、模型族或算子时还需人工复核单位、图意、对照数值及适用边界（详见 [PDK 工程红线与避坑清单](developing-pdk.md#63-pdk-工程红线与避坑清单永久防回归规范)）。自动检查不能判断任意自然语言描述是否正确。
+Run `python3 -m sdk doc mini --check` from the repository root to list all issues (including SVG checks, `manual/e2e/*.png` PNG header checks, anti-leakage checks, and numeric self-consistency checks: sub-180 nm nodes must not leak `180 nm`, non-`mini` nodes must not leak `mini` or `sdk package`, no double periods, exact square cut sizes, default MOS `l`, MOM example capacitance, and non-TT effective `Vth` shifts must all match the spec). Add `--json` for machine-readable diagnostics. Once clean, run `python3 -m sdk doc mini` (optionally with `--pdf` / `--html` to emit PDF and HTML from the same source), or `python3 -m sdk serve mini` to browse interactively. Missing, empty, placeholder, inconsistent, corrupted, or mismatched assets block overwriting the manual. Whenever adding new tools, model families, or operators, also manually review units, diagram intent, reference values, and scope boundaries (see [PDK Engineering Guardrails and Pitfall Checklist](developing-pdk.md#63-pdk-engineering-guardrails-and-pitfall-checklist)). Automated checks cannot judge arbitrary natural-language accuracy.

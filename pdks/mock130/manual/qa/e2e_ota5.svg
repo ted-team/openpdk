@@ -1,36 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 445" width="960" height="445" fill="#13253a" data-id="qa/e2e_ota5">
-<title>mock130 OTA5 五管单级运放端到端量化结果（验收目标基准 · VDD=1.2 V · CL=1 pF）</title>
-<defs><style>text{font-family:"WenQuanYi Micro Hei","Inter",system-ui,sans-serif;}.mono{font-family:"WenQuanYi Micro Hei Mono",ui-monospace,monospace;}.h1{font-size:16px;font-weight:700;fill:#0f172a;}.h2{font-size:13px;font-weight:700;fill:#1e3a5f;}.sub{font-size:11.5px;fill:#475569;}.lbl{font-size:11px;fill:#334155;}.tiny{font-size:10px;fill:#475569;}.val{font-size:11px;font-weight:700;fill:#0f172a;}.inv{fill:#ffffff;}.ok{fill:#047460;font-weight:700;}.bad{fill:#b91c1c;font-weight:700;}</style></defs>
+<title>mock130 OTA5 5-Transistor Op-Amp Quantitative Results (Acceptance Targets · VDD=1.2 V · CL=1 pF)</title>
+<defs><style>text{font-family:"Inter","DejaVu Sans",system-ui,sans-serif;}.mono{font-family:"DejaVu Sans Mono",ui-monospace,monospace;}.h1{font-size:16px;font-weight:700;fill:#0f172a;}.h2{font-size:12.5px;font-weight:700;fill:#1e3a5f;}.sub{font-size:11.5px;fill:#475569;}.lbl{font-size:10.5px;fill:#334155;}.tiny{font-size:9.8px;fill:#475569;}.val{font-size:10.8px;font-weight:700;fill:#0f172a;}.inv{fill:#ffffff;}.ok{fill:#047460;font-weight:700;}.bad{fill:#b91c1c;font-weight:700;}</style></defs>
 <rect x="0" y="0" width="960" height="445" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
 <rect x="0" y="0" width="960" height="44" rx="12" fill="#0f2947"/>
 <rect x="0" y="28" width="960" height="16" fill="#0f2947"/>
-<text x="20" y="28" font-size="15.5" font-weight="700" class="inv" style="fill:#ffffff">mock130 OTA5 五管单级运放端到端量化结果（验收目标基准 · VDD=1.2 V · CL=1 pF）</text>
-<rect x="20" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="32" y="74" class="tiny">Calibre DRC</text><text x="32" y="94" class="h2" style="fill:#0b6bcb">44 条全量签核</text>
-<rect x="254" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="266" y="74" class="tiny">实体衬底 LVS</text><text x="266" y="94" class="h2" style="fill:#0b6bcb">NTAP/PTAP 无虚拟连接</text>
-<rect x="488" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="500" y="74" class="tiny">零 Vtie xRC</text><text x="500" y="94" class="h2" style="fill:#0b6bcb">面积偏差 ≤ 0.1% · INP=INN</text>
-<rect x="722" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="734" y="74" class="tiny">双后端版图</text><text x="734" y="94" class="h2" style="fill:#0b6bcb">TED 优先 + 紧致保护环 + M3 轨</text>
-<rect x="20" y="116" width="460" height="232" rx="8" fill="#ffffff" stroke="#d9e2ef"/><text x="36" y="138" class="h2">TT / SS / FF 增益 (dB) 与单位增益频率 UGF (MHz)</text>
-<text x="136" y="156" text-anchor="middle" class="tiny" font-weight="700">直流增益 Gain (dB)</text>
+<text x="20" y="28" font-size="14.5" font-weight="700" class="inv" style="fill:#ffffff">mock130 OTA5 5-Transistor Op-Amp Quantitative Results (Acceptance Targets · VDD=1.2 V · CL=1 pF)</text>
+<rect x="20" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="32" y="74" class="tiny">Calibre DRC</text><text x="32" y="94" class="h2" style="fill:#0b6bcb">44 Rules Signoff</text>
+<rect x="254" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="266" y="74" class="tiny">Physical LVS</text><text x="266" y="94" class="h2" style="fill:#0b6bcb">NTAP/PTAP No Virtual</text>
+<rect x="488" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="500" y="74" class="tiny">Zero-Vtie xRC</text><text x="500" y="94" class="h2" style="fill:#0b6bcb">Area ≤ 0.1% · INP=INN</text>
+<rect x="722" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="734" y="74" class="tiny">Dual Backend</text><text x="734" y="94" class="h2" style="fill:#0b6bcb">TED Primary + M3 Rails</text>
+<rect x="20" y="116" width="460" height="232" rx="8" fill="#ffffff" stroke="#d9e2ef"/><text x="36" y="138" class="h2">TT / SS / FF Gain (dB) and Unity-Gain Frequency UGF (MHz)</text>
+<text x="136" y="156" text-anchor="middle" class="tiny" font-weight="700">DC Gain (dB)</text>
 <rect x="60" y="196.1" width="22" height="115.9" rx="2" fill="#0b6bcb"/>
 <text x="71" y="191.1" text-anchor="middle" class="tiny mono">35.4</text><text x="71" y="330" text-anchor="middle" class="tiny mono" font-weight="700">TT</text>
 <rect x="126" y="195.1" width="22" height="116.9" rx="2" fill="#0b6bcb"/>
 <text x="137" y="190.1" text-anchor="middle" class="tiny mono">35.7</text><text x="137" y="330" text-anchor="middle" class="tiny mono" font-weight="700">SS</text>
 <rect x="192" y="198.7" width="22" height="113.3" rx="2" fill="#0b6bcb"/>
 <text x="203" y="193.7" text-anchor="middle" class="tiny mono">34.5</text><text x="203" y="330" text-anchor="middle" class="tiny mono" font-weight="700">FF</text>
-<text x="366" y="156" text-anchor="middle" class="tiny" font-weight="700">单位增益频率 UGF (MHz)</text>
+<text x="366" y="156" text-anchor="middle" class="tiny" font-weight="700">Unity-Gain Freq UGF (MHz)</text>
 <rect x="288" y="220.7" width="22" height="91.3" rx="2" fill="#059669"/><text x="299" y="215.7" text-anchor="middle" font-size="9.5" class="mono">55.9</text>
 <text x="299" y="330" text-anchor="middle" class="tiny mono" font-weight="700">TT</text>
 <rect x="354" y="244.3" width="22" height="67.7" rx="2" fill="#059669"/><text x="365" y="239.3" text-anchor="middle" font-size="9.5" class="mono">41.5</text>
 <text x="365" y="330" text-anchor="middle" class="tiny mono" font-weight="700">SS</text>
 <rect x="420" y="198.9" width="22" height="113.1" rx="2" fill="#059669"/><text x="431" y="193.9" text-anchor="middle" font-size="9.5" class="mono">69.2</text>
 <text x="431" y="330" text-anchor="middle" class="tiny mono" font-weight="700">FF</text>
-<text x="250" y="344" text-anchor="middle" class="tiny">深色 = 验收基准（完整实机门禁后同步展示前/后仿双柱）</text>
+<text x="250" y="344" text-anchor="middle" class="tiny">Dark = Target Benchmark (Run full gate for Pre/Post bars)</text>
 <rect x="496" y="116" width="444" height="232" rx="8" fill="#ffffff" stroke="#d9e2ef"/>
-<text x="512" y="138" class="h2">OTA5 测试条件、版图结构与前后仿判据</text><text x="512" y="168" class="lbl">供电 VDD = 1.2 V · 共模 Vcm = 0.75 V · 尾偏置 Vbias = 0.5 V · 负载 1 pF</text><text x="512" y="196" class="lbl">版图：ABBA 共扩散电流镜 + 2D 共质心差分对 + 外侧 Dummy</text><text x="512" y="222" class="lbl">电源：紧致四边保护环 + 全高左侧 M3 VDD / 右侧 M3 VSS 竖向电源轨</text><text x="512" y="248" class="lbl">通孔与端口：保证双通孔 (V1/V2 ≥ 2)，无凸出方耳焊盘，标签直落金属</text><text x="512" y="282" class="lbl">后仿门禁：ΔGain &lt; 1 dB · UGF 降幅 &lt; 5% · ΔVout &lt; 100 mV</text><text x="512" y="308" class="lbl">xRC 门禁：8 网络 · INP/INN 匹配 ≤ 0.01% · 面积估算偏差 ≤ 0.1%</text>
-<rect x="20" y="360" width="920" height="72" rx="8" fill="#ffffff" stroke="#d9e2ef"/><text x="36" y="381" class="h2">五项反例与回归对照实验（narrow · wrong_w · no_tap · extra_m2 · small_r）</text>
-<rect x="36.0" y="396.0" width="170.0" height="20" rx="10" fill="#0b6bcb"/><text x="121.0" y="410.0" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:#ffffff">SPEC · narrow</text>
-<rect x="216.0" y="396.0" width="170.0" height="20" rx="10" fill="#0b6bcb"/><text x="301.0" y="410.0" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:#ffffff">SPEC · wrong_w</text>
-<rect x="396.0" y="396.0" width="170.0" height="20" rx="10" fill="#0b6bcb"/><text x="481.0" y="410.0" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:#ffffff">SPEC · no_tap</text>
-<rect x="576.0" y="396.0" width="170.0" height="20" rx="10" fill="#0b6bcb"/><text x="661.0" y="410.0" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:#ffffff">SPEC · extra_m2</text>
-<rect x="756.0" y="396.0" width="170.0" height="20" rx="10" fill="#0b6bcb"/><text x="841.0" y="410.0" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:#ffffff">SPEC · small_r</text>
+<text x="512" y="138" class="h2">OTA5 Test Conditions, Layout &amp; Pre/Post Criteria</text><text x="512" y="168" class="lbl">VDD = 1.2 V · Vcm = 0.75 V · Vbias = 0.5 V · Load = 1 pF</text><text x="512" y="196" class="lbl">Layout: ABBA shared-diffusion mirror + 2D common-centroid diff pair</text><text x="512" y="222" class="lbl">Power: compact 4-sided guardrings + full-height M3 VDD/VSS side rails</text><text x="512" y="248" class="lbl">Vias/Ports: 100% double V1/V2, labels on metal, zero protruding pin pads</text><text x="512" y="282" class="lbl">Post Gate: ΔGain &lt; 1 dB · UGF drop &lt; 5% · ΔVout &lt; 100 mV</text><text x="512" y="308" class="lbl">xRC Gate: 8 nets · INP/INN match ≤ 0.01% · area error ≤ 0.1%</text>
+<rect x="20" y="360" width="920" height="72" rx="8" fill="#ffffff" stroke="#d9e2ef"/><text x="36" y="381" class="h2">Five Fault &amp; Sensitivity Controls (narrow · wrong_w · no_tap · extra_m2 · small_r)</text>
+<rect x="36.0" y="396.0" width="170.0" height="20" rx="10" fill="#0b6bcb"/><text x="121.0" y="409.5" text-anchor="middle" font-size="9.8" font-weight="700" style="fill:#ffffff">SPEC · narrow</text>
+<rect x="216.0" y="396.0" width="170.0" height="20" rx="10" fill="#0b6bcb"/><text x="301.0" y="409.5" text-anchor="middle" font-size="9.8" font-weight="700" style="fill:#ffffff">SPEC · wrong_w</text>
+<rect x="396.0" y="396.0" width="170.0" height="20" rx="10" fill="#0b6bcb"/><text x="481.0" y="409.5" text-anchor="middle" font-size="9.8" font-weight="700" style="fill:#ffffff">SPEC · no_tap</text>
+<rect x="576.0" y="396.0" width="170.0" height="20" rx="10" fill="#0b6bcb"/><text x="661.0" y="409.5" text-anchor="middle" font-size="9.8" font-weight="700" style="fill:#ffffff">SPEC · extra_m2</text>
+<rect x="756.0" y="396.0" width="170.0" height="20" rx="10" fill="#0b6bcb"/><text x="841.0" y="409.5" text-anchor="middle" font-size="9.8" font-weight="700" style="fill:#ffffff">SPEC · small_r</text>
 </svg>

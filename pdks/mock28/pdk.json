@@ -1,7 +1,7 @@
 {
   "base": {
-    "goal": "28 nm，0.9 V 平面 CMOS，标准阈值器件与四层布线与实体衬底接触",
-    "source": "原创 BSIM4 教学模型，低高阈值按假设偏移。按本机仿真的器件与电路行为校准。",
+    "goal": "28 nm, 0.9 V planar CMOS, SVT devices, 4-metal routing, and physical substrate contacts",
+    "source": "Original BSIM4 teaching models with synthetic LVT/HVT offsets calibrated to local device and circuit simulations",
     "layers": [
       "OD",
       "PO",
@@ -182,8 +182,8 @@
     }
   },
   "resistor": {
-    "goal": "增加双端多晶硅条形电阻（多孔阵列 + RES 与 CT 间距），验证两个长宽比的阻值",
-    "source": "原创矩形测试结构，方阻为假设值",
+    "goal": "Add two-terminal poly bar resistor (multi-contact array + RES-to-CT spacing) verifying resistance at two aspect ratios",
+    "source": "Original rectangular test fixture with synthetic sheet resistance",
     "layers": [
       "RES"
     ],
@@ -208,8 +208,8 @@
     }
   },
   "enclosure": {
-    "goal": "接触孔、有源区、阱与注入层的完整包围规则",
-    "source": "mock28 原创按比例缩放包围规则",
+    "goal": "Complete contact, active, well, and implant enclosure rules",
+    "source": "Original node-scaled enclosure rules for mock28",
     "rules": {
       "M1.ENC.CT": [
         "enclosure",
@@ -250,8 +250,8 @@
     }
   },
   "corners": {
-    "goal": "快慢角覆盖全部器件，比较传播延迟和电阻",
-    "source": "独立合成快慢角与等效栅重叠电容，非统计模型",
+    "goal": "Fast and slow corners across all devices comparing propagation delay and resistance",
+    "source": "Independent synthetic fast/slow corners and effective gate-overlap capacitance, non-statistical",
     "corners": {
       "ff": {
         "cg_p": 25.768,
@@ -425,8 +425,8 @@
     }
   },
   "vt": {
-    "goal": "增加 LVT/HVT NMOS 和 PMOS，通过标记层区分，验证延迟排序",
-    "source": "原创 BSIM4 教学模型，低高阈值按假设偏移。按本机仿真的器件与电路行为校准。",
+    "goal": "Add LVT/HVT NMOS and PMOS distinguished by marker layers, verifying delay ordering",
+    "source": "Original BSIM4 teaching models with synthetic LVT/HVT offsets calibrated to local device and circuit simulations",
     "layers": [
       "LVT",
       "HVT"
@@ -443,8 +443,8 @@
     }
   },
   "mom": {
-    "goal": "双端单层/多层叠层 MOM 电容，验证实际指长 l、总指数量 m 与叠层数对电容的影响",
-    "source": "原创插指 MOM 示例，边缘电容系数是假设值，未标定",
+    "goal": "Two-terminal single/multi-layer stacked MOM capacitor verifying physical finger length l, total finger count m, and layer stack scaling",
+    "source": "Original interdigitated MOM example; synthetic edge capacitance coefficient, uncalibrated",
     "layers": [
       "M2",
       "MOM"
@@ -464,8 +464,8 @@
     }
   },
   "technology": {
-    "goal": "定义制造网格、GDS 含 pin/label 映射、显示包、四层金属布线、标准接触/衬底/金属通孔与保护环模板，并验证 GDS 往返",
-    "source": "mock28 独立按比例缩放四层金属与通孔示例",
+    "goal": "Define manufacturing grid, GDS pin/label mapping, display packets, 4-metal routing, standard contact/tap/metal vias, and guardring templates with GDS round-trip checks",
+    "source": "Standalone node-scaled 4-metal and via example for mock28",
     "layers": [
       "V1",
       "M3",
@@ -677,8 +677,8 @@
     }
   },
   "schematic": {
-    "goal": "为全部原语生成带 CDF 与交互回调的 OA 符号和停止视图，验证反相器与无源器件原理图及物理衬底连接 LVS",
-    "source": "原创符号和连线，调用本机 Cadence basic 引脚及原生网表工具",
+    "goal": "Generate OA schematic symbols, CDF with interactive callbacks, and stop views for all primitives, verifying inverter/passive schematics and physical-bulk LVS",
+    "source": "Original symbols and wiring using local Cadence basic pins and native netlisters",
     "schematic": {
       "enabled": true
     }

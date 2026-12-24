@@ -1,22 +1,22 @@
-# 平面 CMOS 电路对标
+# Planar CMOS Circuit Benchmarks
 
-每个节点对应一套独立的 BSIM4 简化库。下表汇总 130 / 90 / 65 / 40 / 28 nm 的电路对标偏差并链接到各库的接入说明、模型、OA 库、Calibre 规则及逐角数据；1.8 V 的 [mock180](../pdks/mock180/README.md) 另有独立的单管留出集与电路详表。使用本机授权参考工艺做 Spectre 原理图级对照，随库 QA 只加载本库模型。
+Each node is an independent simplified BSIM4 library. The table below summarizes circuit-level benchmark deviations for the 130 / 90 / 65 / 40 / 28 nm nodes and links to each PDK's integration guide, models, OA library, Calibre decks, and per-corner data. The 1.8 V [mock180](../pdks/mock180/README.md) additionally documents an independent single-transistor holdout set and detailed circuit tables. Local licensed reference processes were used for schematic-level Spectre comparisons; bundled QA loads only this repository's models.
 
-## 27 °C 下的最大绝对偏差
+## Maximum Absolute Deviation at 27 °C
 
-分别取 TT、SS、FF 中最差值。环振的校准列同时覆盖每级 5 和 20 fF，10 fF 列使用未参与拟合的负载。输出电压和增益按差值统计，其余指标按参考值归一化。
+Values reflect the worst case across TT, SS, and FF. The ring-oscillator calibration column covers both 5 fF and 20 fF per-stage loads; the 10 fF column is an uncalibrated interpolation check. Output voltage and DC gain are reported as absolute differences; all other metrics are normalized to the reference value.
 
-| 工艺 | 电源 | 环振 L | OTA 输出 | OTA 电流 | OTA 增益 | OTA 单位增益频率 | 环振校准 | 环振 10 fF |
+| Process | Supply | Ring L | OTA Vout | OTA Idd | OTA Gain | OTA UGF | Ring Calibrated | Ring 10 fF |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [130 核心](../pdks/mock130/README.md) | 1.2 V | 130 nm | 0.067 mV | 0.036% | 0.001 dB | 0.027% | 0.160% | 0.037% |
+| [130 Core](../pdks/mock130/README.md) | 1.2 V | 130 nm | 0.067 mV | 0.036% | 0.001 dB | 0.027% | 0.160% | 0.037% |
 | [90 LP](../pdks/mock90/README.md) | 1.2 V | 100 nm | 0.260 mV | 0.069% | 0.006 dB | 0.095% | 0.245% | 0.177% |
 | [65 LP](../pdks/mock65/README.md) | 1.2 V | 60 nm | 0.031 mV | 0.068% | 0.004 dB | 0.071% | 0.042% | 0.026% |
 | [40 ULP](../pdks/mock40/README.md) | 1.1 V | 40 nm | 0.171 mV | 0.022% | 0.023 dB | 0.161% | 0.353% | 0.067% |
 | [28 HPC+](../pdks/mock28/README.md) | 0.9 V | 30 nm | 0.128 mV | 0.019% | 0.001 dB | 0.061% | 0.095% | 0.009% |
 
-## 测量和复验
+## Measurement Setup and Re-Verification
 
-- 五管 OTA 采用 SVT，输出负载 1 pF。按节点设置输入共模和尾栅偏置。用差分交流幅度 1 V 测量 10 Hz 增益，在对数频率轴插值求 0 dB 交点。28 nm 参考的两个负载管各使用两个并联的 2 µm 器件，简化库各用一个 4 µm 器件。
-- 五级环振的每级 NMOS 和 PMOS 宽度分别为 1 和 2 µm。瞬态仿真 32 ns，按半电源上升沿交点计算最后八个周期的平均频率。不同节点的电源和尺寸有差异，表格衡量各库对各自参考的拟合程度。
-- 以 mock65 为例，运行 `python3 -m sdk reproduce mock65` 核对交付文本，再运行 `python3 pdks/mock65/qa/run.py` 验收。随库电路回归使用本库的三个角、OTA 前后仿及环振两档校准负载。重新取得参考偏差和 10 fF 插值数据需要在有授权的环境中按以上条件另行对照。
-- 模型只校准了指定条件下的 SVT。LVT 和 HVT 采用阈值偏移。两层互连、版图及寄生是流程验证用的简化结构。这里的误差不能外推到任意尺寸、温度、偏压、噪声、失配或版图后仿，也不构成制造签核。参考模型和仿真原始文件均不随库提供。
+- The five-transistor OTA uses SVT devices with a 1 pF load, node-specific input common-mode and tail bias voltages, and a 1 V differential AC stimulus. DC gain is measured at 10 Hz and unity-gain frequency by log-frequency interpolation at 0 dB. For the 28 nm reference, each load transistor uses two parallel 2 µm devices, whereas the simplified library uses a single 4 µm device.
+- Each stage of the five-stage ring oscillator uses NMOS/PMOS widths of 1 µm / 2 µm. Transient simulations run for 32 ns, averaging the last eight complete cycles using interpolated half-VDD rising-edge crossings. Because supply voltages and device sizes differ by node, the table measures each library's fit to its own reference.
+- Taking `mock65` as an example, run `python3 -m sdk reproduce mock65` to verify text deliverables, then `python3 pdks/mock65/qa/run.py` for full acceptance. Bundled circuit regressions exercise all three corners, OTA pre/post-layout simulation, and both calibrated ring loads using only the repository's models. Reproducing reference deviations or 10 fF interpolation numbers requires re-running the comparison above in an environment with access to the licensed reference kits.
+- Models are calibrated only for SVT devices under the listed operating points; LVT and HVT are synthetic threshold-offset variants. Interconnect stacks, layouts, and parasitics are simplified structures for flow verification. These errors must not be extrapolated to arbitrary sizing, temperatures, biases, noise, mismatch, or post-layout silicon correlation, nor do they constitute manufacturing signoff. Reference models and raw simulation traces are not distributed.

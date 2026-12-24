@@ -1,16 +1,16 @@
 # mini_ota / ota5
 
-从此目录执行 `python3 verify.py`（默认 `--backend auto`：存在 `ted/` 目录且本机具备 TED 运行时则用 TED 生成版图，否则自动退化为纯 Virtuoso OA 绘制）。也可显式指定 `--backend ted`、`--backend oa` 或 `--saved`（直接验证随库预建的 `mini_ota`）。独立交付树请先将 `OPENPDK_SDK` 指向同版 SDK 根目录。
+Run `python3 verify.py` from this directory (defaults to `--backend auto`: uses TED when `ted/` and a local TED runtime are available, otherwise falls back to pure Virtuoso OA generation). You can also explicitly pass `--backend ted`, `--backend oa`, or `--saved` (to verify the bundled pre-built `mini_ota` library directly). Inside a relocated delivery tree, set `OPENPDK_SDK` to the matching SDK root first.
 
-## 版图结构
+## Layout Architecture
 
-两条后端均按真实模拟 IC 版图标准构建：
+Both backends follow standard analog IC layout practices:
 
-- **顶部 PMOS 电流镜（M3/M4，W=6 µm，4×1.5 µm，L=0.54 µm）**：ABBA 共质心、连续源漏共扩散（`D | M4a | M3a | M3b | M4b | D`）、双过孔 M2 总线；外侧 Dummy 栅朝上方贴近顶部 `NTAP` 保护环，有效器件栅朝下方面向中部差分对信号流向；四边闭合标准 M1 `NTAP` + 连续 `NW` 保护环。
-- **中部 NMOS 差分输入对（M1/M2，W=8 µm，8×1.0 µm，L=0.54 µm）**：二维共质心对称结构（TED 路径使用 `DifferentialPair(type="type3")`；OA 退化路径使用双行共享 `tail` 扩散 + 镜像 M2/M3 交叉互连 + 独立外侧 Dummy），四边闭合标准 M1 `PTAP` 保护环。
-- **底部 NMOS 尾电流源（M5，W=6 µm，8×0.75 µm，L=0.54 µm）**：8 指连续共扩散 + 外侧 Dummy + 双过孔 `tail` 互连，四边闭合标准 M1 `PTAP` 保护环。
-- **供电、紧排与互联规范**：左右两侧贯穿全高的竖直 `M3` 电源轨分别提供 `VDD`（左）与 `VSS`（右），三个保护环按 DRC 最小安全间距紧密排布且保护环间无 M1 跨接桥，所有供电节点经双孔 `M1→V1→M2→V2→M3` 就近接入左右 `M3` 轨；全版图所有 `V1`/`V2` 均保证双孔及以上（零单孔过孔），所有端口直接以标签落在既有金属上，无外凸方块 Pin。
+- **Top PMOS current mirror (`M3`/`M4`, `W = 6 µm`, `4 × 1.5 µm`, `L = 0.54 µm`)**: ABBA common-centroid, continuous shared source/drain diffusion (`D | M4a | M3a | M3b | M4b | D`), double-via `M2` bus; outer dummy gates face upward toward the top `NTAP` guardring while active gates face downward toward the differential pair; enclosed by a four-sided closed standard `M1` `NTAP` + continuous `NW` guardring.
+- **Middle NMOS differential pair (`M1`/`M2`, `W = 8 µm`, `8 × 1.0 µm`, `L = 0.54 µm`)**: 2D common-centroid symmetry (TED path uses `DifferentialPair(type="type3")`; OA fallback uses dual-row shared `tail` diffusion + mirrored `M2`/`M3` cross-coupling + outer dummies), enclosed by a four-sided closed standard `M1` `PTAP` guardring.
+- **Bottom NMOS tail current source (`M5`, `W = 6 µm`, `8 × 0.75 µm`, `L = 0.54 µm`)**: 8-finger continuous shared diffusion + outer dummies + double-via `tail` interconnect, enclosed by a four-sided closed standard `M1` `PTAP` guardring.
+- **Power rails, compact packing, and interconnect**: Full-height vertical `M3` power rails on the left (`VDD`) and right (`VSS`), three guardrings packed at minimum DRC spacing with zero `M1` cross-bridges between guardrings, every supply tie connected locally via double-cut `M1→V1→M2→V2→M3` to the side rails, 100% double-or-more `V1`/`V2` vias across the layout, and port labels placed directly on existing metal with no protruding square pin pads.
 
-## 验收条件
+## Acceptance Conditions
 
-1.2 V 供电，输入共模 0.85 V，尾管偏置 0.59 V，1 pF 负载，27 °C。验证涵盖 44 条 Calibre DRC（0 违规）、对标 5 管原理图的无虚拟连接 Calibre LVS（`CORRECT`）、Calibre xRC 8 网表对称寄生与零 `Vtie` 物理体端直流通路、TT/SS/FF 前后仿以及 5 项注入对照实验（见 [cases.csv](cases.csv)、[原理图](schematic.svg)、[版图](layout.svg) 与 [网表](ota5.sp)）。结果用于流程回归，不代表真实运放增益、相位裕量或制造签核。
+1.2 V supply, 0.85 V input common-mode, 0.59 V tail bias, 1 pF load, 27 °C. Verification covers all 44 Calibre DRC rules (0 violations), `VIRTUAL CONNECT`-free Calibre LVS against the 5-transistor schematic (`CORRECT`), 8-net symmetric Calibre xRC with `Vtie`-free physical bulk DC paths, TT/SS/FF pre- and post-layout simulation, and 5 fault/sensitivity controls (see [cases.csv](cases.csv), [schematic.svg](schematic.svg), [layout.svg](layout.svg), and [ota5.sp](ota5.sp)). Results are for flow regression only and do not represent silicon-calibrated op-amp gain, phase margin, or tapeout signoff.

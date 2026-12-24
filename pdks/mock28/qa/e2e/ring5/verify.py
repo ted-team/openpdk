@@ -201,9 +201,9 @@ def resolve_backend(pdk, backend="auto"):
     if backend == "ted":
         spec_mod.check(
             delivery.ted_dir(pdk).is_dir(),
-            f"缺少 TED 目录: {delivery.ted_dir(pdk)}",
+            f"missing TED directory: {delivery.ted_dir(pdk)}",
         )
-        spec_mod.check(ted_pdk.find_ted_runtime(), "未找到本机 TED 运行时")
+        spec_mod.check(ted_pdk.find_ted_runtime(), "local TED runtime not found")
         return "ted"
     if backend == "oa":
         return "oa"

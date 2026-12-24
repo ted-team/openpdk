@@ -108,7 +108,7 @@ class SDKTests(unittest.TestCase):
             json.loads(self.capture(*args)[1])["matches"][0]["name"], "mom"
         )
         for kind in ("pcell", "lvs", "model"):
-            self.assertEqual(self.capture("query", kind, "demo", "mom电容")[0], 0)
+            self.assertEqual(self.capture("query", kind, "demo", "mom capacitor")[0], 0)
 
     def test_query(self):
         code, text = self.capture(

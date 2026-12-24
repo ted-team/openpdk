@@ -25,7 +25,7 @@ NATIVE = {
     )
 }
 ROOT = Path(__file__).resolve().parents[1]
-DIGEST = "f74999f59f48b75599cef680b36dd243f57cce56f57146e6619e74a1e05dac13"
+DIGEST = "1623d9c367496aec9c01d5aabec127114364dc81c8efaa9e5398db951e3d51c0"
 
 
 def templates():
@@ -221,10 +221,10 @@ MM3 net16 net16 vdd vdd pch W={pm_ws} L={l_s} M=1
         "e2e/ota5t/README.md"
     ] = f"""# {lib}_ota / ota5
 
-从此目录执行 `python3 verify.py`（支持 `--backend auto|ted|oa`）。独立交付树先将 OPENPDK_SDK 指向同版 SDK 根目录。核对 [原理图](schematic.svg)、[版图](layout.svg) 和 [引脚顺序](ota5.sp)。图示沿用同拓扑的 mini 测例，实机按本工艺尺寸重新生成独立 OA 库和 GDS。
+Run `python3 verify.py` from this directory (supports `--backend auto|ted|oa`). Inside a relocated delivery tree, set `OPENPDK_SDK` to the matching SDK root first. Inspect [schematic.svg](schematic.svg), [layout.svg](layout.svg), and [pin order](ota5.sp). The bundled figures follow the same topology as the reference 5T fixture; live execution regenerates an isolated OA library and GDS scaled to this node.
 
-晶体管尺寸（全角饱和）：L={p['ota_l_um']:g} µm，差分对 M1/M2 W={p['dp_w_um']:g} µm（{p['dp_nf']*p['dp_m']}×{p['dp_wf_um']:g} µm），电流镜 M3/M4 W={p['pm_w_um']:g} µm（{2*p['pm_nf']}×{p['pm_wf_um']:g} µm），尾源 M5 W={p['tail_w_um']:g} µm（{p['tail_nf']}×{p['tail_wf_um']:g} µm）。
+Transistor sizing (saturated across all corners): `L = {p['ota_l_um']:g} µm`, differential pair `M1`/`M2` `W = {p['dp_w_um']:g} µm` (`{p['dp_nf']*p['dp_m']} × {p['dp_wf_um']:g} µm`), current mirror `M3`/`M4` `W = {p['pm_w_um']:g} µm` (`{2*p['pm_nf']} × {p['pm_wf_um']:g} µm`), tail source `M5` `W = {p['tail_w_um']:g} µm` (`{p['tail_nf']} × {p['tail_wf_um']:g} µm`).
 
-{vdd:g} V 供电，输入共模 {cm:g} V，尾管偏置 {bias:g} V，1 pF 负载，27 °C。门禁要求 TT、SS、FF 前后仿满足 [cases.csv](cases.csv)。在工作目录查看 verification.json、layout.gds、ota5.pex.sp 及报告。采用实体 `NTAP`/`PTAP` 衬底接触，xRC 直接提取含实体体端直流通路的寄生网表，无虚拟体端电压源。结果用于流程回归，不代表真实运放增益、相位裕量或制造签核。
+{vdd:g} V supply, {cm:g} V input common-mode, {bias:g} V tail bias, 1 pF load, 27 °C. The gate requires TT, SS, and FF pre/post simulation to satisfy [cases.csv](cases.csv). Inspect `verification.json`, `layout.gds`, `ota5.pex.sp`, and signoff reports in the work directory. Uses physical `NTAP`/`PTAP` substrate contacts and `Vtie`-free xRC extraction with resistive DC paths to physical bulks. Results are for flow regression only and do not represent silicon-calibrated op-amp gain, phase margin, or tapeout signoff.
 """
     return result

@@ -130,7 +130,7 @@ def _render_model_table(item):
     chunks = [keys[i : i + chunk_size] for i in range(0, len(keys), chunk_size)]
     tables = []
     for sub in chunks:
-        head = "<tr><th>工艺角</th>" + "".join(f"<th>{escape(k)}</th>" for k in sub) + "</tr>"
+        head = "<tr><th>Corner</th>" + "".join(f"<th>{escape(k)}</th>" for k in sub) + "</tr>"
         rows = []
         for c, params in corners.items():
             cells = "".join(
@@ -164,9 +164,9 @@ def _render_benchmarks(bm):
             f"<td>{b.get('f20', '—')}</td></tr>"
         )
     return (
-        '<div class="subcard"><h3>端到端电路基准目标（OTA5 &amp; Ring5）</h3>'
+        '<div class="subcard"><h3>End-to-End Circuit Benchmark Targets (OTA5 &amp; Ring5)</h3>'
         '<div class="table-wrap"><table><thead><tr>'
-        "<th>工艺角</th><th>OTA 增益 (dB)</th><th>OTA UGF (MHz)</th><th>OTA Idd (µA)</th>"
+        "<th>Corner</th><th>OTA Gain (dB)</th><th>OTA UGF (MHz)</th><th>OTA Idd (µA)</th>"
         "<th>OTA Vout (V)</th><th>Ring5 5 fF (GHz)</th><th>Ring5 20 fF (GHz)</th>"
         f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div></div>"
     )
@@ -177,14 +177,14 @@ def _svg_open(data_id, title, width, height):
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" fill="#13253a" data-id="{escape(data_id)}">',
         f"<title>{escape(title)}</title>",
         "<defs><style>"
-        'text{font-family:"WenQuanYi Micro Hei","Inter",system-ui,sans-serif;}'
-        '.mono{font-family:"WenQuanYi Micro Hei Mono",ui-monospace,monospace;}'
+        'text{font-family:"Inter","DejaVu Sans",system-ui,sans-serif;}'
+        '.mono{font-family:"DejaVu Sans Mono",ui-monospace,monospace;}'
         ".h1{font-size:16px;font-weight:700;fill:#0f172a;}"
-        ".h2{font-size:13px;font-weight:700;fill:#1e3a5f;}"
+        ".h2{font-size:12.5px;font-weight:700;fill:#1e3a5f;}"
         ".sub{font-size:11.5px;fill:#475569;}"
-        ".lbl{font-size:11px;fill:#334155;}"
-        ".tiny{font-size:10px;fill:#475569;}"
-        ".val{font-size:11px;font-weight:700;fill:#0f172a;}"
+        ".lbl{font-size:10.5px;fill:#334155;}"
+        ".tiny{font-size:9.8px;fill:#475569;}"
+        ".val{font-size:10.8px;font-weight:700;fill:#0f172a;}"
         ".inv{fill:#ffffff;}"
         ".ok{fill:#047460;font-weight:700;}"
         ".bad{fill:#b91c1c;font-weight:700;}"
@@ -192,14 +192,14 @@ def _svg_open(data_id, title, width, height):
         f'<rect x="0" y="0" width="{width}" height="{height}" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>',
         f'<rect x="0" y="0" width="{width}" height="44" rx="12" fill="#0f2947"/>',
         f'<rect x="0" y="28" width="{width}" height="16" fill="#0f2947"/>',
-        f'<text x="20" y="28" font-size="15.5" font-weight="700" class="inv" style="fill:#ffffff">{escape(title)}</text>',
+        f'<text x="20" y="28" font-size="14.5" font-weight="700" class="inv" style="fill:#ffffff">{escape(title)}</text>',
     ]
 
 
 def _svg_pill(x, y, w, text, bg="#047460", fg="#ffffff"):
     return (
         f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="20" rx="10" fill="{bg}"/>'
-        f'<text x="{x + w / 2:.1f}" y="{y + 14:.1f}" text-anchor="middle" font-size="10.5" font-weight="700" style="fill:{fg}">{escape(text)}</text>'
+        f'<text x="{x + w / 2:.1f}" y="{y + 13.5:.1f}" text-anchor="middle" font-size="9.8" font-weight="700" style="fill:{fg}">{escape(text)}</text>'
     )
 
 
@@ -208,17 +208,17 @@ def _svg_qa_overview(pdk, spec, qa_data):
     node = manual.node_label(spec)
     out = _svg_open(
         "qa/overview",
-        f"{pdk.name} ({node}) QA 全链路验证体系与覆盖总览 · 共 {qa_data['total_cases']} 项用例",
+        f"{pdk.name} ({node}) End-to-End QA Architecture & Coverage · {qa_data['total_cases']} Cases",
         w,
         h,
     )
     # Top 5-stage pipeline
     stages = [
-        ("① OA 与工艺库", "复开 · PCell · CDF"),
-        ("② 模型与工艺角", "TT/FF/SS 扫描锚点"),
-        ("③ DRC & LVS", "边界探针 · 实体体端"),
-        ("④ xRC & 电流镜", "零 Vtie · RC 增量"),
-        ("⑤ TED & E2E", "OTA5 · Ring5 全链路"),
+        ("1. OA & Tech", "Reopen · PCell · CDF"),
+        ("2. Models & Corners", "TT/FF/SS Sweeps"),
+        ("3. DRC & LVS", "Probes · Physical Bulk"),
+        ("4. xRC & Mirror", "Zero-Vtie · RC Delta"),
+        ("5. TED & E2E", "OTA5 · Ring5 Signoff"),
     ]
     sx = 20
     for idx, (st_t, st_s) in enumerate(stages):
@@ -238,15 +238,15 @@ def _svg_qa_overview(pdk, spec, qa_data):
     # Horizontal bar chart of domains
     out.append(
         '<rect x="20" y="118" width="920" height="274" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="36" y="140" class="h2">各工程验证域用例分布与当前状态</text>'
+        '<text x="36" y="140" class="h2">Per-Domain QA Case Distribution and Current Status</text>'
     )
     domains = qa_data["domains"]
     max_n = max((d["total"] for d in domains), default=1)
     palette = ["#0b6bcb", "#0891b2", "#2563eb", "#7c3aed", "#059669", "#d97706", "#0f766e"]
     y0 = 158
     row_h = 31
-    bar_x = 292
-    bar_max = 360
+    bar_x = 310
+    bar_max = 335
     for i, d in enumerate(domains):
         y = y0 + i * row_h
         bw = max(14.0, bar_max * d["total"] / max_n)
@@ -260,9 +260,9 @@ def _svg_qa_overview(pdk, spec, qa_data):
         )
         st_bg = "#047460" if "PASS" in d["status"] and "FAIL" not in d["status"] else ("#b91c1c" if "FAIL" in d["status"] else "#0b6bcb")
         st_short = d["status"].split("·")[0].strip()
-        if len(st_short) > 15:
-            st_short = st_short[:15]
-        out.append(_svg_pill(768, y + 1, 156, st_short, bg=st_bg))
+        if len(st_short) > 20:
+            st_short = st_short[:20]
+        out.append(_svg_pill(764, y + 1, 160, st_short, bg=st_bg))
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
@@ -276,21 +276,21 @@ def _svg_qa_technology(pdk, spec, qa_data):
     all_vias = {**technology.contact_via_specs(spec), **vias}
     out = _svg_open(
         "qa/technology",
-        f"{pdk.name} OA 交付复开 · {len(all_vias)} 类标准通孔叠层 · 保护环与 CDF 回调",
+        f"{pdk.name} OA Reopen · {len(all_vias)} Standard Vias · Guardrings & CDF Callbacks",
         w,
         h,
     )
     # Left panel: cross-section stack of all 7 standard vias
     out.append(
         '<rect x="20" y="58" width="560" height="344" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        f'<text x="36" y="80" class="h2">标准通孔叠层剖面（网格 {m["grid"]:g} µm · {spec["technology"]["dbu"]} DBU/µm）</text>'
+        f'<text x="36" y="80" class="h2">Standard Via Cross-Section (Grid {m["grid"]:g} µm · {spec["technology"]["dbu"]} DBU/µm)</text>'
     )
     # Substrate & NW base
     out.append(
         '<rect x="36" y="346" width="528" height="42" rx="4" fill="#f1f5f9" stroke="#94a3b8"/>'
-        '<text x="48" y="372" class="lbl">P-Sub 衬底</text>'
+        '<text x="48" y="372" class="lbl">P-Sub</text>'
         '<rect x="195" y="346" width="130" height="28" rx="3" fill="#fef3c7" stroke="#d97706" stroke-dasharray="4 3"/>'
-        '<text x="260" y="364" text-anchor="middle" class="tiny" font-weight="700">NW (N 阱)</text>'
+        '<text x="260" y="364" text-anchor="middle" class="tiny" font-weight="700">NW (N-Well)</text>'
     )
     # Horizontal conductor bars dynamically matched to spec metals
     metal_style = {
@@ -349,7 +349,7 @@ def _svg_qa_technology(pdk, spec, qa_data):
     # Right Top: Guardring MPP templates
     out.append(
         '<rect x="596" y="58" width="344" height="162" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="612" y="80" class="h2">保护环 MPP 模板（NTAP_RING / PTAP_RING）</text>'
+        '<text x="612" y="80" class="h2">Guardring MPP (NTAP_RING / PTAP_RING)</text>'
     )
     for gx, title, imp_c, imp_lbl, has_nw in [
         (618, "NTAP_RING (VDD)", "#06b6d4", f"NP {m['np_enc_od']:g} + NW {m['nw_enc_od']:g}", True),
@@ -363,19 +363,19 @@ def _svg_qa_technology(pdk, spec, qa_data):
             f'<rect x="{gx + 34}" y="126" width="68" height="18" fill="#ffffff" stroke="#cbd5e1"/>'
             f'<text x="{gx + 68}" y="139" text-anchor="middle" class="tiny" font-weight="700">{escape(title.split()[0])}</text>'
             f'<text x="{gx + 68}" y="194" text-anchor="middle" class="tiny mono">{escape(imp_lbl)}</text>'
-            f'<text x="{gx + 68}" y="209" text-anchor="middle" class="tiny">环宽 ≥ {m["min_wf"]:g} µm · 连续 CT 阵列</text>'
+            f'<text x="{gx + 68}" y="209" text-anchor="middle" class="tiny">W ≥ {m["min_wf"]:g} µm · CT array</text>'
         )
 
     # Right Bottom: CDF Callbacks & 32-axis PCell cycle
     out.append(
         '<rect x="596" y="232" width="344" height="170" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="612" y="254" class="h2">CDF 交互回调与 32 实例轴向编辑恢复</text>'
+        '<text x="612" y="254" class="h2">CDF Callbacks &amp; 32-Instance Axial Edit/Restore</text>'
     )
     cb_rows = [
         ("opdkMosCB", f"L≥{m['po_w']:g} · wf≥{m['min_wf']:g} µm · w=wf×nf"),
-        ("opdkResCB", f"W≥{m['min_res_w']:g} · L≥{m['res_w']:g} µm · 网格对齐"),
-        ("opdkMomCB", f"l>{m['mom_fw']:g} · m≥2 · nlayer 联动"),
-        ("PCell 3阶段", "acceptance → edited → restored 一致"),
+        ("opdkResCB", f"W≥{m['min_res_w']:g} · L≥{m['res_w']:g} µm · grid snap"),
+        ("opdkMomCB", f"l>{m['mom_fw']:g} · m≥2 · nlayer sync"),
+        ("3-Stage PCell", "acceptance → edited → restored"),
     ]
     for i, (ck, cv) in enumerate(cb_rows):
         cy = 270 + i * 31
@@ -396,14 +396,14 @@ def _svg_qa_model(pdk, spec, qa_data):
     vdd = supply(spec)
     out = _svg_open(
         "qa/model",
-        f"{pdk.name} 器件模型与工艺角实测锚点（27 °C · VDD={vdd:g} V · L={m['po_w']:g} µm）",
+        f"{pdk.name} Device Models & Corner Electrical Anchors (27 °C · VDD={vdd:g} V · L={m['po_w']:g} µm)",
         w,
         h,
     )
     # Left panel: 6 MOS Ion bar chart across SS / TT / FF
     out.append(
         '<rect x="20" y="58" width="530" height="354" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="36" y="80" class="h2">MOS 饱和电流 Ion (µA/µm) · 三角与三阈值</text>'
+        '<text x="36" y="80" class="h2">MOS Ion (µA/µm) · Corners &amp; Vt</text>'
     )
     mos_list = [
         (mlbl, pol, vt)
@@ -461,14 +461,14 @@ def _svg_qa_model(pdk, spec, qa_data):
             f'<text x="{chart_x + (gi + 0.5) * grp_w:.1f}" y="{chart_y + chart_h + 18}" text-anchor="middle" class="tiny mono" font-weight="700">{escape(mlbl)}</text>'
         )
     out.append(
-        _svg_pill(36, 380, 224, "阈值排序校验: LVT > SVT > HVT", bg="#047460")
-        + _svg_pill(272, 380, 260, "工艺角排序校验: FF > TT > SS (rel ≤ 1e-5)", bg="#0b6bcb")
+        _svg_pill(36, 380, 224, "Vt Order: LVT > SVT > HVT", bg="#047460")
+        + _svg_pill(272, 380, 260, "Corner Order: FF > TT > SS (rel ≤ 1e-5)", bg="#0b6bcb")
     )
 
     # Right Top: rpoly corner + m=2 resistance scaling
     out.append(
         '<rect x="566" y="58" width="374" height="168" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="582" y="80" class="h2">多晶电阻阻值校验（w=1u, l=4u · 含 m=2 并联）</text>'
+        '<text x="582" y="80" class="h2">Poly Resistor Verification (w=1u, l=4u · incl. m=2)</text>'
     )
     rdef = next(iter(spec.get("resistors", {}).values()), {"sheet": 100})
     r_bars = [(f"{c.upper()} m=1", 4.0 * rdef["sheet"] * spec["corners"][c]["r"], c_colors.get(c, "#0b6bcb")) for c in corners]
@@ -488,7 +488,7 @@ def _svg_qa_model(pdk, spec, qa_data):
     # Right Bottom: MOM multi-layer scaling chart
     out.append(
         '<rect x="566" y="240" width="374" height="172" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        f'<text x="582" y="262" class="h2">MOM 叠层电容线性度（l=4, m=4, fw={m["mom_fw"]:g} µm）</text>'
+        f'<text x="582" y="262" class="h2">MOM Multi-Layer Linearity (l=4, m=4, fw={m["mom_fw"]:g} µm)</text>'
     )
     cdef = next(iter(spec.get("capacitors", {}).values()), {"edge_ff_um": 0.2})
     n_m = max(len(m["metals"]), 1)
@@ -497,8 +497,9 @@ def _svg_qa_model(pdk, spec, qa_data):
     for idx, (nl, cv) in enumerate(c_pts):
         cy = 278 + idx * 31
         cw = 200.0 * cv / cmax
+        lbl_m = "1L (M1)" if nl == 1 else f"{nl}L (M1–M{nl})"
         out.append(
-            f'<text x="582" y="{cy + 15}" class="tiny mono" font-weight="700">{nl} 层 (M1–M{nl})</text>'
+            f'<text x="582" y="{cy + 15}" class="tiny mono" font-weight="700">{escape(lbl_m)}</text>'
             f'<rect x="668" y="{cy + 3}" width="190" height="16" rx="3" fill="#eef3f9"/>'
             f'<rect x="668" y="{cy + 3}" width="{cw * 0.95:.1f}" height="16" rx="3" fill="#0891b2"/>'
             f'<text x="{668 + cw * 0.95 + 8:.1f}" y="{cy + 15}" class="tiny mono" font-weight="700">{cv:.3f} fF</text>'
@@ -516,22 +517,22 @@ def _svg_qa_drc(pdk, spec, qa_data):
     n_rules = len(spec["rules"])
     out = _svg_open(
         "qa/drc",
-        f"{pdk.name} Calibre DRC 三点边界探针与代工盲区防护（{n_rules} 条规则 × 4 阶段 = {n_rules * 4} 项）",
+        f"{pdk.name} Calibre DRC 3-Point Probes & Blind-Spot Guards ({n_rules} Rules × 4 Phases = {n_rules * 4})",
         w,
         h,
     )
     # Top row: 3 boundary probe schematics (below / equal / above)
     probes = [
         ("below (limit − grid)", f"PO.W = {m['po_w'] - m['grid']:g} µm < {m['po_w']:g}", "#fee2e2", "#dc2626", "MUST FAIL", 44),
-        ("equal (limit)", f"PO.W = {m['po_w']:g} µm (= 限值)", "#dcfce7", "#059669", "PASS", 60),
-        ("above (limit + grid)", f"PO.W = {m['po_w'] + m['grid']:g} µm (> 限值)", "#dcfce7", "#059669", "PASS / exact FAIL", 76),
+        ("equal (limit)", f"PO.W = {m['po_w']:g} µm (= limit)", "#dcfce7", "#059669", "PASS", 60),
+        ("above (limit + grid)", f"PO.W = {m['po_w'] + m['grid']:g} µm (> limit)", "#dcfce7", "#059669", "PASS / exact FAIL", 76),
     ]
     for i, (pt, ps, bg, col, badge, rw) in enumerate(probes):
         px = 20 + i * 312
         out.append(
             f'<rect x="{px}" y="58" width="296" height="128" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
             f'<text x="{px + 14}" y="79" class="h2">{escape(pt)}</text>'
-            + _svg_pill(px + 144, 64, 140, badge, bg=col)
+            + _svg_pill(px + 154, 64, 130, badge, bg=col)
             + f'<rect x="{px + 16}" y="94" width="264" height="58" rx="6" fill="{bg}" stroke="{col}" stroke-dasharray="4 3"/>'
             f'<rect x="{px + 148 - rw / 2:.1f}" y="106" width="{rw}" height="34" rx="2" fill="{col}" fill-opacity="0.28" stroke="{col}" stroke-width="2"/>'
             f'<text x="{px + 148}" y="174" text-anchor="middle" class="tiny mono">{escape(ps)}</text>'
@@ -540,13 +541,13 @@ def _svg_qa_drc(pdk, spec, qa_data):
     # Bottom Left: 4 Foundry Blind-Spot Negative Probes
     out.append(
         '<rect x="20" y="200" width="490" height="212" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="36" y="222" class="h2">四大代工 DRC 盲区反例探针（必须拦截）</text>'
+        '<text x="36" y="222" class="h2">Four Foundry DRC Blind-Spot Negative Probes (Must Flag)</text>'
     )
     blinds = [
-        ("PO.EXT.OD = 0", "栅与 OD 齐平零延伸", "OD", "PO", False),
-        ("CT 落沟道上", "CT 压覆 gate=OD∩PO", "gate", "CT", True),
-        ("悬空接触孔 CT", "CT 脱离 OD / PO 区域", "M1", "CT", False),
-        ("LVT ∩ HVT 重叠", "冲突阈值标记层重叠", "LVT", "HVT", True),
+        ("PO.EXT.OD = 0", "Zero gate end-cap beyond OD", "OD", "PO", False),
+        ("CT on Gate", "CT lands on gate = OD ∩ PO", "gate", "CT", True),
+        ("Floating CT", "CT outside OD and PO regions", "M1", "CT", False),
+        ("LVT ∩ HVT Overlap", "Conflicting Vt marker overlap", "LVT", "HVT", True),
     ]
     for idx, (bt, bs, l1, l2, overlap) in enumerate(blinds):
         bx = 36 + (idx % 2) * 234
@@ -577,19 +578,19 @@ def _svg_qa_drc(pdk, spec, qa_data):
     op_counts = Counter(r[0] for r in spec["rules"].values())
     out.append(
         '<rect x="526" y="200" width="414" height="212" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        f'<text x="542" y="222" class="h2">规则算子全量覆盖（{n_rules} 条 + {len(spec["layers"])} 层 Stream 往返）</text>'
+        f'<text x="542" y="222" class="h2">Operator Coverage ({n_rules} Rules + {len(spec["layers"])}-Layer Stream)</text>'
     )
     op_order = ["width", "exact_width", "spacing", "spacing2", "enclosure", "extension", "disjoint"]
     mx = max(op_counts.values() or [1])
     for i, op in enumerate(op_order):
         cnt = op_counts.get(op, 0)
         oy = 236 + i * 24
-        bw = 180.0 * cnt / mx if cnt else 0
+        bw = 175.0 * cnt / mx if cnt else 0
         out.append(
             f'<text x="542" y="{oy + 14}" class="tiny mono" font-weight="700">{op}</text>'
-            f'<rect x="638" y="{oy + 3}" width="180" height="14" rx="3" fill="#eef3f9"/>'
-            f'<rect x="638" y="{oy + 3}" width="{bw:.1f}" height="14" rx="3" fill="#2563eb"/>'
-            f'<text x="826" y="{oy + 14}" class="tiny mono" font-weight="700">{cnt} 条 ({cnt * 4} 项)</text>'
+            f'<rect x="634" y="{oy + 3}" width="175" height="14" rx="3" fill="#eef3f9"/>'
+            f'<rect x="634" y="{oy + 3}" width="{bw:.1f}" height="14" rx="3" fill="#2563eb"/>'
+            f'<text x="817" y="{oy + 14}" class="tiny mono" font-weight="700">{cnt} ({cnt * 4} cases)</text>'
         )
     out.append("</svg>")
     return "\n".join(out) + "\n"
@@ -602,19 +603,19 @@ def _svg_qa_lvs(pdk, spec, qa_data):
     circuits = [c for c, _ in technology.placements(spec)]
     out = _svg_open(
         "qa/lvs",
-        f"{pdk.name} 无虚拟连接实体衬底 Calibre LVS 拓扑与反例拦截（{len(circuits)} 基准电路）",
+        f"{pdk.name} Physical-Substrate Calibre LVS Topology & Controls ({len(circuits)} Circuits)",
         w,
         h,
     )
     # Left panel: Physical substrate SCONNECT topology
     out.append(
         '<rect x="20" y="58" width="454" height="344" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="36" y="80" class="h2">实体衬底 / N 阱物理连通链路（零 VIRTUAL CONNECT）</text>'
+        '<text x="36" y="80" class="h2">Physical Substrate / N-Well Chain (No VIRTUAL CONNECT)</text>'
     )
     # PMOS -> NTAP -> VDD chain
     out.append(
         '<rect x="36" y="96" width="422" height="92" rx="6" fill="#fffbeb" stroke="#f59e0b" stroke-dasharray="4 3"/>'
-        '<text x="48" y="114" class="tiny" font-weight="700" fill="#92400e">N 阱 (NW) — PMOS 物理体端链路</text>'
+        '<text x="48" y="114" class="tiny" font-weight="700" fill="#92400e">N-Well (NW) — PMOS Physical Bulk Chain</text>'
         '<rect x="48" y="124" width="94" height="46" rx="5" fill="#dbeafe" stroke="#0b6bcb"/>'
         '<text x="95" y="144" text-anchor="middle" class="val">VDD (M1)</text>'
         '<text x="95" y="160" text-anchor="middle" class="tiny">label dt=2</text>'
@@ -630,7 +631,7 @@ def _svg_qa_lvs(pdk, spec, qa_data):
     # NMOS -> PTAP -> VSS chain
     out.append(
         '<rect x="36" y="198" width="422" height="92" rx="6" fill="#f8fafc" stroke="#94a3b8"/>'
-        '<text x="48" y="216" class="tiny" font-weight="700" fill="#334155">P 衬底 (psub) — NMOS 物理体端链路</text>'
+        '<text x="48" y="216" class="tiny" font-weight="700" fill="#334155">P-Sub (psub) — NMOS Physical Bulk Chain</text>'
         '<rect x="48" y="226" width="94" height="46" rx="5" fill="#dbeafe" stroke="#0b6bcb"/>'
         '<text x="95" y="246" text-anchor="middle" class="val">VSS (M1)</text>'
         '<text x="95" y="262" text-anchor="middle" class="tiny">label dt=2</text>'
@@ -644,7 +645,7 @@ def _svg_qa_lvs(pdk, spec, qa_data):
         '<text x="385" y="262" text-anchor="middle" class="tiny">NMOS Bulk (B)</text>'
     )
     # Fixture circuit chips
-    out.append('<text x="36" y="312" class="h2">全部基准电路（含多指并联归并与三层 MOM）</text>')
+    out.append('<text x="36" y="312" class="h2">All Benchmark Circuits (Multi-Finger Merge &amp; 3L MOM)</text>')
     cx, cy = 36, 322
     for cell in circuits:
         cw = max(62, len(cell) * 6.5 + 16)
@@ -660,13 +661,13 @@ def _svg_qa_lvs(pdk, spec, qa_data):
     # Right panel: 4 LVS Negative & Isolation Controls
     out.append(
         '<rect x="490" y="58" width="450" height="344" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="506" y="80" class="h2">LVS 反例拦截与高层隔离对照实验（4 项）</text>'
+        '<text x="506" y="80" class="h2">LVS Negative &amp; Upper-Metal Isolation Controls (4)</text>'
     )
     ctls = [
-        ("① 器件参数错配 (W / NFINGER)", "篡改 MOS 宽度、电阻 W/L 或 MOM 指数量", "LVS FAIL (必须拦截)", "#dc2626", "#fff5f5"),
-        ("② 删除 PTAP 实体衬底接触", "移除反相器/OTA 中 PTAP 有源区，断体端通路", "LVS FAIL (必须拦截)", "#dc2626", "#fff5f5"),
-        ("③ 删除 MOM 跨层通孔", "移去 M1–M3 叠层 MOM 母线间 V1/V2 通孔", "LVS FAIL (必须拦截)", "#dc2626", "#fff5f5"),
-        ("④ 无关高金属 M4 飞线隔离", "器件上方跨越独立 M4 走线，无通孔误连", "LVS PASS (不得误判)", "#047460", "#ecfdf5"),
+        ("1. Parameter Mismatch (W / NFINGER)", "Tamper MOS W, resistor W/L, or MOM fingers", "LVS FAIL (Blocked)", "#dc2626", "#fff5f5"),
+        ("2. Deleted PTAP Body Contact", "Remove PTAP OD to open substrate bulk path", "LVS FAIL (Blocked)", "#dc2626", "#fff5f5"),
+        ("3. Deleted MOM Inter-Layer Vias", "Remove V1/V2 bus vias on M1–M3 stacked MOM", "LVS FAIL (Blocked)", "#dc2626", "#fff5f5"),
+        ("4. Unrelated M4 Fly-Over Route", "Cross independent M4 wire over device (no via)", "LVS PASS (Isolated)", "#047460", "#ecfdf5"),
     ]
     for i, (ct, cd, cb, col, bg) in enumerate(ctls):
         y = 96 + i * 74
@@ -684,14 +685,14 @@ def _svg_qa_pex(pdk, spec, qa_data):
     w, h = 960, 420
     out = _svg_open(
         "qa/pex",
-        f"{pdk.name} 零 Vtie 物理体端 Calibre xRC 寄生提取与跨库电流镜对照",
+        f"{pdk.name} Vtie-Free Physical-Bulk Calibre xRC & Cross-Library Mirror Controls",
         w,
         h,
     )
     # Left Top: Zero-Vtie Physical Bulk DC Path
     out.append(
         '<rect x="20" y="58" width="460" height="172" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="36" y="80" class="h2">零 Vtie 物理体端直流通路校验（inv_svt / OTA5 / Ring5）</text>'
+        '<text x="36" y="80" class="h2">Zero-Vtie Physical Bulk DC Path Audit (inv_svt / OTA5 / Ring5)</text>'
         '<rect x="36" y="98" width="90" height="44" rx="5" fill="#e6f1fc" stroke="#0b6bcb"/>'
         '<text x="81" y="124" text-anchor="middle" class="val">MOS Bulk</text>'
         '<line x1="126" y1="120" x2="154" y2="120" stroke="#334155" stroke-width="2"/>'
@@ -703,50 +704,50 @@ def _svg_qa_pex(pdk, spec, qa_data):
         '<line x1="334" y1="120" x2="362" y2="120" stroke="#334155" stroke-width="2"/>'
         '<rect x="362" y="98" width="98" height="44" rx="5" fill="#f1f5f9" stroke="#475569"/>'
         '<text x="411" y="124" text-anchor="middle" class="val">VSS / VDD</text>'
-        + _svg_pill(36, 160, 174, "禁止 Vtie 虚拟电压源", bg="#dc2626")
-        + _svg_pill(222, 160, 238, "全管体端直流通路 + 面积电容误差 ≤ 1%", bg="#047460")
-        + '<text x="36" y="210" class="tiny">三阶段执行：calibre -xrc -phdb → -pdb -rc → -fmt -rc（支持 M1–M4 方阻与 V1–V3 通孔电阻）</text>'
+        + _svg_pill(36, 160, 182, "No Vtie Virtual Sources", bg="#dc2626")
+        + _svg_pill(228, 160, 232, "Bulk DC Path + Area C Error ≤ 1%", bg="#047460")
+        + '<text x="36" y="210" class="tiny">3-stage flow: calibre -xrc -phdb → -pdb -rc → -fmt -rc (M1–M4 Rsh &amp; V1–V3 vias)</text>'
     )
 
     # Left Bottom: Plain M1 vs M1+V1+M2 Spur Delta Comparison
     out.append(
         '<rect x="20" y="242" width="460" height="160" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="36" y="264" class="h2">xRC 跨层支路寄生增量核验（Plain M1 vs +V1/M2 Spur）</text>'
+        '<text x="36" y="264" class="h2">xRC Spur Parasitic Delta (Plain M1 vs +V1/M2 Spur)</text>'
     )
     bars = [
-        ("Plain M1 总电容 C", 0.72, "#0b6bcb", "基准 C_plain（面积偏差 ≤ 1%）"),
-        ("+V1/M2 支路总电容", 0.96, "#0891b2", "C_via > C_plain（单调递增）"),
-        ("Plain M1 互连电阻", 0.64, "#7c3aed", "基准 R_plain > 0"),
-        ("+V1/M2 支路电阻 R", 0.92, "#9333ea", "R_via > R_plain（含 V1 电阻）"),
+        ("Plain M1 Total C", 0.72, "#0b6bcb", "Baseline C_plain (area err ≤ 1%)"),
+        ("+V1/M2 Spur C", 0.96, "#0891b2", "C_via > C_plain (strictly higher)"),
+        ("Plain M1 Wire R", 0.64, "#7c3aed", "Baseline R_plain > 0"),
+        ("+V1/M2 Spur R", 0.92, "#9333ea", "R_via > R_plain (incl. V1 R)"),
     ]
     for i, (bl, frac, col, note) in enumerate(bars):
         by = 280 + i * 29
         out.append(
             f'<text x="36" y="{by + 14}" class="tiny" font-weight="700">{escape(bl)}</text>'
-            f'<rect x="156" y="{by + 3}" width="114" height="14" rx="3" fill="#eef3f9"/>'
-            f'<rect x="156" y="{by + 3}" width="{114 * frac:.1f}" height="14" rx="3" fill="{col}"/>'
-            f'<text x="278" y="{by + 14}" class="tiny">{escape(note)}</text>'
+            f'<rect x="148" y="{by + 3}" width="114" height="14" rx="3" fill="#eef3f9"/>'
+            f'<rect x="148" y="{by + 3}" width="{114 * frac:.1f}" height="14" rx="3" fill="{col}"/>'
+            f'<text x="270" y="{by + 14}" class="tiny">{escape(note)}</text>'
         )
 
     # Right Panel: mirror12 & 3 Connectivity Fault Detections
     out.append(
         '<rect x="496" y="58" width="444" height="344" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="512" y="80" class="h2">跨库多指电流镜 mirror12（分段 RC + 三项故障反例）</text>'
+        '<text x="512" y="80" class="h2">Cross-Library Mirror mirror12 (Segmented RC + 3 Faults)</text>'
         '<rect x="512" y="94" width="412" height="92" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>'
         '<rect x="528" y="108" width="124" height="44" rx="5" fill="#e6f1fc" stroke="#0b6bcb"/>'
         '<text x="590" y="128" text-anchor="middle" class="val">Mref (1u, nf=1)</text>'
-        '<text x="590" y="144" text-anchor="middle" class="tiny">二极管接法</text>'
+        '<text x="590" y="144" text-anchor="middle" class="tiny">Diode-connected</text>'
         '<line x1="652" y1="130" x2="778" y2="130" stroke="#d97706" stroke-width="2.5"/>'
         '<text x="715" y="122" text-anchor="middle" class="tiny mono">M1/V1/M2 RC+Cc</text>'
         '<rect x="778" y="108" width="130" height="44" rx="5" fill="#dcfce7" stroke="#059669"/>'
         '<text x="843" y="128" text-anchor="middle" class="val">Mout (2u, nf=2)</text>'
-        '<text x="843" y="144" text-anchor="middle" class="tiny">1:2 镜像 + PTAP</text>'
-        '<text x="528" y="175" class="tiny">TT / FF / SS 全部工艺角完成原理图前仿与分段 RC + 耦合电容后仿对比</text>'
+        '<text x="843" y="144" text-anchor="middle" class="tiny">1:2 Mirror + PTAP</text>'
+        '<text x="528" y="175" class="tiny">Pre vs segmented RC+Cc post-layout verified across TT / FF / SS</text>'
     )
     faults = [
-        ("short（网络短路）", "桥接独立信号网，连通图自动识别短路故障"),
-        ("body_error（体端误接/开路）", "断开或错接衬底体端，物理体端校验拦截"),
-        ("gate_open（栅极开路）", "切断公共栅极 M2 互连，网表拓扑比对拦截"),
+        ("short (Net Short)", "Bridge distinct nets; connectivity graph flags short"),
+        ("body_error (Wrong/Open Bulk)", "Open or miswire bulk tie; physical bulk check flags"),
+        ("gate_open (Open Gate)", "Break shared M2 gate bus; topology comparison flags"),
     ]
     for i, (ft, fd) in enumerate(faults):
         fy = 200 + i * 64
@@ -770,16 +771,16 @@ def _svg_qa_ted(pdk, spec, qa_data):
     top_metal = m["metals"][-1] if m["metals"] else "M1"
     out = _svg_open(
         "qa/ted",
-        f"{pdk.name} TED TPDK 同源一致性审计与 6 项实机验证",
+        f"{pdk.name} TED TPDK Single-Source Parity Audit & 6 Live Runtime Checks",
         w,
         h,
     )
     # Left panel: OA <-> TED single-source parity
     out.append(
         '<rect x="20" y="58" width="420" height="324" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="36" y="80" class="h2">OA ↔ TED 单源真理同源派生与 SHA-256 审计</text>'
-        '<rect x="130" y="96" width="200" height="34" rx="6" fill="#0f2947"/>'
-        '<text x="230" y="118" text-anchor="middle" font-size="12" font-weight="700" style="fill:#ffffff">pdk.json / requests (Single Source)</text>'
+        '<text x="36" y="80" class="h2">OA ↔ TED Single-Source Derivation &amp; SHA-256 Audit</text>'
+        '<rect x="115" y="96" width="230" height="34" rx="6" fill="#0f2947"/>'
+        '<text x="230" y="118" text-anchor="middle" font-size="11.5" font-weight="700" style="fill:#ffffff">pdk.json / requests (Single Source)</text>'
         '<line x1="180" y1="130" x2="122" y2="158" stroke="#0b6bcb" stroke-width="2"/>'
         '<line x1="280" y1="130" x2="338" y2="158" stroke="#059669" stroke-width="2"/>'
         '<rect x="36" y="158" width="172" height="72" rx="6" fill="#e6f1fc" stroke="#0b6bcb"/>'
@@ -793,10 +794,10 @@ def _svg_qa_ted(pdk, spec, qa_data):
         '<line x1="208" y1="194" x2="252" y2="194" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 2"/>'
     )
     parity = [
-        ("图层与 GDS 映射", f"{len(spec['layers'])} 层 + PO/M1–{top_metal} pin/label 一致"),
-        ("优先布线方向", dir_txt),
-        ("通孔与保护环", f"{len(vias)} 金属通孔 + NTAP/PTAP 规则一致"),
-        ("完整性清单", f"tpdk.json 规范树摘要{(' ' + qa_data['ted_digest']) if qa_data.get('ted_digest') else ' SHA-256 逐文件重算'}"),
+        ("Layer & GDS Map", f"{len(spec['layers'])} layers + PO/M1–{top_metal} pin/label"),
+        ("Routing Dirs", dir_txt),
+        ("Vias & Rings", f"{len(vias)} metal vias + NTAP/PTAP parity"),
+        ("Tree Digest", f"tpdk.json SHA-256{(' ' + qa_data['ted_digest']) if qa_data.get('ted_digest') else ' per-file hash'}"),
     ]
     for i, (pk, pv) in enumerate(parity):
         py = 246 + i * 31
@@ -809,15 +810,15 @@ def _svg_qa_ted(pdk, spec, qa_data):
     # Right panel: 6 TED Runtime Verification Cards
     out.append(
         '<rect x="456" y="58" width="484" height="324" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="472" y="80" class="h2">TED 实机运行时验证矩阵（sdk ted --verify）</text>'
+        '<text x="472" y="80" class="h2">Live TED Runtime Verification Matrix (sdk ted --verify)</text>'
     )
     cards = [
-        ("resolve", "TPDK 挂载与规则解析", "加载 YAML/DRC/图层/器件定义"),
-        ("single_nmos", "单管 NMOS 导出", "GDS + 宿主 KLayout + Calibre DRC"),
-        ("inverter", "SVT 反相器闭环", "TED 布局布线 + DRC + 实体 LVS"),
-        ("inverter_lvt", "LVT 多指反相器", "多阈值标记 + nf=2 并联 LVS"),
-        ("oa_pcell_ota5", "OA PCell 联合 OTA5", "挂载 OA 库 + 保护环 + 端口核验"),
-        ("spectre_inverter", "Spectre 仿真联调", "TED 导出模型网表电学回归"),
+        ("resolve", "TPDK Mount & Parse", "Load YAML / DRC / layers / cells"),
+        ("single_nmos", "Single NMOS Export", "GDS + Host KLayout + Calibre DRC"),
+        ("inverter", "SVT Inverter Loop", "TED P&R + DRC + Physical LVS"),
+        ("inverter_lvt", "LVT Multi-Finger Inv", "Vt marker + nf=2 parallel LVS"),
+        ("oa_pcell_ota5", "OA PCell + OTA5", "Mount OA lib + guardrings + ports"),
+        ("spectre_inverter", "Spectre Co-Sim", "TED exported netlist & model check"),
     ]
     for idx, (cid, ct, cd) in enumerate(cards):
         cx = 472 + (idx % 2) * 230
@@ -837,27 +838,27 @@ def _svg_qa_e2e_ota5(pdk, spec, qa_data):
     vdd = supply(spec)
     ota5 = qa_data.get("ota5")
     bm = qa_data.get("benchmarks") or {}
-    src_tag = ota5["source"] if ota5 else "验收目标基准"
+    src_tag = ota5["source"] if ota5 else "Acceptance Targets"
     out = _svg_open(
         "qa/e2e_ota5",
-        f"{pdk.name} OTA5 五管单级运放端到端量化结果（{src_tag} · VDD={vdd:g} V · CL=1 pF）",
+        f"{pdk.name} OTA5 5-Transistor Op-Amp Quantitative Results ({src_tag} · VDD={vdd:g} V · CL=1 pF)",
         w,
         h,
     )
     # Top signoff ribbon (4 tiles)
     if ota5:
         tiles = [
-            ("Calibre DRC", f"{ota5['drc_clean']}/{ota5['drc_total']} 零违规", "#047460"),
-            ("实体衬底 LVS", f"{ota5['lvs']} (零虚拟连接)", "#047460" if ota5["lvs"] == "CORRECT" else "#b91c1c"),
-            ("零 Vtie xRC", f"{ota5['pex_total_ff']:.2f} fF · {ota5['pex_nets']} 网", "#0b6bcb"),
-            ("五项对照实验", f"{ota5['controls_passed']}/5 PASS · 后端 {ota5['backend']}", "#047460"),
+            ("Calibre DRC", f"{ota5['drc_clean']}/{ota5['drc_total']} Clean", "#047460"),
+            ("Physical LVS", f"{ota5['lvs']} (No Virtual)", "#047460" if ota5["lvs"] == "CORRECT" else "#b91c1c"),
+            ("Zero-Vtie xRC", f"{ota5['pex_total_ff']:.2f} fF · {ota5['pex_nets']} nets", "#0b6bcb"),
+            ("5 Control Checks", f"{ota5['controls_passed']}/5 PASS · {ota5['backend']}", "#047460"),
         ]
     else:
         tiles = [
-            ("Calibre DRC", f"{len(spec['rules'])} 条全量签核", "#0b6bcb"),
-            ("实体衬底 LVS", "NTAP/PTAP 无虚拟连接", "#0b6bcb"),
-            ("零 Vtie xRC", "面积偏差 ≤ 0.1% · INP=INN", "#0b6bcb"),
-            ("双后端版图", "TED 优先 + 紧致保护环 + M3 轨", "#0b6bcb"),
+            ("Calibre DRC", f"{len(spec['rules'])} Rules Signoff", "#0b6bcb"),
+            ("Physical LVS", "NTAP/PTAP No Virtual", "#0b6bcb"),
+            ("Zero-Vtie xRC", "Area ≤ 0.1% · INP=INN", "#0b6bcb"),
+            ("Dual Backend", "TED Primary + M3 Rails", "#0b6bcb"),
         ]
     for i, (tk, tv, col) in enumerate(tiles):
         tx = 20 + i * 234
@@ -870,7 +871,7 @@ def _svg_qa_e2e_ota5(pdk, spec, qa_data):
     # Middle Left: Gain (dB) & UGF (MHz) Pre vs Post Charts
     out.append(
         '<rect x="20" y="116" width="460" height="232" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="36" y="138" class="h2">TT / SS / FF 增益 (dB) 与单位增益频率 UGF (MHz)</text>'
+        '<text x="36" y="138" class="h2">TT / SS / FF Gain (dB) and Unity-Gain Frequency UGF (MHz)</text>'
     )
     c_rows = []
     if ota5 and ota5["corners"]:
@@ -882,7 +883,7 @@ def _svg_qa_e2e_ota5(pdk, spec, qa_data):
                 c_rows.append((c.upper(), bm[c]["gain_dB"], None, bm[c]["unity_MHz"], None))
     # Sub-chart A: Gain dB (x=42..234)
     gmax = max((max(r[1], r[2] or 0) for r in c_rows), default=40.0) * 1.18
-    out.append('<text x="136" y="156" text-anchor="middle" class="tiny" font-weight="700">直流增益 Gain (dB)</text>')
+    out.append('<text x="136" y="156" text-anchor="middle" class="tiny" font-weight="700">DC Gain (dB)</text>')
     has_post_ota = any(isinstance(r[2], (int, float)) for r in c_rows)
     for idx, (cn, pg, qg, _, _) in enumerate(c_rows):
         gx = (46 if has_post_ota else 60) + idx * 66
@@ -905,7 +906,7 @@ def _svg_qa_e2e_ota5(pdk, spec, qa_data):
             )
     # Sub-chart B: UGF MHz (x=270..462)
     umax = max((max(r[3], r[4] or 0) for r in c_rows), default=15.0) * 1.22
-    out.append('<text x="366" y="156" text-anchor="middle" class="tiny" font-weight="700">单位增益频率 UGF (MHz)</text>')
+    out.append('<text x="366" y="156" text-anchor="middle" class="tiny" font-weight="700">Unity-Gain Freq UGF (MHz)</text>')
     for idx, (cn, _, _, pu, qu) in enumerate(c_rows):
         gx = (274 if has_post_ota else 288) + idx * 66
         h1 = 138.0 * pu / umax
@@ -922,7 +923,7 @@ def _svg_qa_e2e_ota5(pdk, spec, qa_data):
             )
         else:
             out.append(f'<text x="{gx + 11}" y="330" text-anchor="middle" class="tiny mono" font-weight="700">{cn}</text>')
-    ota_leg = "深色 = 原理图前仿 · 浅色 = xRC 寄生后仿" if has_post_ota else "深色 = 验收基准（完整实机门禁后同步展示前/后仿双柱）"
+    ota_leg = "Dark = Pre-Layout · Light = xRC Post-Layout" if has_post_ota else "Dark = Target Benchmark (Run full gate for Pre/Post bars)"
     out.append(f'<text x="250" y="344" text-anchor="middle" class="tiny">{escape(ota_leg)}</text>')
 
     # Middle Right: Net capacitance breakdown (if measured) OR bias & spec summary
@@ -930,15 +931,15 @@ def _svg_qa_e2e_ota5(pdk, spec, qa_data):
         '<rect x="496" y="116" width="444" height="232" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
     )
     if ota5 and ota5["pex_total_ff"]:
-        out.append('<text x="512" y="138" class="h2">Calibre xRC 网络电容分布与差分输入对称性</text>')
+        out.append('<text x="512" y="138" class="h2">Calibre xRC Capacitance &amp; Differential Input Symmetry</text>')
         rows_r = [
-            ("xRC 总电容 C_total", ota5["pex_total_ff"], "#0b6bcb"),
-            ("GDS 合并面积估算", ota5["pex_area_ff"] or ota5["pex_total_ff"], "#64748b"),
+            ("xRC Total C_total", ota5["pex_total_ff"], "#0b6bcb"),
+            ("GDS Area Estimate", ota5["pex_area_ff"] or ota5["pex_total_ff"], "#64748b"),
         ]
         if isinstance(ota5["inp_ff"], (int, float)):
-            rows_r.append(("差分正端 INP 电容", ota5["inp_ff"], "#059669"))
+            rows_r.append(("Diff Input INP C", ota5["inp_ff"], "#059669"))
         if isinstance(ota5["inn_ff"], (int, float)):
-            rows_r.append(("差分负端 INN 电容", ota5["inn_ff"], "#10b981"))
+            rows_r.append(("Diff Input INN C", ota5["inn_ff"], "#10b981"))
         rmax = max(v for _, v, _ in rows_r) * 1.15
         for i, (rl, rv, col) in enumerate(rows_r):
             ry = 156 + i * 38
@@ -949,11 +950,11 @@ def _svg_qa_e2e_ota5(pdk, spec, qa_data):
                 f'<rect x="646" y="{ry + 4}" width="{max(6.0, bw):.1f}" height="18" rx="3" fill="{col}"/>'
                 f'<text x="{646 + max(6.0, bw) + 8:.1f}" y="{ry + 17}" class="val mono">{rv:.3f} fF</text>'
             )
-        err_s = f"面积偏差 {ota5['pex_area_err_pct']:.3f}% (≤ 0.1%)" if ota5["pex_area_err_pct"] is not None else "面积偏差校验通过"
+        err_s = f"Area Err {ota5['pex_area_err_pct']:.3f}% (≤ 0.1%)" if ota5["pex_area_err_pct"] is not None else "Area Check PASS"
         sym_s = (
-            f"INP/INN 差 {abs(ota5['inp_ff'] - ota5['inn_ff']):.4f} fF"
+            f"|INP−INN| = {abs(ota5['inp_ff'] - ota5['inn_ff']):.4f} fF"
             if isinstance(ota5["inp_ff"], (int, float)) and isinstance(ota5["inn_ff"], (int, float))
-            else "差分对称校验通过"
+            else "Diff Symmetry PASS"
         )
         out.append(
             _svg_pill(512, 316, 200, err_s, bg="#047460")
@@ -964,26 +965,26 @@ def _svg_qa_e2e_ota5(pdk, spec, qa_data):
         cm = bench.get("cm_V", 0.85 if pdk.name == "mini" else 1.05)
         bias = bench.get("bias_V", 0.59 if pdk.name == "mini" else 0.63)
         out.append(
-            '<text x="512" y="138" class="h2">OTA5 测试条件、版图结构与前后仿判据</text>'
-            f'<text x="512" y="168" class="lbl">供电 VDD = {vdd:g} V · 共模 Vcm = {cm:g} V · 尾偏置 Vbias = {bias:g} V · 负载 1 pF</text>'
-            '<text x="512" y="196" class="lbl">版图：ABBA 共扩散电流镜 + 2D 共质心差分对 + 外侧 Dummy</text>'
-            '<text x="512" y="222" class="lbl">电源：紧致四边保护环 + 全高左侧 M3 VDD / 右侧 M3 VSS 竖向电源轨</text>'
-            '<text x="512" y="248" class="lbl">通孔与端口：保证双通孔 (V1/V2 ≥ 2)，无凸出方耳焊盘，标签直落金属</text>'
-            '<text x="512" y="282" class="lbl">后仿门禁：ΔGain &lt; 1 dB · UGF 降幅 &lt; 5% · ΔVout &lt; 100 mV</text>'
-            '<text x="512" y="308" class="lbl">xRC 门禁：8 网络 · INP/INN 匹配 ≤ 0.01% · 面积估算偏差 ≤ 0.1%</text>'
+            '<text x="512" y="138" class="h2">OTA5 Test Conditions, Layout &amp; Pre/Post Criteria</text>'
+            f'<text x="512" y="168" class="lbl">VDD = {vdd:g} V · Vcm = {cm:g} V · Vbias = {bias:g} V · Load = 1 pF</text>'
+            '<text x="512" y="196" class="lbl">Layout: ABBA shared-diffusion mirror + 2D common-centroid diff pair</text>'
+            '<text x="512" y="222" class="lbl">Power: compact 4-sided guardrings + full-height M3 VDD/VSS side rails</text>'
+            '<text x="512" y="248" class="lbl">Vias/Ports: 100% double V1/V2, labels on metal, zero protruding pin pads</text>'
+            '<text x="512" y="282" class="lbl">Post Gate: ΔGain &lt; 1 dB · UGF drop &lt; 5% · ΔVout &lt; 100 mV</text>'
+            '<text x="512" y="308" class="lbl">xRC Gate: 8 nets · INP/INN match ≤ 0.01% · area error ≤ 0.1%</text>'
         )
 
     # Bottom strip: 5 controls
     out.append(
         '<rect x="20" y="360" width="920" height="72" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="36" y="381" class="h2">五项反例与回归对照实验（narrow · wrong_w · no_tap · extra_m2 · small_r）</text>'
+        '<text x="36" y="381" class="h2">Five Fault &amp; Sensitivity Controls (narrow · wrong_w · no_tap · extra_m2 · small_r)</text>'
     )
     ctl_list = ota5["controls"] if ota5 else [
-        {"id": "narrow", "label": "0.5×M1.W 拦截", "passed": None},
-        {"id": "wrong_w", "label": "1.5×W1 LVS 拦截", "passed": None},
-        {"id": "no_tap", "label": "删 PTAP 拦截", "passed": None},
-        {"id": "extra_m2", "label": "+1u M2=+0.12fF", "passed": None},
-        {"id": "small_r", "label": "0.1mΩ Δ<1mV", "passed": None},
+        {"id": "narrow", "label": "0.5×M1.W", "passed": None},
+        {"id": "wrong_w", "label": "1.5×W1", "passed": None},
+        {"id": "no_tap", "label": "No PTAP", "passed": None},
+        {"id": "extra_m2", "label": "+1u M2", "passed": None},
+        {"id": "small_r", "label": "0.1mΩ", "passed": None},
     ]
     for i, c in enumerate(ctl_list):
         cx = 36 + i * 180
@@ -1000,25 +1001,25 @@ def _svg_qa_e2e_ring5(pdk, spec, qa_data):
     ring_l = (spec.get("testbench") or {}).get("ring_l_um", 0.2)
     ring5 = qa_data.get("ring5")
     bm = qa_data.get("benchmarks") or {}
-    src_tag = (f"{ring5['source']} · {'前后仿' if ring5['has_post'] else '原理图前仿'}") if ring5 else "验收目标基准"
+    src_tag = (f"{ring5['source']} · {'Pre+Post' if ring5['has_post'] else 'Pre-Layout'}") if ring5 else "Acceptance Targets"
     out = _svg_open(
         "qa/e2e_ring5",
-        f"{pdk.name} Ring5 五级环振端到端量化结果（{src_tag} · VDD={vdd:g} V · L={ring_l:g} µm）",
+        f"{pdk.name} Ring5 5-Stage Ring Oscillator Results ({src_tag} · VDD={vdd:g} V · L={ring_l:g} µm)",
         w,
         h,
     )
     # Top signoff ribbon
     drc_s = (
-        f"{ring5['drc_clean']}/{ring5['drc_total']} 零违规"
+        f"{ring5['drc_clean']}/{ring5['drc_total']} Clean"
         if ring5 and ring5["drc_total"] is not None
-        else f"{len(spec['rules'])} 条全量 DRC"
+        else f"{len(spec['rules'])} Rules DRC"
     )
-    lvs_s = ring5["lvs"] if ring5 and ring5.get("lvs") else "实体 NTAP/PTAP LVS"
-    pex_s = f"{ring5['pex_total_ff']:.2f} fF" if ring5 and isinstance(ring5.get("pex_total_ff"), (int, float)) else "零 Vtie xRC 寄生提取"
+    lvs_s = ring5["lvs"] if ring5 and ring5.get("lvs") else "Physical NTAP/PTAP LVS"
+    pex_s = f"{ring5['pex_total_ff']:.2f} fF" if ring5 and isinstance(ring5.get("pex_total_ff"), (int, float)) else "Zero-Vtie xRC"
     top_tiles = [
-        ("版图拓扑", "共扩散五级阵列 + 上下 NTAP/PTAP 条", "#0f766e"),
+        ("Layout Topology", "Shared-Diff 5-Stage + NTAP/PTAP Rails", "#0f766e"),
         ("Calibre DRC / LVS", f"{drc_s} · {lvs_s}", "#047460" if ring5 and ring5.get("lvs") == "CORRECT" else "#0b6bcb"),
-        ("寄生提取与排序", f"{pex_s} · FF > TT > SS", "#0b6bcb"),
+        ("PEX & Corner Order", f"{pex_s} · FF > TT > SS", "#0b6bcb"),
     ]
     for i, (tk, tv, col) in enumerate(top_tiles):
         tx = 20 + i * 312
@@ -1047,7 +1048,7 @@ def _svg_qa_e2e_ring5(pdk, spec, qa_data):
     # Left panel: Frequency (GHz) grouped bar chart
     out.append(
         '<rect x="20" y="116" width="452" height="290" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="36" y="138" class="h2">振荡频率 (GHz) · 5 fF/级（蓝）与 20 fF/级（青）</text>'
+        '<text x="36" y="138" class="h2">Oscillation Freq (GHz) · 5 fF/stage (Blue) &amp; 20 fF/stage (Teal)</text>'
     )
     fmax = max((max(v[0], v[1] or 0) for v in freqs.values()), default=2.0) * 1.22
     has_post_ring = bool(ring5 and ring5["has_post"])
@@ -1077,13 +1078,13 @@ def _svg_qa_e2e_ring5(pdk, spec, qa_data):
             f'<text x="{c5}" y="383" text-anchor="middle" class="tiny">5 fF</text>'
             f'<text x="{c20}" y="383" text-anchor="middle" class="tiny">20 fF</text>'
         )
-    leg_ring = "深色 = 原理图前仿 · 浅色 = xRC 寄生后仿" if (ring5 and ring5["has_post"]) else "深色 = 验收基准 / 前仿（完整实机门禁后同步展示后仿柱）"
+    leg_ring = "Dark = Pre-Layout · Light = xRC Post-Layout" if (ring5 and ring5["has_post"]) else "Dark = Target / Pre-Layout (Run full gate for Post bars)"
     out.append(f'<text x="246" y="399" text-anchor="middle" class="tiny">{escape(leg_ring)}</text>')
 
     # Right panel: Stage Delay (ps/stage) + Waveform Quality Spec
     out.append(
         '<rect x="488" y="116" width="452" height="290" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="504" y="138" class="h2">单级传输延迟 (ps/级) 与波形质量判据</text>'
+        '<text x="504" y="138" class="h2">Per-Stage Delay (ps/stage) &amp; Waveform Quality</text>'
     )
     d_rows = []
     for cn in ("FF", "TT", "SS"):
@@ -1102,10 +1103,10 @@ def _svg_qa_e2e_ring5(pdk, spec, qa_data):
             f'<text x="{582 + bw + 8:.1f}" y="{dy + 15}" class="tiny mono" font-weight="700">{dv:.1f} ps</text>'
         )
     out.append(
-        _svg_pill(504, 336, 134, "占空比 35–65%", bg="#047460")
-        + _svg_pill(646, 336, 134, "周期极差 < 2%", bg="#047460")
-        + _svg_pill(788, 336, 136, "摆幅 ≥ 10–90%", bg="#047460")
-        + '<text x="504" y="384" class="tiny">32 ns 瞬态，半电源交点插值取末 8 完整周期平均；单级延迟 = 1 / (10 · f)</text>'
+        _svg_pill(504, 336, 134, "Duty 35–65%", bg="#047460")
+        + _svg_pill(646, 336, 134, "Spread < 2%", bg="#047460")
+        + _svg_pill(788, 336, 136, "Swing ≥ 10–90%", bg="#047460")
+        + '<text x="504" y="384" class="tiny">32 ns transient, VDD/2 interpolation over last 8 cycles; delay = 1 / (10 · f)</text>'
     )
     out.append("</svg>")
     return "\n".join(out) + "\n"
@@ -1148,7 +1149,7 @@ def _render_qa_section(pdk_name, qa_data, asset_prefix=""):
         return (
             f'<figure class="diagram-box qa-fig">'
             f'<img class="zoomable" src="{escape(url, quote=True)}" alt="{escape(cap)}" data-caption="{escape(cap)}"/>'
-            f"<figcaption>{escape(cap)}（点击放大）</figcaption></figure>"
+            f"<figcaption>{escape(cap)} (click to zoom)</figcaption></figure>"
         )
 
     # KPI strip
@@ -1160,21 +1161,21 @@ def _render_qa_section(pdk_name, qa_data, asset_prefix=""):
         acc_val = f"{qa_data['acceptance_state']}"
         acc_cls = "warn"
     else:
-        acc_val = "静态通过 · 待实机运行"
+        acc_val = "Static PASS · Pending Gate"
         acc_cls = ""
-    ted_val = f"SHA {qa_data['ted_digest']}" if qa_data.get("ted_digest") else "静态审计通过"
+    ted_val = f"SHA {qa_data['ted_digest']}" if qa_data.get("ted_digest") else "Static Audit PASS"
     out.append(
         '<div class="qa-kpi">'
-        f'<div class="qa-tile"><div class="qk">QA 总用例数</div><div class="qv">{qa_data["total_cases"]} 项</div></div>'
-        f'<div class="qa-tile"><div class="qk">覆盖验证域</div><div class="qv">{len(qa_data["domains"])} 大域</div></div>'
-        f'<div class="qa-tile"><div class="qk">静态契约与手册</div><div class="qv ok">PASS · {escape(ted_val)}</div></div>'
-        f'<div class="qa-tile"><div class="qk">实机验收状态</div><div class="qv {acc_cls}">{escape(acc_val)}</div></div>'
+        f'<div class="qa-tile"><div class="qk">Total QA Cases</div><div class="qv">{qa_data["total_cases"]}</div></div>'
+        f'<div class="qa-tile"><div class="qk">Verification Domains</div><div class="qv">{len(qa_data["domains"])}</div></div>'
+        f'<div class="qa-tile"><div class="qk">Static &amp; Manual Audit</div><div class="qv ok">PASS · {escape(ted_val)}</div></div>'
+        f'<div class="qa-tile"><div class="qk">Hardware Gate Status</div><div class="qv {acc_cls}">{escape(acc_val)}</div></div>'
         "</div>"
     )
     out.append(
-        f'<p class="meta">执行入口：离线查看计划 <code>python3 pdks/{escape(pdk_name)}/qa/run.py --list</code> · '
-        f'完整实机验收 <code>tools/accept-pdk.sh {escape(pdk_name)}</code> · '
-        f'核查缺项 <code>python3 -m sdk qa {escape(pdk_name)} --missing</code></p>'
+        f'<p class="meta">Entrypoints: list plan <code>python3 pdks/{escape(pdk_name)}/qa/run.py --list</code> · '
+        f'full gate <code>tools/accept-pdk.sh {escape(pdk_name)}</code> · '
+        f'check gaps <code>python3 -m sdk qa {escape(pdk_name)} --missing</code></p>'
     )
     ov_fig = _qa_fig("overview")
     if ov_fig:
@@ -1195,9 +1196,9 @@ def _render_qa_section(pdk_name, qa_data, asset_prefix=""):
             "</tr>"
         )
     out.append(
-        '<div class="subcard"><h3>QA 验证体系与分域结果</h3>'
+        '<div class="subcard"><h3>QA Verification Architecture and Domain Results</h3>'
         '<div class="table-wrap"><table><thead><tr>'
-        "<th>验证域 / 模块</th><th>验证内容（QA 做了什么）</th><th>用例数</th><th>状态与关键指标</th>"
+        "<th>Domain / Modules</th><th>Verification Scope (What QA Checks)</th><th>Cases</th><th>Status &amp; Key Metrics</th>"
         f"</tr></thead><tbody>{''.join(drows)}</tbody></table></div></div>"
     )
 
@@ -1221,7 +1222,7 @@ def _render_qa_section(pdk_name, qa_data, asset_prefix=""):
         dom_cards.append(
             f'<div class="card searchable" data-search="{escape((d["title"] + " " + d["what"] + " " + d["summary"]).lower())}">'
             f'<div class="card-head"><h3>{escape(d["title"])}</h3>'
-            f'<div><span class="badge val">{d["total"]} 用例</span> '
+            f'<div><span class="badge val">{d["total"]} cases</span> '
             f'<span class="badge {st_cls}">{escape(d["status"])}</span></div></div>'
             f'<p class="meta">{mods} · {_inline_md(d["summary"])}</p>'
             f'<p>{_inline_md(d["what"])}</p>{fig}</div>'
@@ -1238,7 +1239,7 @@ def _render_qa_section(pdk_name, qa_data, asset_prefix=""):
     if ota5:
         drc_ok = ota5["drc_clean"] == ota5["drc_total"]
         lvs_ok = ota5["lvs"] == "CORRECT"
-        err_s = f"（面积偏差 {ota5['pex_area_err_pct']:.3f}%）" if ota5["pex_area_err_pct"] is not None else ""
+        err_s = f" (area err {ota5['pex_area_err_pct']:.3f}%)" if ota5["pex_area_err_pct"] is not None else ""
         inp_s = (
             f" · INP/INN {ota5['inp_ff']:.3f}/{ota5['inn_ff']:.3f} fF"
             if isinstance(ota5["inp_ff"], (int, float)) and isinstance(ota5["inn_ff"], (int, float))
@@ -1259,15 +1260,15 @@ def _render_qa_section(pdk_name, qa_data, asset_prefix=""):
         )
         out.append(
             '<div class="card">'
-            f'<div class="card-head"><h3>OTA5 端到端量化验收结果（{escape(ota5["source"])}）</h3>'
+            f'<div class="card-head"><h3>OTA5 End-to-End Quantitative Results ({escape(ota5["source"])})</h3>'
             f'<div><span class="badge {"ok" if drc_ok else "warn"}">DRC {ota5["drc_clean"]}/{ota5["drc_total"]}</span> '
             f'<span class="badge {"ok" if lvs_ok else "warn"}">LVS {escape(ota5["lvs"])}</span> '
-            f'<span class="badge val">xRC {ota5["pex_nets"]} 网 · {_fmt_num(ota5["pex_total_ff"], ".2f")} fF{escape(err_s)}{escape(inp_s)}</span> '
-            f'<span class="badge">后端 {escape(ota5["backend"])}</span></div></div>'
+            f'<span class="badge val">xRC {ota5["pex_nets"]} nets · {_fmt_num(ota5["pex_total_ff"], ".2f")} fF{escape(err_s)}{escape(inp_s)}</span> '
+            f'<span class="badge">Backend {escape(ota5["backend"])}</span></div></div>'
             f"{ota5_fig}"
             '<div class="table-wrap"><table><thead><tr>'
-            "<th>工艺角</th><th>前仿增益 (dB)</th><th>后仿增益 (dB)</th><th>前仿 UGF (MHz)</th><th>后仿 UGF (MHz)</th>"
-            "<th>前仿 Vout (V)</th><th>后仿 Vout (V)</th><th>前/后仿 Idd (µA)</th>"
+            "<th>Corner</th><th>Pre Gain (dB)</th><th>Post Gain (dB)</th><th>Pre UGF (MHz)</th><th>Post UGF (MHz)</th>"
+            "<th>Pre Vout (V)</th><th>Post Vout (V)</th><th>Pre/Post Idd (µA)</th>"
             f"</tr></thead><tbody>{crows}</tbody></table></div>"
             f'<ul class="qa-ctl-list">{ctl_items}</ul></div>'
         )
@@ -1275,20 +1276,20 @@ def _render_qa_section(pdk_name, qa_data, asset_prefix=""):
         crows = "".join(
             f'<tr><td><strong>{c.upper()}</strong></td><td>{bm[c]["gain_dB"]}</td><td>{bm[c]["unity_MHz"]}</td>'
             f'<td>{bm[c]["idd_uA"]}</td><td>{bm[c]["vout_V"]}</td>'
-            '<td>前仿 ±0.5 dB / ±5%；后仿 ΔGain &lt; 1 dB、UGF 降幅 &lt; 5%、ΔVout &lt; 100 mV</td></tr>'
+            '<td>Pre ±0.5 dB / ±5%; Post ΔGain &lt; 1 dB, UGF drop &lt; 5%, ΔVout &lt; 100 mV</td></tr>'
             for c in ("tt", "ss", "ff")
             if c in bm
         )
         out.append(
-            '<div class="card"><div class="card-head"><h3>OTA5 端到端验收目标基准</h3>'
-            '<span class="badge">待本机实机门禁生成前后仿对比</span></div>'
+            '<div class="card"><div class="card-head"><h3>OTA5 End-to-End Target Benchmarks</h3>'
+            '<span class="badge">Run local gate for measured Pre/Post data</span></div>'
             f"{ota5_fig}"
             '<div class="table-wrap"><table><thead><tr>'
-            "<th>工艺角</th><th>目标增益 (dB)</th><th>目标 UGF (MHz)</th><th>目标 Idd (µA)</th><th>目标 Vout (V)</th><th>前后仿门禁判据</th>"
+            "<th>Corner</th><th>Target Gain (dB)</th><th>Target UGF (MHz)</th><th>Target Idd (µA)</th><th>Target Vout (V)</th><th>Pre/Post Gate Criteria</th>"
             f"</tr></thead><tbody>{crows}</tbody></table></div></div>"
         )
     elif ota5_fig:
-        out.append(f'<div class="card"><div class="card-head"><h3>OTA5 端到端验收</h3></div>{ota5_fig}</div>')
+        out.append(f'<div class="card"><div class="card-head"><h3>OTA5 End-to-End Acceptance</h3></div>{ota5_fig}</div>')
 
     # Ring5 Quantitative Results Card (+ dedicated SVG chart)
     if ring5:
@@ -1300,7 +1301,7 @@ def _render_qa_section(pdk_name, qa_data, asset_prefix=""):
             badges.append(f'<span class="badge {"ok" if ring5["lvs"] == "CORRECT" else "warn"}">LVS {escape(ring5["lvs"])}</span>')
         if isinstance(ring5["pex_total_ff"], (int, float)):
             badges.append(f'<span class="badge val">xRC {ring5["pex_total_ff"]:.2f} fF</span>')
-        badges.append(f'<span class="badge">{"前后仿实测" if ring5["has_post"] else "原理图前仿实测"}</span>')
+        badges.append(f'<span class="badge">{"Pre+Post Measured" if ring5["has_post"] else "Pre-Layout Measured"}</span>')
         rrows = []
         for r in ring5["rows"]:
             delay_v = r["post_delay_ps"] if r["post_delay_ps"] is not None else r["pre_delay_ps"]
@@ -1317,31 +1318,31 @@ def _render_qa_section(pdk_name, qa_data, asset_prefix=""):
             )
         out.append(
             '<div class="card">'
-            f'<div class="card-head"><h3>Ring5 五级环振量化验收结果（{escape(ring5["source"])}）</h3>'
+            f'<div class="card-head"><h3>Ring5 Quantitative Results ({escape(ring5["source"])})</h3>'
             f'<div>{" ".join(badges)}</div></div>'
             f"{ring5_fig}"
             '<div class="table-wrap"><table><thead><tr>'
-            "<th>工艺角</th><th>负载 (fF/级)</th><th>前仿频率 (GHz)</th><th>后仿频率 (GHz)</th><th>单级延迟 (ps)</th><th>占空比</th><th>摆幅 (V)</th>"
+            "<th>Corner</th><th>Load (fF/stage)</th><th>Pre Freq (GHz)</th><th>Post Freq (GHz)</th><th>Stage Delay (ps)</th><th>Duty</th><th>Swing (V)</th>"
             f"</tr></thead><tbody>{''.join(rrows)}</tbody></table></div></div>"
         )
     elif bm:
         rrows = "".join(
             f'<tr><td><strong>{c.upper()}</strong></td><td>{bm[c]["f5"]}</td><td>{100.0 / bm[c]["f5"]:.1f}</td>'
             f'<td>{bm[c]["f20"]}</td><td>{100.0 / bm[c]["f20"]:.1f}</td>'
-            '<td>±5%，FF &gt; TT &gt; SS，5 fF &gt; 20 fF，占空比 35–65%，摆幅 10–90%</td></tr>'
+            '<td>±5%, FF &gt; TT &gt; SS, 5 fF &gt; 20 fF, duty 35–65%, swing 10–90%</td></tr>'
             for c in ("tt", "ss", "ff")
             if c in bm
         )
         out.append(
-            '<div class="card"><div class="card-head"><h3>Ring5 五级环振验收目标基准</h3>'
-            '<span class="badge">待本机实机门禁写入实测</span></div>'
+            '<div class="card"><div class="card-head"><h3>Ring5 Target Benchmarks</h3>'
+            '<span class="badge">Run local gate for measured results</span></div>'
             f"{ring5_fig}"
             '<div class="table-wrap"><table><thead><tr>'
-            "<th>工艺角</th><th>5 fF/级 频率 (GHz)</th><th>5 fF 单级延迟 (ps)</th><th>20 fF/级 频率 (GHz)</th><th>20 fF 单级延迟 (ps)</th><th>波形质量判据</th>"
+            "<th>Corner</th><th>5 fF/stage Freq (GHz)</th><th>5 fF Delay (ps)</th><th>20 fF/stage Freq (GHz)</th><th>20 fF Delay (ps)</th><th>Waveform Quality Criteria</th>"
             f"</tr></thead><tbody>{rrows}</tbody></table></div></div>"
         )
     elif ring5_fig:
-        out.append(f'<div class="card"><div class="card-head"><h3>Ring5 五级环振验收</h3></div>{ring5_fig}</div>')
+        out.append(f'<div class="card"><div class="card-head"><h3>Ring5 Acceptance</h3></div>{ring5_fig}</div>')
 
     # Interactive collapsible per-domain case details (Web only, hidden in Print/PDF)
     details_html = []
@@ -1355,8 +1356,8 @@ def _render_qa_section(pdk_name, qa_data, asset_prefix=""):
             for c in d["cases"]
         )
         details_html.append(
-            f'<details class="qa-details no-print"><summary>{escape(d["title"])} — 展开全部 {d["total"]} 条用例明细</summary>'
-            '<div class="table-wrap"><table><thead><tr><th>用例 ID</th><th>激励 / 输入</th><th>通过判据</th><th>状态</th></tr></thead>'
+            f'<details class="qa-details no-print"><summary>{escape(d["title"])} — Expand all {d["total"]} cases</summary>'
+            '<div class="table-wrap"><table><thead><tr><th>Case ID</th><th>Stimulus / Input</th><th>Pass Criteria</th><th>Status</th></tr></thead>'
             f"<tbody>{c_rows}</tbody></table></div></details>"
         )
     if details_html:
@@ -1390,7 +1391,7 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
         )
     nav_links.append(
         '<a class="nav-link nav-accent no-print" href="#interactive-calc">'
-        '<span class="nav-num">⚡</span><span>器件尺寸计算器</span></a>'
+        '<span class="nav-num">⚡</span><span>Device Sizing Calculator</span></a>'
     )
 
     sections_html = []
@@ -1415,7 +1416,7 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
                 )
             body.append(
                 '<div class="table-wrap"><table><thead><tr>'
-                "<th>图层</th><th>OA 号</th><th>GDS</th><th>填充</th><th>物理用途</th>"
+                "<th>Layer</th><th>OA #</th><th>GDS</th><th>Fill</th><th>Physical Purpose</th>"
                 f"</tr></thead><tbody>{''.join(trows)}</tbody></table></div>"
             )
             if sec.get("tech"):
@@ -1440,20 +1441,20 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
                     )
                 body.append(
                     f'<div class="stack">'
-                    f'<div class="subcard"><h3>制造网格与布线约束（{ti["grid_um"]:g} µm · {ti["dbu"]} DBU/µm）</h3>'
-                    f'<div class="table-wrap"><table><thead><tr><th>金属层</th><th>优先方向</th><th>最小宽 (µm)</th><th>最小间距 (µm)</th></tr></thead><tbody>{rrows}</tbody></table></div></div>'
-                    f'<div class="subcard"><h3>标准通孔（接触 · 衬底/阱 · 金属通孔）</h3>'
-                    f'<div class="table-wrap"><table><thead><tr><th>通孔</th><th>叠层</th><th>方孔 (µm)</th><th>间距 (µm)</th><th>下/上包围</th><th>注入/阱包围</th></tr></thead><tbody>{"".join(vrows)}</tbody></table></div></div>'
+                    f'<div class="subcard"><h3>Manufacturing Grid &amp; Routing Constraints ({ti["grid_um"]:g} µm · {ti["dbu"]} DBU/µm)</h3>'
+                    f'<div class="table-wrap"><table><thead><tr><th>Metal</th><th>Direction</th><th>Min Width (µm)</th><th>Min Spacing (µm)</th></tr></thead><tbody>{rrows}</tbody></table></div></div>'
+                    f'<div class="subcard"><h3>Standard Vias (Contact · Substrate/Well · Metal Vias)</h3>'
+                    f'<div class="table-wrap"><table><thead><tr><th>Via</th><th>Stack</th><th>Cut (µm)</th><th>Spacing (µm)</th><th>Bot/Top Enc</th><th>Implant/Well Enc</th></tr></thead><tbody>{"".join(vrows)}</tbody></table></div></div>'
                     f"</div>"
                 )
             if sec.get("display_svg"):
                 url = _asset_url(sec["display_svg"], asset_prefix)
                 pkt_count = sec.get("display_packets") or st.get("display_packets")
-                pkt_note = f"共 {pkt_count} 个显示包 · " if pkt_count else ""
+                pkt_note = f"{pkt_count} display packets · " if pkt_count else ""
                 body.append(
                     f'<figure class="diagram-box display-fig"><img class="zoomable" src="{escape(url, quote=True)}" '
-                    f'alt="显示图例" data-caption="{escape(doc["pdk"])} 显示配置与全部显示包图例"/>'
-                    f"<figcaption>全部显示包图例（{pkt_note}点击放大）</figcaption></figure>"
+                    f'alt="Display Legend" data-caption="{escape(doc["pdk"])} Display Configuration and Packet Legend"/>'
+                    f"<figcaption>Display Packet Legend ({pkt_note}click to zoom)</figcaption></figure>"
                 )
 
         elif sec["id"] == "corner":
@@ -1474,13 +1475,13 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
                         f'<div class="prose">{md_to_html(item["prose"])}</div>'
                         f'{_render_model_table(item)}</div>'
                     )
-            corner_btns = '<button class="chip active" data-corner-filter="all">全部工艺角对比</button>' + "".join(
+            corner_btns = '<button class="chip active" data-corner-filter="all">All Corners</button>' + "".join(
                 f'<button class="chip" data-corner-filter="{escape(c)}">{escape(c.upper())}</button>'
                 for c in spec["corners"]
             )
             body.append(f'<div class="grid-3">{"".join(c_cards)}</div>')
             body.append(
-                f'<div class="filter-bar no-print"><span class="filter-label">工艺角筛选：</span>{corner_btns}</div>'
+                f'<div class="filter-bar no-print"><span class="filter-label">Filter Corner:</span>{corner_btns}</div>'
             )
             body.append(f'<div class="stack">{"".join(m_cards)}</div>')
 
@@ -1503,18 +1504,18 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
                 if sym:
                     s_url = _asset_url(sym["image"], asset_prefix)
                     cols.append(
-                        f'<div class="dev-col"><h4>原理图符号 · Symbol</h4>'
+                        f'<div class="dev-col"><h4>Schematic Symbol</h4>'
                         f'<p class="meta">{_inline_md(sym["meta"])}</p>'
                         f'<div class="prose">{md_to_html(sym["prose"])}</div>'
-                        f'<figure class="diagram-box"><img class="zoomable" src="{escape(s_url, quote=True)}" alt="{escape(dev)} symbol" data-caption="{escape(dev)} 原理图符号与 CDF 默认参数"/></figure></div>'
+                        f'<figure class="diagram-box"><img class="zoomable" src="{escape(s_url, quote=True)}" alt="{escape(dev)} symbol" data-caption="{escape(dev)} Schematic Symbol &amp; CDF Defaults"/></figure></div>'
                     )
                 if pc:
                     p_url = _asset_url(pc["image"], asset_prefix)
                     cols.append(
-                        f'<div class="dev-col"><h4>参数化版图 · PCell</h4>'
+                        f'<div class="dev-col"><h4>Parameterized Layout · PCell</h4>'
                         f'<p class="meta">{_inline_md(pc["meta"])}</p>'
                         f'<div class="prose">{md_to_html(pc["prose"])}</div>'
-                        f'<figure class="diagram-box"><img class="zoomable" src="{escape(p_url, quote=True)}" alt="{escape(dev)} pcell" data-caption="{escape(dev)} 默认参数 OA PCell 版图"/></figure></div>'
+                        f'<figure class="diagram-box"><img class="zoomable" src="{escape(p_url, quote=True)}" alt="{escape(dev)} pcell" data-caption="{escape(dev)} Default OA PCell Layout"/></figure></div>'
                     )
                 cards.append(
                     f'<div class="card dev-card searchable" data-search="{escape((dev + " " + search_txt).lower())}">'
@@ -1524,17 +1525,17 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
             body.append(f'<div class="stack">{"".join(cards)}</div>')
 
         elif sec["id"] == "drc":
-            op_chips = f'<button class="chip active" data-drc-op="all">全部 ({len(sec["items"])})</button>' + "".join(
+            op_chips = f'<button class="chip active" data-drc-op="all">All ({len(sec["items"])})</button>' + "".join(
                 f'<button class="chip" data-drc-op="{escape(op)}">{escape(op)}</button>' for op in drc_ops
             )
-            ly_chips = '<button class="chip active" data-drc-layer="all">全部图层</button>' + "".join(
+            ly_chips = '<button class="chip active" data-drc-layer="all">All Layers</button>' + "".join(
                 f'<button class="chip" data-drc-layer="{escape(ly)}">{escape(ly)}</button>' for ly in drc_layers
             )
             body.append(
                 f'<div class="filter-panel no-print">'
-                f'<div class="filter-bar"><span class="filter-label">算子：</span>{op_chips}</div>'
-                f'<div class="filter-bar"><span class="filter-label">图层：</span>{ly_chips}</div>'
-                f'<div class="filter-status" id="drc-count">显示 {len(sec["items"])} / {len(sec["items"])} 条规则</div>'
+                f'<div class="filter-bar"><span class="filter-label">Operator:</span>{op_chips}</div>'
+                f'<div class="filter-bar"><span class="filter-label">Layer:</span>{ly_chips}</div>'
+                f'<div class="filter-status" id="drc-count">Showing {len(sec["items"])} / {len(sec["items"])} rules</div>'
                 f"</div>"
             )
             cards = []
@@ -1544,7 +1545,7 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
                 layers_str = " ".join(inf["layers"])
                 url = _asset_url(item["image"], asset_prefix)
                 val_badge = (
-                    "禁止重叠"
+                    "No Overlap"
                     if op == "disjoint"
                     else (f"= {inf['min_um']:g} µm" if op == "exact_width" else f"≥ {inf['min_um']:g} µm")
                 )
@@ -1593,9 +1594,9 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
                         for im in bot_imgs
                     )
                     badge_txt = (
-                        "实机截图 · Virtuoso + Calibre xRC + Spectre"
+                        "Hardware Captures · Virtuoso + Calibre xRC + Spectre"
                         if grp.get("post_verified")
-                        else "实机截图 · Virtuoso + Spectre"
+                        else "Hardware Captures · Virtuoso + Spectre"
                     )
                     g_html.append(
                         f'<div class="card e2e-card" id="e2e-{escape(grp["id"])}">'
@@ -1604,7 +1605,7 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
                         f'<div class="two-col">{top_html}</div>{bot_html}</div>'
                     )
                 body.append(
-                    '<h3 id="e2e-showcase">端到端电路实测截图（原理图 · 版图 · 波形）</h3>'
+                    '<h3 id="e2e-showcase">End-to-End Circuit Captures (Schematic · Layout · Waveforms)</h3>'
                     + "".join(g_html)
                 )
             if sec.get("audit_hint"):
@@ -1619,7 +1620,7 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
                 for h in sec.get("history", ())
             )
             body.append(
-                '<div class="table-wrap"><table><thead><tr><th>请求文件</th><th>模块目标</th><th>来源说明</th></tr></thead>'
+                '<div class="table-wrap"><table><thead><tr><th>Request File</th><th>Module Goal</th><th>Provenance</th></tr></thead>'
                 f"<tbody>{hrows}</tbody></table></div>"
             )
 
@@ -1637,7 +1638,7 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
     )
 
     return f"""<!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -1674,7 +1675,7 @@ html.dark {{
 * {{ box-sizing: border-box; }}
 body {{
   margin: 0;
-  font-family: "WenQuanYi Micro Hei", "WenQuanYi Zen Hei", "Inter", system-ui, -apple-system, sans-serif;
+  font-family: "Inter", "DejaVu Sans", system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--ink);
   line-height: 1.65;
@@ -1683,7 +1684,7 @@ body {{
 a {{ color: var(--accent); text-decoration: none; }}
 a:hover {{ text-decoration: underline; }}
 code {{
-  font-family: "WenQuanYi Micro Hei Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   background: var(--code-bg);
   padding: 1px 5px;
   border-radius: 4px;
@@ -1737,7 +1738,7 @@ pre code {{ background: none; padding: 0; }}
 /* Layout */
 .layout {{ display: flex; max-width: 1520px; margin: 0 auto; }}
 .sidebar {{
-  width: 248px; flex-shrink: 0;
+  width: 260px; flex-shrink: 0;
   position: sticky; top: 55px; height: calc(100vh - 55px);
   overflow-y: auto; padding: 16px 12px;
   border-right: 1px solid var(--border);
@@ -1746,7 +1747,7 @@ pre code {{ background: none; padding: 0; }}
 .nav-link {{
   display: flex; align-items: center; gap: 9px;
   padding: 7px 10px; border-radius: 7px; margin-bottom: 3px;
-  color: var(--muted); font-size: 13.5px; font-weight: 500;
+  color: var(--muted); font-size: 13px; font-weight: 500;
 }}
 .nav-link:hover, .nav-link.active {{
   background: var(--accent-soft); color: var(--accent); text-decoration: none;
@@ -1953,13 +1954,13 @@ figcaption {{ font-size: 12.5px; color: var(--muted); margin-top: 6px; }}
     <span class="brand-pill">{escape(doc["pdk"])}</span>
   </div>
   <div class="search-wrap">
-    <input id="global-search" type="search" placeholder="搜索图层、DRC 规则、器件、模型或参数（按 / 聚焦）..."/>
+    <input id="global-search" type="search" placeholder="Search layers, DRC rules, devices, models, or params (press /)..."/>
     <span class="search-count" id="search-count"></span>
   </div>
   <div class="top-actions">
-    <button class="btn" id="theme-toggle" type="button">深色 / 浅色</button>
-    <a class="btn btn-primary" href="{escape(pdf_href, quote=True)}" target="_blank">同源 PDF</a>
-    <button class="btn" type="button" onclick="window.print()">打印</button>
+    <button class="btn" id="theme-toggle" type="button">Dark / Light</button>
+    <a class="btn btn-primary" href="{escape(pdf_href, quote=True)}" target="_blank">PDF Manual</a>
+    <button class="btn" type="button" onclick="window.print()">Print</button>
   </div>
 </header>
 
@@ -1970,49 +1971,49 @@ figcaption {{ font-size: 12.5px; color: var(--muted); margin-top: 6px; }}
   <main class="content">
     <div class="hero">
       <h1>{escape(doc["title"])}</h1>
-      <p class="hero-sub">{escape(doc["subtitle"])} · Markdown / 交互式 Web / PDF 同源构建</p>
+      <p class="hero-sub">{escape(doc["subtitle"])} · Single-Source Markdown / Interactive Web / PDF</p>
       <div class="stat-grid">
-        <div class="stat-tile"><div class="k">标称供电</div><div class="v">{st["vdd"]:g} V</div></div>
-        <div class="stat-tile"><div class="k">最小栅长 PO.W</div><div class="v">{st["min_l_um"]:g} µm</div></div>
-        <div class="stat-tile"><div class="k">制造网格</div><div class="v">{st["grid_um"]:g} µm</div></div>
-        <div class="stat-tile"><div class="k">图层 / 布线金属</div><div class="v">{st["layers"]} 层 / {st["metals"]}M</div></div>
-        <div class="stat-tile"><div class="k">器件 / 工艺角</div><div class="v">{st["devices"]} / {st["corners"]}</div></div>
-        <div class="stat-tile"><div class="k">DRC 规则</div><div class="v">{st["rules"]} 条</div></div>
+        <div class="stat-tile"><div class="k">Nominal Supply</div><div class="v">{st["vdd"]:g} V</div></div>
+        <div class="stat-tile"><div class="k">Min Gate PO.W</div><div class="v">{st["min_l_um"]:g} µm</div></div>
+        <div class="stat-tile"><div class="k">Mfg Grid</div><div class="v">{st["grid_um"]:g} µm</div></div>
+        <div class="stat-tile"><div class="k">Layers / Metals</div><div class="v">{st["layers"]} / {st["metals"]}M</div></div>
+        <div class="stat-tile"><div class="k">Devices / Corners</div><div class="v">{st["devices"]} / {st["corners"]}</div></div>
+        <div class="stat-tile"><div class="k">DRC Rules</div><div class="v">{st["rules"]}</div></div>
       </div>
     </div>
 
     <section class="doc-section no-print" id="interactive-calc">
-      <div class="sec-head"><span class="sec-num">⚡</span><h2>交互式器件几何与电气计算器</h2></div>
+      <div class="sec-head"><span class="sec-num">⚡</span><h2>Interactive Device Geometry &amp; Electrical Calculator</h2></div>
       <div class="card">
         <div class="calc-tabs">
-          <button class="chip active" data-calc-tab="mos">MOS 多指多孔</button>
-          <button class="chip" data-calc-tab="rpoly">rpoly 多晶电阻</button>
-          <button class="chip" data-calc-tab="mom">MOM 叠层电容</button>
+          <button class="chip active" data-calc-tab="mos">Multi-Finger MOS</button>
+          <button class="chip" data-calc-tab="rpoly">rpoly Resistor</button>
+          <button class="chip" data-calc-tab="mom">Stacked MOM Cap</button>
         </div>
         <div id="calc-mos">
           <div class="calc-grid">
-            <div class="calc-field"><label>类型</label><select id="mos-pol"><option value="n">NMOS (NP)</option><option value="p">PMOS (PP + NW)</option></select></div>
-            <div class="calc-field"><label>总宽 W (µm)</label><input id="mos-w" type="number" step="{st["grid_um"]:g}" value="2.0"/></div>
-            <div class="calc-field"><label>栅长 L (µm)</label><input id="mos-l" type="number" step="{st["grid_um"]:g}" value="{st["default_l_um"]:g}"/></div>
-            <div class="calc-field"><label>指数 NF</label><input id="mos-nf" type="number" min="1" step="1" value="2"/></div>
+            <div class="calc-field"><label>Type</label><select id="mos-pol"><option value="n">NMOS (NP)</option><option value="p">PMOS (PP + NW)</option></select></div>
+            <div class="calc-field"><label>Total Width W (µm)</label><input id="mos-w" type="number" step="{st["grid_um"]:g}" value="2.0"/></div>
+            <div class="calc-field"><label>Gate Length L (µm)</label><input id="mos-l" type="number" step="{st["grid_um"]:g}" value="{st["default_l_um"]:g}"/></div>
+            <div class="calc-field"><label>Fingers NF</label><input id="mos-nf" type="number" min="1" step="1" value="2"/></div>
           </div>
           <div class="calc-out" id="mos-out"></div>
         </div>
         <div id="calc-rpoly" class="hidden">
           <div class="calc-grid">
-            <div class="calc-field"><label>条宽 W (µm)</label><input id="res-w" type="number" step="{st["grid_um"]:g}" value="1.0"/></div>
-            <div class="calc-field"><label>有效长 L (µm)</label><input id="res-l" type="number" step="{st["grid_um"]:g}" value="4.0"/></div>
-            <div class="calc-field"><label>并联倍数 M</label><input id="res-m" type="number" min="1" step="1" value="1"/></div>
-            <div class="calc-field"><label>工艺角</label><select id="res-c">{res_corner_opts}</select></div>
+            <div class="calc-field"><label>Bar Width W (µm)</label><input id="res-w" type="number" step="{st["grid_um"]:g}" value="1.0"/></div>
+            <div class="calc-field"><label>Effective Length L (µm)</label><input id="res-l" type="number" step="{st["grid_um"]:g}" value="4.0"/></div>
+            <div class="calc-field"><label>Multiplier M</label><input id="res-m" type="number" min="1" step="1" value="1"/></div>
+            <div class="calc-field"><label>Corner</label><select id="res-c">{res_corner_opts}</select></div>
           </div>
           <div class="calc-out" id="res-out"></div>
         </div>
         <div id="calc-mom" class="hidden">
           <div class="calc-grid">
-            <div class="calc-field"><label>指长 L (µm)</label><input id="mom-l" type="number" step="{st["grid_um"]:g}" value="4.0"/></div>
-            <div class="calc-field"><label>总指数量 M</label><input id="mom-m" type="number" min="2" step="1" value="4"/></div>
-            <div class="calc-field"><label>底层金属</label><input id="mom-bot" type="number" min="1" max="{st["metals"]}" value="1"/></div>
-            <div class="calc-field"><label>顶层金属</label><input id="mom-top" type="number" min="1" max="{st["metals"]}" value="{min(3, st["metals"])}"/></div>
+            <div class="calc-field"><label>Finger Length L (µm)</label><input id="mom-l" type="number" step="{st["grid_um"]:g}" value="4.0"/></div>
+            <div class="calc-field"><label>Total Fingers M</label><input id="mom-m" type="number" min="2" step="1" value="4"/></div>
+            <div class="calc-field"><label>Bottom Metal</label><input id="mom-bot" type="number" min="1" max="{st["metals"]}" value="1"/></div>
+            <div class="calc-field"><label>Top Metal</label><input id="mom-top" type="number" min="1" max="{st["metals"]}" value="{min(3, st["metals"])}"/></div>
           </div>
           <div class="calc-out" id="mom-out"></div>
         </div>
@@ -2027,12 +2028,12 @@ figcaption {{ font-size: 12.5px; color: var(--muted); margin-top: 6px; }}
   <div class="lb-bar">
     <span id="lb-caption"></span>
     <div style="display:flex;gap:8px;">
-      <button class="btn" id="lb-prev" type="button">← 上一张</button>
-      <button class="btn" id="lb-next" type="button">下一张 →</button>
+      <button class="btn" id="lb-prev" type="button">← Prev</button>
+      <button class="btn" id="lb-next" type="button">Next →</button>
       <button class="btn" id="lb-out" type="button">−</button>
-      <button class="btn" id="lb-reset" type="button">适应</button>
+      <button class="btn" id="lb-reset" type="button">Fit</button>
       <button class="btn" id="lb-in" type="button">+</button>
-      <button class="btn btn-primary" id="lb-close" type="button">关闭 (Esc)</button>
+      <button class="btn btn-primary" id="lb-close" type="button">Close (Esc)</button>
     </div>
   </div>
   <div class="lb-stage" id="lb-stage"><img id="lb-img" alt=""/></div>
@@ -2070,9 +2071,9 @@ const OPDK = {stats_json};
       el.classList.toggle('hidden', !ok);
       if (ok) shown++;
     }});
-    searchCount.textContent = q ? `${{shown}} 项匹配` : '';
+    searchCount.textContent = q ? `${{shown}} matches` : '';
     const dc = document.getElementById('drc-count');
-    if (dc) dc.textContent = `显示 ${{drcShown}} / ${{drcTotal}} 条规则`;
+    if (dc) dc.textContent = `Showing ${{drcShown}} / ${{drcTotal}} rules`;
   }}
   searchInput.addEventListener('input', applyFilters);
   document.addEventListener('keydown', e => {{
@@ -2154,14 +2155,14 @@ const OPDK = {stats_json};
       : (m.has_implants ? m.np_enc_od : 0);
     const padY = Math.max(pad, m.po_ext_od);
     const frameLabel = pol === 'p'
-      ? '器件总外框（含 NW/PO）'
-      : (m.has_implants ? '器件总外框（含 NP/PO）' : '器件总外框（含 PO）');
+      ? 'Total BBox (incl. NW/PO)'
+      : (m.has_implants ? 'Total BBox (incl. NP/PO)' : 'Total BBox (incl. PO)');
     document.getElementById('mos-out').innerHTML =
-      tile('单指宽 wf', `${{wf.toFixed(3)}} µm`, wfOk ? 'ok' : 'bad') +
-      tile('每条 S/D 孔数', `${{nct}} 颗 (总 ${{nct * (nf + 1)}} 颗)`) +
-      tile('有源区 OD 尺寸', `${{odLen.toFixed(3)}} × ${{wf.toFixed(3)}} µm`) +
+      tile('Finger Width wf', `${{wf.toFixed(3)}} µm`, wfOk ? 'ok' : 'bad') +
+      tile('Contacts per S/D', `${{nct}} (${{nct * (nf + 1)}} total)`) +
+      tile('Active OD Size', `${{odLen.toFixed(3)}} × ${{wf.toFixed(3)}} µm`) +
       tile(frameLabel, `${{(odLen + 2*pad).toFixed(3)}} × ${{(wf + 2*padY).toFixed(3)}} µm`) +
-      tile('DRC 状态', ok ? 'PASS 合规' : `FAIL (L≥${{m.po_w}}, wf≥${{m.min_wf}}, NF≥1)`, ok ? 'ok' : 'bad');
+      tile('DRC Status', ok ? 'PASS' : `FAIL (L≥${{m.po_w}}, wf≥${{m.min_wf}}, NF≥1)`, ok ? 'ok' : 'bad');
   }}
   ['mos-pol','mos-w','mos-l','mos-nf'].forEach(id => document.getElementById(id).addEventListener('input', calcMos));
   calcMos();
@@ -2181,11 +2182,11 @@ const OPDK = {stats_json};
     const nct = ctCount(w, m.po_enc_ct);
     const ok = Number.isFinite(rawM) && rawM >= 1 && w >= m.min_res_w - 1e-9 && l >= m.res_w - 1e-9;
     document.getElementById('res-out').innerHTML =
-      tile('等效阻值 R', `${{r.toFixed(2)}} Ω`, ok ? 'ok' : 'bad') +
-      tile('当前角方阻', `${{rsh.toFixed(1)}} Ω/□`) +
-      tile('每端接触孔', `${{nct}} 颗 (距 RES ≥ ${{m.res_s_ct}} µm)`) +
-      tile('多晶总长', `${{(l + 2*m.res_head).toFixed(3)}} µm`) +
-      tile('DRC 状态', ok ? 'PASS 合规' : `FAIL (W≥${{m.min_res_w}}, L≥${{m.res_w}}, M≥1)`, ok ? 'ok' : 'bad');
+      tile('Effective Resistance R', `${{r.toFixed(2)}} Ω`, ok ? 'ok' : 'bad') +
+      tile('Corner Sheet Rsh', `${{rsh.toFixed(1)}} Ω/□`) +
+      tile('Contacts per End', `${{nct}} (clr RES ≥ ${{m.res_s_ct}} µm)`) +
+      tile('Total Poly Length', `${{(l + 2*m.res_head).toFixed(3)}} µm`) +
+      tile('DRC Status', ok ? 'PASS' : `FAIL (W≥${{m.min_res_w}}, L≥${{m.res_w}}, M≥1)`, ok ? 'ok' : 'bad');
   }}
   ['res-w','res-l','res-m','res-c'].forEach(id => document.getElementById(id).addEventListener('input', calcRes));
   calcRes();
@@ -2209,11 +2210,11 @@ const OPDK = {stats_json};
     const height = l + 3 * m.mom_fw;
     const ok = l > m.mom_fw + 1e-9 && cntOk && rangeOk;
     document.getElementById('mom-out').innerHTML =
-      tile('等效电容 C', `${{cap.toFixed(3)}} fF`, ok ? 'ok' : 'bad') +
-      tile('叠层金属', `M${{bot}}–M${{top}} (${{nl}} 层)`) +
-      tile('有效指长 (l − fw)', `${{Math.max(0, l - m.mom_fw).toFixed(3)}} µm`) +
-      tile('器件外框', `${{span.toFixed(3)}} × ${{height.toFixed(3)}} µm`) +
-      tile('DRC 状态', ok ? 'PASS 合规' : `FAIL (L>${{m.mom_fw}}, M≥2, 1≤bot≤top≤${{OPDK.metals}})`, ok ? 'ok' : 'bad');
+      tile('Capacitance C', `${{cap.toFixed(3)}} fF`, ok ? 'ok' : 'bad') +
+      tile('Metal Stack', `M${{bot}}–M${{top}} (${{nl}}L)`) +
+      tile('Overlap Length (l − fw)', `${{Math.max(0, l - m.mom_fw).toFixed(3)}} µm`) +
+      tile('Device BBox', `${{span.toFixed(3)}} × ${{height.toFixed(3)}} µm`) +
+      tile('DRC Status', ok ? 'PASS' : `FAIL (L>${{m.mom_fw}}, M≥2, 1≤bot≤top≤${{OPDK.metals}})`, ok ? 'ok' : 'bad');
   }}
   ['mom-l','mom-m','mom-bot','mom-top'].forEach(id => document.getElementById(id).addEventListener('input', calcMom));
   calcMom();
@@ -2276,7 +2277,7 @@ def find_chromium():
 def render_pdf(pdk, spec, texts, output_pdf, *, live=False):
     """Render single-source PDK.pdf directly from render_html() via headless Chromium."""
     browser = find_chromium()
-    check(browser, "未找到 chromium-browser / google-chrome，无法生成 PDF")
+    check(browser, "chromium-browser / google-chrome not found; cannot generate PDF")
     output_pdf = Path(output_pdf).resolve()
     output_pdf.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="opdk-pdf-") as tmp:
@@ -2303,7 +2304,7 @@ def render_pdf(pdk, spec, texts, output_pdf, *, live=False):
             proc.returncode == 0
             and pdf_tmp.is_file()
             and pdf_tmp.read_bytes()[:5] == b"%PDF-",
-            f"Chromium PDF 渲染失败: {proc.stderr[-500:]}",
+            f"Chromium PDF rendering failed: {proc.stderr[-500:]}",
         )
         shutil.copyfile(pdf_tmp, output_pdf)
     return output_pdf
@@ -2314,7 +2315,7 @@ def make_server(pdk, *, host="127.0.0.1", port=0):
     pdk_root = pdk.resolve()
     spec = load(pdk_root / "requests")
     errors, texts = manual.audit(pdk_root / "manual", spec)
-    check(not errors, "手册资料不完整: " + "; ".join(errors[:5]))
+    check(not errors, "incomplete manual assets: " + "; ".join(errors[:5]))
     html_bytes = render_html(pdk_root, spec, texts, asset_prefix="/", pdf_href="/PDK.pdf", live=True).encode("utf-8")
     doc_bytes = json.dumps(manual.document(pdk_root, spec, texts, live=True), ensure_ascii=False, indent=2).encode("utf-8")
     pdf_cache = {"bytes": None}
@@ -2375,14 +2376,14 @@ def serve(pdk, *, host="127.0.0.1", port=0, open_browser=True):
     server = make_server(pdk, host=host, port=port)
     actual_port = server.server_address[1]
     url = f"http://{host}:{actual_port}/"
-    print(f"OpenPDK 交互式文档服务已启动: {url}", flush=True)
-    print(f"同源 PDF 地址: {url}PDK.pdf", flush=True)
-    print("按 Ctrl+C 停止服务。", flush=True)
+    print(f"OpenPDK interactive documentation server started: {url}", flush=True)
+    print(f"Single-source PDF URL: {url}PDK.pdf", flush=True)
+    print("Press Ctrl+C to stop.", flush=True)
     if open_browser:
         threading.Timer(0.25, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\n文档服务已停止。", flush=True)
+        print("\nDocumentation server stopped.", flush=True)
     finally:
         server.server_close()

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="900" viewBox="0 0 760 900">
 <title>mini_ota / ota5 layout (TED)</title>
 <rect width="760" height="900" rx="10" fill="#0b1220"/>
-<text x="20" y="28" fill="#e2e8f0" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="bold">mini_ota / ota5 · 左右 M3 电源轨 + 紧排保护环 + 双孔过孔（17.52 × 20.25 µm）</text>
+<text x="20" y="28" fill="#e2e8f0" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="bold">mini_ota / ota5 · Side M3 Power Rails + Compact Guardrings + Double Vias (17.52 × 20.25 µm)</text>
 <polygon points="99.4,312.7 99.4,77.9 660.6,77.9 660.6,312.7" fill="none" stroke="#d0b45e" stroke-width="1.3" stroke-dasharray="5 3"/>
 <polygon points="164.2,786.1 164.2,743.8 595.8,743.8 595.8,786.1" fill="none" stroke="#5ce6ff" stroke-width="1.3" stroke-dasharray="5 3"/>
 <polygon points="204.6,572.8 204.6,427.9 555.4,427.9 555.4,572.8" fill="none" stroke="#5ce6ff" stroke-width="1.3" stroke-dasharray="5 3"/>

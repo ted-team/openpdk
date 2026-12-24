@@ -1179,7 +1179,7 @@ def find_ted_runtime():
 def mount_ted_env(ted_dir, lib, work_dir, *, oa_dir=None, runtime=None):
     """Mount a TED TPDK directory into an isolated PDKS_ROOT/pdks/<lib> workspace."""
     rt = runtime or find_ted_runtime()
-    check(rt, "未找到本机 TED 运行时（需要 TED_PATH 与 NATIVE_RT）")
+    check(rt, "local TED runtime not found (requires TED_PATH and NATIVE_RT)")
     work_dir = Path(work_dir).resolve()
     pdks_root = work_dir / "ted_pdks"
     mounted = pdks_root / "pdks" / lib
@@ -1422,7 +1422,7 @@ def _host_audit_gds(gds_path, spec, expected_ports):
     layout = db.Layout()
     layout.read(str(gds_path))
     tops = list(layout.top_cells())
-    check(len(tops) == 1, f"GDS 应有唯一顶层 cell，实际 {len(tops)}: {gds_path}")
+    check(len(tops) == 1, f"GDS must have a single top cell, got {len(tops)}: {gds_path}")
     top = tops[0]
     allowed = _allowed_gds_pairs(spec)
     present = set()
@@ -1442,16 +1442,16 @@ def _host_audit_gds(gds_path, spec, expected_ports):
                 labels.add(sh.text.string.lower())
             rec.next()
     unknown = sorted(present - allowed)
-    check(not unknown, f"GDS 存在未在工艺层表中声明的图层 {unknown}: {gds_path}")
+    check(not unknown, f"GDS contains undeclared layers {unknown}: {gds_path}")
     tech = spec["technology"]["display"]
     for req_layer in ("OD", "PO", "CT", "M1"):
         pair = (int(tech[req_layer][0]), int(tech[req_layer][1]))
-        check(pair in present, f"GDS 缺少必需物理层 {req_layer} ({pair}): {gds_path}")
+        check(pair in present, f"GDS missing required physical layer {req_layer} ({pair}): {gds_path}")
     missing_ports = [
         p for p in expected_ports
         if p.lower() not in labels and f"_{p.lower()}_" not in labels
     ]
-    check(not missing_ports, f"GDS 缺少端口标签 {missing_ports} (已有 {sorted(labels)}): {gds_path}")
+    check(not missing_ports, f"GDS missing port labels {missing_ports} (found {sorted(labels)}): {gds_path}")
     return {
         "top_cell": top.name,
         "layer_count": len(present),
@@ -1463,16 +1463,16 @@ def _host_audit_gds(gds_path, spec, expected_ports):
 def verify(ted_dir, spec, lib, *, oa_dir=None, work=None):
     """Run full offline + real TED runtime verification (resolve, GDS, host KLayout audit, DRC, LVS, OA PCell OTA5, Spectre)."""
     errs = audit(ted_dir, spec, lib)
-    check(not errs, "TED 离线审计失败: " + "; ".join(errs))
+    check(not errs, "TED offline audit failed: " + "; ".join(errs))
     rt = find_ted_runtime()
-    check(rt, "未找到本机 TED 运行时，无法执行 TED 实机验证")
+    check(rt, "local TED runtime not found; cannot run TED hardware verification")
     own_work = work is None
     base = Path(work) if work else Path(tempfile.mkdtemp(prefix=f"ted-verify-{lib}-", dir=Path.home() / ".ted"))
     base.mkdir(parents=True, exist_ok=True)
     try:
         if oa_dir is not None:
             tech_db = Path(oa_dir) / lib / "tech.db"
-            check(tech_db.is_file(), f"已提供 OA 目录但缺少编译后的 tech.db: {tech_db}")
+            check(tech_db.is_file(), f"OA directory provided but compiled tech.db is missing: {tech_db}")
         has_oa = oa_dir is not None
         env, _ = mount_ted_env(ted_dir, lib, base, oa_dir=oa_dir if has_oa else None, runtime=rt)
         out_dir = base / "verify_out"
@@ -1515,7 +1515,7 @@ def verify(ted_dir, spec, lib, *, oa_dir=None, work=None):
         rpt_file = out_dir / "ted_verify.json"
         if proc.returncode != 0 or not rpt_file.is_file():
             detail = (proc.stdout + "\n" + proc.stderr)[-2500:]
-            raise ValueError(f"TED 实机验证失败 (rc={proc.returncode}):\n{detail}")
+            raise ValueError(f"TED hardware verification failed (rc={proc.returncode}):\n{detail}")
         report = json.loads(rpt_file.read_text(encoding="utf-8"))
         # Independent host-side physical GDS audit
         for name, item in report.get("checks", {}).items():
@@ -1526,7 +1526,7 @@ def verify(ted_dir, spec, lib, *, oa_dir=None, work=None):
                 )
         report["tpdk_digest"] = tree_digest(ted_dir)[0]
         report["oa_pcell_verified"] = has_oa
-        check(report.get("ok") is True, f"TED 实机验证未全部通过: {report}")
+        check(report.get("ok") is True, f"TED hardware verification did not pass all checks: {report}")
         return report
     finally:
         if own_work:
@@ -1542,7 +1542,7 @@ def command(pdk, args):
     if not args.check and not args.verify:
         emit(spec, lib, target, oa_rel="../oa")
         errs = audit(target, spec, lib)
-        check(not errs, "TED 产物自检失败: " + "; ".join(errs))
+        check(not errs, "TED artifact self-check failed: " + "; ".join(errs))
         result = {"pdk": lib, "ted_dir": str(target), "ok": True, "tpdk_digest": tree_digest(target)[0]}
     elif args.check:
         errs = audit(target, spec, lib)
@@ -1551,7 +1551,7 @@ def command(pdk, args):
             if args.json:
                 print(json.dumps(result, indent=2, ensure_ascii=False))
             else:
-                print(f"TED 审计失败 ({len(errs)} 项):", *errs, sep="\n")
+                print(f"TED audit failed ({len(errs)} issues):", *errs, sep="\n")
             raise SystemExit(1)
     else:
         if not target.is_dir():
@@ -1565,8 +1565,8 @@ def command(pdk, args):
                 f"{k}={'PASS' if v.get('ok') else 'FAIL'}"
                 for k, v in result.get("checks", {}).items()
             )
-            print(f"TED 实机验证通过 ({lib}): {summary}")
+            print(f"TED hardware verification passed ({lib}): {summary}")
         elif args.check:
-            print(f"TED 离线审计通过 ({lib}): {target}")
+            print(f"TED offline audit passed ({lib}): {target}")
         else:
-            print(f"TED 产物已生成 ({lib}): {target}")
+            print(f"TED TPDK generated ({lib}): {target}")

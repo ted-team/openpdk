@@ -394,23 +394,23 @@ dc_xfer dc dev=Vp param=dc start={cm - 0.025:g} stop={cm + 0.025:g} step=0.0005
         )
 
     axes[0].axhline(0.0, color="#64748b", lw=1.0, ls=":")
-    axes[0].set_title(f"{pdk.name} OTA5 AC 幅频响应 (1 pF, 前后仿)")
-    axes[0].set_xlabel("频率 (Hz)")
-    axes[0].set_ylabel("增益 (dB)")
+    axes[0].set_title(f"{pdk.name} OTA5 AC Magnitude (1 pF, Pre vs Post)")
+    axes[0].set_xlabel("Frequency (Hz)")
+    axes[0].set_ylabel("Gain (dB)")
     axes[0].grid(True, which="both", alpha=0.3)
     axes[0].legend(fontsize=7.2, loc="lower left", framealpha=0.92)
 
     axes[1].axhline(-90.0, color="#64748b", lw=1.0, ls=":")
-    axes[1].set_title("AC 相频响应 (前后仿)")
-    axes[1].set_xlabel("频率 (Hz)")
-    axes[1].set_ylabel("相位 (°)")
+    axes[1].set_title("AC Phase Response (Pre vs Post)")
+    axes[1].set_xlabel("Frequency (Hz)")
+    axes[1].set_ylabel("Phase (°)")
     axes[1].grid(True, which="both", alpha=0.3)
     axes[1].legend(fontsize=7.5, ncol=2, loc="lower left", framealpha=0.92)
 
     axes[2].axvline(0.0, color="#64748b", lw=1.0, ls=":")
-    axes[2].set_title("DC 差分传输特性 (前后仿)")
-    axes[2].set_xlabel("差分输入 Vinp − Vinn (mV)")
-    axes[2].set_ylabel("输出电压 Vout (V)")
+    axes[2].set_title("DC Differential Transfer (Pre vs Post)")
+    axes[2].set_xlabel("Differential Input Vinp − Vinn (mV)")
+    axes[2].set_ylabel("Output Voltage Vout (V)")
     axes[2].set_ylim(-0.05, vdd + 0.1)
     axes[2].grid(True, alpha=0.3)
     axes[2].legend(fontsize=7.5, ncol=2, loc="lower right", framealpha=0.92)
@@ -437,8 +437,8 @@ dc_xfer dc dev=Vp param=dc start={cm - 0.025:g} stop={cm + 0.025:g} step=0.0005
     fig, axes = plt.subplots(1, 2, figsize=(15.4, 5.0), dpi=150)
     fig.patch.set_facecolor("#ffffff")
     for ax, load_ff, title in [
-        (axes[0], 5, f"{pdk.name} 五级环振瞬态波形 · 5 fF/级 (前后仿)"),
-        (axes[1], 20, f"{pdk.name} 五级环振瞬态波形 · 20 fF/级 (前后仿)"),
+        (axes[0], 5, f"{pdk.name} 5-Stage Ring Oscillator · 5 fF/stage (Pre vs Post)"),
+        (axes[1], 20, f"{pdk.name} 5-Stage Ring Oscillator · 20 fF/stage (Pre vs Post)"),
     ]:
         tt_pre_key = f"tt_{load_ff}"
         tt_period_s = 1.0 / (pre_rows[tt_pre_key]["freq_GHz"] * 1e9)
@@ -477,8 +477,8 @@ dc_xfer dc dev=Vp param=dc start={cm - 0.025:g} stop={cm + 0.025:g} step=0.0005
             )
         ax.axhline(vdd / 2.0, color="#64748b", lw=0.9, ls=":")
         ax.set_title(title)
-        ax.set_xlabel("时间 (ns)")
-        ax.set_ylabel("节点电压 V(x0) (V)")
+        ax.set_xlabel("Time (ns)")
+        ax.set_ylabel("Node Voltage V(x0) (V)")
         ax.set_ylim(-0.08, vdd * 1.42)
         ax.grid(True, alpha=0.3)
         ax.legend(fontsize=7.2, ncol=2, loc="upper center", framealpha=0.94)

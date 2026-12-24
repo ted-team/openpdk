@@ -85,7 +85,7 @@ def static(pdk, spec, folder):
                 scope,
                 "manual." + kind,
                 "fail" if problems else "pass",
-                "；".join(problems) or key,
+                "; ".join(problems) or key,
                 "manual",
             )
         )
@@ -97,7 +97,7 @@ def static(pdk, spec, folder):
                 "@docs/e2e",
                 "manual.e2e",
                 "fail" if problems else "pass",
-                "；".join(problems) or f"e2e（{len(manual.e2e_expected(pdk))} 张实测截图）",
+                "; ".join(problems) or f"e2e ({len(manual.e2e_expected(pdk))} captures)",
                 "manual",
             )
         )
@@ -109,7 +109,7 @@ def static(pdk, spec, folder):
                 "@docs/qa",
                 "manual.qa",
                 "fail" if problems else "pass",
-                "；".join(problems) or f"qa（{len(manual.qa_expected(spec))} 张 QA 可视化图）",
+                "; ".join(problems) or f"qa ({len(manual.qa_expected(spec))} QA diagrams)",
                 "manual",
             )
         )
@@ -120,7 +120,7 @@ def static(pdk, spec, folder):
                 "@docs/other",
                 "manual.other",
                 "fail",
-                "；".join(unmatched),
+                "; ".join(unmatched),
                 "manual",
             )
         )
@@ -133,7 +133,7 @@ def static(pdk, spec, folder):
                 "@ted/tpdk",
                 "ted.audit",
                 "fail" if ted_errs else "pass",
-                "；".join(ted_errs) or "tpdk.json 与完整 TED 工艺目录",
+                "; ".join(ted_errs) or "tpdk.json and complete TED TPDK tree",
                 "static",
             )
         )
@@ -144,9 +144,9 @@ def evidence(pdk, revision, digest):
     base = state(pdk) / "verified"
     pointer = base / "ACCEPTED"
     if not pointer.exists():
-        return {}, "未验收"
+        return {}, "not accepted"
     if pointer.read_text().strip() != revision:
-        return {}, "版本不匹配，请重新验收"
+        return {}, "revision mismatch; re-run acceptance gate"
     release = base / revision
     try:
         report = json.loads((release / "report.json").read_text())
@@ -164,10 +164,10 @@ def evidence(pdk, revision, digest):
                     and hashlib.sha256(file.read_bytes()).hexdigest() == sha,
                     "artifact modified",
                 )
-            return report, "已匹配"
+            return report, "matched"
     except (ValueError, OSError, KeyError, TypeError):
         pass
-    return {}, "验收快照损坏"
+    return {}, "corrupted acceptance snapshot"
 
 
 def runtime(spec, devices, report, lib=None):
@@ -188,7 +188,7 @@ def runtime(spec, devices, report, lib=None):
             report.get("qa_cases") == len(cases)
             and "qa-results.json" in report.get("artifacts", {})
             and all(v["status"] == "pass" for v in cases.values()),
-            "逐项 QA 计划与实测证据",
+            "per-case QA plan and measured evidence",
         )
     v = report.get("vlink", {})
     native = report.get("schematic", {})
@@ -199,7 +199,7 @@ def runtime(spec, devices, report, lib=None):
             "oa.layout",
             all(i.get("cell") == name and i.get("geometry_um") for i in pair)
             and v.get("instance_stages") == ["acceptance", "edited", "restored"],
-            "默认和改参几何、编辑与恢复",
+            "default and modified geometry, edit, and restore",
         )
         observed(
             name,
@@ -208,7 +208,7 @@ def runtime(spec, devices, report, lib=None):
                 set(i.get("pins", {})) == set(devices[name]["layout_terminals"])
                 for i in pair
             ),
-            "OA 物理版图引脚与端口（PMOS 含 NW 体端，NMOS 由外接 PTAP 连接）",
+            "OA physical layout pins and terminals (PMOS with NW bulk; NMOS via external PTAP)",
         )
         curves = report.get("characterization", {}).get(name, {})
         observed(
@@ -225,9 +225,9 @@ def runtime(spec, devices, report, lib=None):
                 )
                 for point in curves.values()
             ),
-            "27°C 各角曲线、导数与回归点"
+            "27 C per-corner curves, derivatives, and regression anchors"
             if "bsim4" in spec["corners"]["tt"]
-            else "27°C 各角曲线与独立公式比对",
+            else "27 C per-corner curves vs analytical formula",
         )
         cells = [k for k, devs in v.get("devices_by_cell", {}).items() if name in devs]
         observed(
@@ -238,13 +238,13 @@ def runtime(spec, devices, report, lib=None):
                 {"cdl", "json"} <= set(v.get("schematic_exports", {}).get(k, []))
                 for k in cells
             ),
-            "vlink JSON/CDL 与 OA 比对",
+            "vlink JSON/CDL vs OA connectivity comparison",
         )
         observed(
             name,
             "native.tt",
             bool(cells) and all(native.get("tt", {}).get(k) for k in cells),
-            "OCEAN、SI 及 Spectre TT 电路测试",
+            "OCEAN, SI, and Spectre TT circuit verification",
         )
 
         def measured(cell, corner):
@@ -266,7 +266,7 @@ def runtime(spec, devices, report, lib=None):
                 name,
                 "fixture." + corner,
                 bool(cells) and all(measured(cell, corner) for cell in cells),
-                "Spectre 固定结构电气回归",
+                "Spectre fixed-fixture electrical regression",
             )
     if spec["technology"] and spec["schematic"]:
         for cell, _ in technology.placements(spec):
@@ -277,7 +277,7 @@ def runtime(spec, devices, report, lib=None):
                 and native.get("tt", {}).get(cell)
                 and {"json", "cdl"}
                 <= set(v.get("schematic_exports", {}).get(cell, [])),
-                "原理图导出及原生电气测试",
+                "schematic exports and native electrical verification",
             )
         for layer in spec["layers"]:
             count = v.get("gds", {}).get(layer, 0)
@@ -286,14 +286,14 @@ def runtime(spec, devices, report, lib=None):
                 "gds",
                 count > 0
                 and report.get("gds", {}).get("rectangles", {}).get(layer) == count,
-                "GDS 往返与 vlink 逐层核对",
+                "GDS round-trip and per-layer vlink check",
             )
     for key, expected in boundaries(spec).items():
         observed(
             "@rule/" + key,
             "boundary",
             report.get("rules", {}).get(key) == expected,
-            "规则限值下方、等于、上方",
+            "rule boundary probes (below, equal, above)",
         )
     cal = report.get("calibre", {})
     observed(
@@ -301,7 +301,7 @@ def runtime(spec, devices, report, lib=None):
         "calibre.drc",
         cal.get("drc")
         == dict.fromkeys(("below", "equal", "above", "stream"), len(spec["rules"])),
-        "Calibre 限值探针及实际 Stream 版图",
+        "Calibre boundary probes and full Stream layout",
     )
     observed(
         "@pdk",
@@ -314,7 +314,7 @@ def runtime(spec, devices, report, lib=None):
             if "NP" in spec["layers"] and "PP" in spec["layers"]
             else True
         ),
-        "Calibre 物理体接触 LVS、并行多指合并及参数/缺体接触反例",
+        "Calibre physical-bulk LVS, parallel multi-finger merge, and parameter/missing-tap controls",
     )
     observed(
         "@pdk",
@@ -324,7 +324,7 @@ def runtime(spec, devices, report, lib=None):
             for case in ("pex", "pex_via")
             for k in ("cap_ff", "res_ohm")
         ),
-        "Calibre xRC 三阶段与 RC 数值核验",
+        "Calibre 3-stage xRC and RC delta verification",
     )
     graph = report.get("connectivity", {})
     mirror = report.get("mirror", {})
@@ -334,7 +334,7 @@ def runtime(spec, devices, report, lib=None):
         graph.get("lvs") == "PASS"
         and set(mirror.get("detected", [])) == {"short", "body_error", "gate_open"}
         and set(mirror.get("devices", {})) == {"Mref", "Mout"},
-        "跨库电流镜与命名实例连通图，开短路及体端反例",
+        "cross-library current mirror, named-instance connectivity, and open/short/bulk controls",
     )
     observed(
         "@pdk",
@@ -347,7 +347,7 @@ def runtime(spec, devices, report, lib=None):
             set(mirror.get("corners", {}).get(c, {})) == {"pre", "post"}
             for c in spec["corners"]
         ),
-        "M1/V1/M2 分段 RC、耦合基准和电流镜前后仿",
+        "M1/V1/M2 segmented RC, coupling benchmark, and current mirror pre/post simulation",
     )
     if spec["technology"] and spec["schematic"]:
         ted_v = report.get("preflight", {}).get("ted_verify")
@@ -356,7 +356,7 @@ def runtime(spec, devices, report, lib=None):
                 "@ted/tpdk",
                 "ted.verify",
                 False,
-                "TED 运行时实机验证（GDS/DRC/LVS/OA PCell/Spectre）",
+                "TED runtime hardware verification (GDS/DRC/LVS/OA PCell/Spectre)",
             )
         elif (
             ted_v is not None
@@ -376,7 +376,7 @@ def runtime(spec, devices, report, lib=None):
                 "@ted/tpdk",
                 "ted.verify",
                 ted_ok,
-                "TED 运行时实机验证（GDS/DRC/LVS/OA PCell/Spectre）",
+                "TED runtime hardware verification (GDS/DRC/LVS/OA PCell/Spectre)",
             )
         else:
             rows.append(
@@ -384,7 +384,7 @@ def runtime(spec, devices, report, lib=None):
                     "@ted/tpdk",
                     "ted.verify",
                     "untested",
-                    "本机门禁未检测到 TED 运行时，已跳过 TED 实机验证",
+                    "local TED runtime not detected during gate; TED hardware verification skipped",
                     "gap",
                 )
             )
@@ -395,7 +395,7 @@ def runtime(spec, devices, report, lib=None):
             "@pdk",
             "release",
             preflight.get("license") == "MIT" and preflight.get("local_rebuild"),
-            "MIT 来源声明、定义摘要与独立复建",
+            "MIT provenance manifest, definition digest, and standalone rebuild",
         )
     elif release or pdk_name == "mini":
         observed(
@@ -404,17 +404,17 @@ def runtime(spec, devices, report, lib=None):
             release.get("license") == "MIT"
             and release.get("rebuilt")
             and release.get("sha256") == report.get("artifacts", {}).get("source.zip"),
-            "mini 来源白名单、MIT 源码包与独立目录重建",
+            "mini source whitelist, MIT source ZIP, and isolated directory rebuild",
         )
     else:
-        rows.append(row("@pdk", "release", "untested", "此工艺尚未声明分发来源", "gap"))
+        rows.append(row("@pdk", "release", "untested", "no distribution provenance declared for this PDK", "gap"))
     return rows
 
 
 def command(pdk, spec, args, root, digest, write):
     devices = consistency.definitions(spec)
     if args.device:
-        check(args.device in devices, "未知器件 " + args.device)
+        check(args.device in devices, "unknown device " + args.device)
     with tempfile.TemporaryDirectory() as temp:
         stage = Path(temp)
         generate(spec, pdk.name, stage)
@@ -426,7 +426,7 @@ def command(pdk, spec, args, root, digest, write):
         rows = [r for r in rows if r["category"] == "static"]
     else:
         rows.extend(runtime(spec, devices, report, pdk.name))
-        if state == "验收快照损坏":
+        if state == "corrupted acceptance snapshot":
             rows.append(row("@pdk", "snapshot", "fail", state, "gate"))
     if args.device:
         rows = [r for r in rows if r["scope"] == args.device]

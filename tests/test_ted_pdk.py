@@ -92,7 +92,7 @@ class TedPdkTests(unittest.TestCase):
             # Capture backend automatically degrades to OA when ted/ is absent
             self.assertEqual(capture._resolve_backend(bundle, "auto"), "oa")
             # Explicit ted backend fails cleanly when ted/ is absent
-            with self.assertRaisesRegex(ValueError, "缺少 TED 目录"):
+            with self.assertRaisesRegex(ValueError, "missing TED directory"):
                 capture._resolve_backend(bundle, "ted")
 
     def test_audit005_route_direction_and_audit010_zero_fringe(self):

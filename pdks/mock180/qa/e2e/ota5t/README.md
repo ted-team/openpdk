@@ -1,7 +1,7 @@
 # mock180_ota / ota5
 
-从此目录执行 `python3 verify.py`（支持 `--backend auto|ted|oa`）。独立交付树先将 OPENPDK_SDK 指向同版 SDK 根目录。核对 [原理图](schematic.svg)、[版图](layout.svg) 和 [引脚顺序](ota5.sp)。图示沿用同拓扑的 mini 测例，实机按本工艺尺寸重新生成独立 OA 库和 GDS。
+Run `python3 verify.py` from this directory (supports `--backend auto|ted|oa`). Inside a relocated delivery tree, set `OPENPDK_SDK` to the matching SDK root first. Inspect [schematic.svg](schematic.svg), [layout.svg](layout.svg), and [pin order](ota5.sp). The bundled figures follow the same topology as the reference 5T fixture; live execution regenerates an isolated OA library and GDS scaled to this node.
 
-晶体管尺寸（全角饱和）：L=0.54 µm，差分对 M1/M2 W=8 µm（8×1 µm），电流镜 M3/M4 W=6 µm（4×1.5 µm），尾源 M5 W=6 µm（8×0.75 µm）。
+Transistor sizing (saturated across all corners): `L = 0.54 µm`, differential pair `M1`/`M2` `W = 8 µm` (`8 × 1 µm`), current mirror `M3`/`M4` `W = 6 µm` (`4 × 1.5 µm`), tail source `M5` `W = 6 µm` (`8 × 0.75 µm`).
 
-1.8 V 供电，输入共模 1.05 V，尾管偏置 0.63 V，1 pF 负载，27 °C。门禁要求 TT、SS、FF 前后仿满足 [cases.csv](cases.csv)。在工作目录查看 verification.json、layout.gds、ota5.pex.sp 及报告。采用实体 `NTAP`/`PTAP` 衬底接触，xRC 直接提取含实体体端直流通路的寄生网表，无虚拟体端电压源。结果用于流程回归，不代表真实运放增益、相位裕量或制造签核。
+1.8 V supply, 1.05 V input common-mode, 0.63 V tail bias, 1 pF load, 27 °C. The gate requires TT, SS, and FF pre/post simulation to satisfy [cases.csv](cases.csv). Inspect `verification.json`, `layout.gds`, `ota5.pex.sp`, and signoff reports in the work directory. Uses physical `NTAP`/`PTAP` substrate contacts and `Vtie`-free xRC extraction with resistive DC paths to physical bulks. Results are for flow regression only and do not represent silicon-calibrated op-amp gain, phase margin, or tapeout signoff.

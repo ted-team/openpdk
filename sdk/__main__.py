@@ -47,7 +47,7 @@ def gate_preflight(pdk, spec, inputs, work):
         for r in rows
         if r["status"] == "fail"
     ]
-    check(not failed, "预检失败 " + "；".join(failed))
+    check(not failed, "preflight failed: " + "; ".join(failed))
     process = subprocess.run(
         [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
         cwd=ROOT,
@@ -65,7 +65,7 @@ def gate_preflight(pdk, spec, inputs, work):
         and count
         and int(count[-1]) > 0
         and "skipped=" not in process.stderr,
-        "单测未全部执行通过",
+        "unit tests did not all pass",
     )
     results = dict(unit_tests=int(count[-1]), static=len(rows))
     if local_mock(pdk.name):
@@ -124,7 +124,7 @@ def gate_preflight(pdk, spec, inputs, work):
     )
     ted_src = (pdk / "ted") if (pdk / "ted").is_dir() else (target / "ted")
     results["ted_audit_ok"] = not ted_pdk.audit(ted_src, spec, pdk.name)
-    check(results["ted_audit_ok"], "TED 工艺目录离线审计失败")
+    check(results["ted_audit_ok"], "TED TPDK offline audit failed")
     if ted_pdk.find_ted_runtime():
         print("QA ted/verify", work / "ted_verify", flush=True)
         tv = ted_pdk.verify(
@@ -408,7 +408,7 @@ def main():
         from . import capture
 
         files = capture.run(pdk, out_dir=args.out, backend=args.backend)
-        print(f"已采集 {len(files)} 张 E2E 实测截图:", *(str(f) for f in files), sep="\n")
+        print(f"Captured {len(files)} E2E screenshots:", *(str(f) for f in files), sep="\n")
         return
     if args.action == "ted":
         from . import ted_pdk

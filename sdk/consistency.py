@@ -185,13 +185,13 @@ def _tech(spec, lib, read, report):
             "@tech",
             "layermap",
             sorted(mapping) == sorted(read("layermap").splitlines()),
-            "GDS 层号、datatype 及 pin/label 映射",
+            "GDS layer, datatype, and pin/label mapping",
         )
-        report("@tech", "display", display_ok, "显示包、颜色和填充")
+        report("@tech", "display", display_ok, "display packets, colors, and fills")
     else:
         for key in ("layermap", "display"):
-            report("@tech", key, None, "未启用技术模块")
-    report("@tech", "tech", valid, "tech.tf 图层、网格、标准通孔及布线约束")
+            report("@tech", key, None, "technology module not enabled")
+    report("@tech", "tech", valid, "tech.tf layers, grid, standard vias, and routing constraints")
 
 
 def inspect(spec, lib, folder):
@@ -205,7 +205,7 @@ def inspect(spec, lib, folder):
                 scope=scope,
                 check=key,
                 status=status,
-                detail=desc + (" 不匹配或缺失" if status == "fail" else ""),
+                detail=desc + (" mismatch or missing" if status == "fail" else ""),
             )
         )
 
@@ -219,7 +219,7 @@ def inspect(spec, lib, folder):
         manifest = json.loads(read("manifest.json"))
     except ValueError:
         manifest = None
-    report("@pdk", "manifest", manifest == spec, "请求与 manifest.json")
+    report("@pdk", "manifest", manifest == spec, "requests vs manifest.json")
     _tech(spec, lib, read, report)
     il = read("build.il")
     cb = read("callbacks.il")
@@ -240,7 +240,7 @@ def inspect(spec, lib, folder):
             )
         )
     )
-    report("@pdk", "inventory", inventory, "PCell、CDF 与回调清单及重复声明")
+    report("@pdk", "inventory", inventory, "PCell, CDF, and callback inventory / duplicate check")
     chunks = re.split(cdf_header, il.partition(" close(views)")[0])
     blocks = dict(zip(chunks[1::2], chunks[2::2]))
     for name, dev in devices.items():
@@ -250,7 +250,7 @@ def inspect(spec, lib, folder):
         pcell = (
             f'pcDefinePCell(list(ddGetObj("{lib}") "{name}" "layout")\n   ({signature})'
         )
-        report(name, "pcell", il.count(pcell) == 1, "layout 参数名、类型与默认值")
+        report(name, "pcell", il.count(pcell) == 1, "layout parameter names, types, and defaults")
         flags = (
             _views(dev, name, lib, blocks.get(name, ""))
             if spec["schematic"]
@@ -259,13 +259,13 @@ def inspect(spec, lib, folder):
         for key, ok, desc in zip(
             ("symbol", "cdf", "views"),
             flags,
-            ("符号、网络和引脚", "CDF 默认值、单位与回调", "停止视图端口顺序、模型及参数映射"),
+            ("symbol shapes, nets, and pins", "CDF defaults, units, and callbacks", "stop-view termOrder, model, and parameter mapping"),
         ):
-            report(name, key, ok, desc if ok is not None else "未启用原理图模块")
+            report(name, key, ok, desc if ok is not None else "schematic module not enabled")
     for corner, c in spec["corners"].items():
         spice, scs = (read(corner + ext) for ext in (".sp", ".scs"))
         linked = f'include "{corner}.sp"' in scs.splitlines()
         for name, dev in devices.items():
             valid = linked and _model(dev, name, c, spice, scs, spec)
-            report(name, "model." + corner, valid, corner + " 角模型定义及已启用的 Spectre 引用")
+            report(name, "model." + corner, valid, corner + " corner model definition and Spectre include")
     return rows

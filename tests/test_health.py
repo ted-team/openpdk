@@ -73,7 +73,7 @@ class HealthTests(TestCase):
         (dest.parent / "ACCEPTED").write_text(rev)
         self.assertIn("fail", self.query("coverage", "--gate", fail=True)["summary"])
         (stage / "build.il").write_text("")
-        self.assertEqual(self.query("audit", fail=True)["evidence"], "验收快照损坏")
+        self.assertEqual(self.query("audit", fail=True)["evidence"], "corrupted acceptance snapshot")
         (self.pdk / "manual/overview.md").write_text("test")
         self.assertEqual(set(self.query("coverage", "--gate")["summary"]), {"untested"})
 
@@ -88,7 +88,7 @@ class HealthTests(TestCase):
                 return_value=CompletedProcess([], code, "", stderr),
             ), patch.object(cli, "run") as run:
                 with redirect_stderr(io.StringIO()), self.assertRaisesRegex(
-                    ValueError, "单测"
+                    ValueError, "unit tests"
                 ):
                     cli.main()
                 run.assert_not_called()
@@ -120,7 +120,7 @@ class HealthTests(TestCase):
                 cli.main()
             result = json.loads(buf.getvalue())
             self.assertEqual(result["pdk"], "custom")
-            self.assertEqual(result["evidence"], "未验收")
+            self.assertEqual(result["evidence"], "not accepted")
             if action == "audit":
                 (rel,) = [r for r in result["rows"] if r["check"] == "release"]
                 self.assertEqual((rel["status"], rel["category"]), ("untested", "gap"))
@@ -201,4 +201,4 @@ class HealthTests(TestCase):
         )
         (ted_row,) = [r for r in rows_skip if r["check"] == "ted.verify"]
         self.assertEqual((ted_row["status"], ted_row["category"]), ("untested", "gap"))
-        self.assertIn("未检测到 TED 运行时", ted_row["detail"])
+        self.assertIn("local TED runtime not detected", ted_row["detail"])

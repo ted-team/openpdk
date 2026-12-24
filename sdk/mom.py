@@ -5,8 +5,8 @@ from .spec import check
 from .pins import pin
 
 REQUEST = {
-    "goal": "双端单层/多层叠层 MOM 电容，验证实际指长 l、总指数量 m 与叠层数对电容的影响",
-    "source": "原创插指 MOM 示例，边缘电容系数是假设值，未标定",
+    "goal": "Two-terminal single/multi-layer stacked MOM capacitor verifying physical finger length l, total finger count m, and layer stack scaling",
+    "source": "Original interdigitated MOM example; synthetic edge capacitance coefficient, uncalibrated",
     "layers": ["M2", "MOM"],
     "capacitors": {"mom": {"marker": "MOM", "edge_ff_um": 0.2}},
     "rules": {"M2.W": ["width", "M2", 0.28]},

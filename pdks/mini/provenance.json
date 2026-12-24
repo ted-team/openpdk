@@ -2,7 +2,7 @@
   "pdk": "mini",
   "license": "MIT",
   "origin": "Original synthetic BSIM4 teaching models tuned to rounded circuit goals, 180 nm-class self-consistent design rules, example and SDK. External models, simulation traces, tools and other PDKs excluded.",
-  "definition_sha256": "d526097f9d4515eb59c61adc6eac967bc9a82f909fb3e3e878a6f508f84fb390",
+  "definition_sha256": "33d95cff6ae2a7593f29782bdd724770266bae622e3b451cbaa6d7363110bc5f",
   "source_files": [
     "LICENSE",
     "pdks/mini/PDK.md",

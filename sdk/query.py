@@ -7,103 +7,103 @@ from .workspace import state
 from .spec import model, load, check
 
 MODULES = {
-    "symbol": "原理图符号、CDF 参数与停止视图",
-    "pcell": "器件、端口、参数和标记层",
-    "model": "模型参数和工艺角",
-    "drc": "矩形规则、层和限值（µm）",
-    "lvs": "测试结构的器件识别和比对条件",
-    "corner": "工艺角倍率和阈值偏移",
-    "layer": "OA 层号、GDS 映射与显示",
-    "tech": "制造网格、布线约束与标准 Via",
-    "all": "跨模块搜索",
+    "symbol": "Schematic symbols, CDF parameters, and stop views",
+    "pcell": "Devices, pins, parameters, and marker layers",
+    "model": "Model parameters and process corners",
+    "drc": "Rectangle rules, layers, and limits (µm)",
+    "lvs": "Test-fixture device recognition and comparison criteria",
+    "corner": "Corner scaling multipliers and threshold shifts",
+    "layer": "OA layer numbers, GDS mappings, and display styles",
+    "tech": "Manufacturing grid, routing constraints, and standard vias",
+    "all": "Search across all modules",
 }
 
 
 def parse():
     parser = argparse.ArgumentParser(
         prog="python3 -m sdk",
-        description="OpenPDK 开发与验证",
-        epilog="逐层查看帮助：query -h → query pcell -h → query pcell mini mom",
+        description="OpenPDK development and verification CLI",
+        epilog="Layered help: query -h -> query pcell -h -> query pcell mini mom",
     )
     from . import display
 
     sub = parser.add_subparsers(dest="action", required=True)
-    display.arguments(sub.add_parser("display", help="自动生成 DRF、techDisplays 和 SVG 图例"))
-    suite = sub.add_parser("qa", help="查看随库测例、运行门禁或严格核对当前验收")
+    display.arguments(sub.add_parser("display", help="Generate DRF, techDisplays, and SVG display legend"))
+    suite = sub.add_parser("qa", help="List bundled QA cases, run the full gate, or check current acceptance")
     suite.add_argument("pdk")
-    suite.add_argument("--bundle", type=Path, help="先核对独立导出的运行库及其测例")
-    suite.add_argument("--oa-only", action="store_true", help="显式允许独立交付目录仅含 OA（无 ted/）")
+    suite.add_argument("--bundle", type=Path, help="Verify a relocated standalone delivery tree and its QA suite first")
+    suite.add_argument("--oa-only", action="store_true", help="Explicitly allow an OA-only delivery tree without ted/")
     suite.add_argument("--json", action="store_true")
     actions = suite.add_mutually_exclusive_group()
-    actions.add_argument("--list", action="store_true", help="仅列出计划，免 EDA")
-    actions.add_argument("--run", action="store_true", help="运行完整门禁并核对所有测例")
-    actions.add_argument("--missing", action="store_true", help="仅显示未通过项，缺失或过期时失败")
-    cal = sub.add_parser("calibre", help="生成 Calibre SVRF，或验证 OA 回归目录")
+    actions.add_argument("--list", action="store_true", help="List test plan only without EDA tools")
+    actions.add_argument("--run", action="store_true", help="Run the full gate and verify all QA cases")
+    actions.add_argument("--missing", action="store_true", help="Show non-passing items only; fail if missing or stale")
+    cal = sub.add_parser("calibre", help="Generate Calibre SVRF decks or verify an OA regression directory")
     cal.add_argument("pdk")
     cal.add_argument(
         "--kind",
         choices=("all", "drc", "lvs", "pex"),
         default="all",
-        help="只导出某一类规则，默认全部",
+        help="Export a single rule kind (default: all)",
     )
-    cal.add_argument("--top", default="TOP", help="GDS 和 CDL 顶层名，默认 TOP")
-    cal.add_argument("--out", type=Path, help="导出到新目录，默认在 ~/.ted 下")
+    cal.add_argument("--top", default="TOP", help="Top cell name for GDS and CDL (default: TOP)")
+    cal.add_argument("--out", type=Path, help="Output directory (default: under ~/.ted)")
     cal.add_argument(
         "--verify",
         type=Path,
         metavar="RUN",
-        help="用指定 SDK 回归目录的 out.gds 和 CDL 运行完整 Calibre 验证",
+        help="Run full Calibre verification against out.gds and CDL in an existing SDK run directory",
     )
     for cmd, desc in dict(
-        paths="显示本机运行、构建和验证目录",
-        deliver="导出按 Cadence 目录组织的器件库源码，可选编译 OA",
-        reproduce="从示例定义独立重建并比对 PDK 和手册",
-        init="从双管基线建库",
-        add="导入新 JSON 请求",
-        check="校验配置与规则边界",
-        build="生成预览",
-        characterize="用 Spectre 扫描所有器件和工艺角并生成曲线",
-        gate="通过独立 vlink 会话运行 PCell、网表和完整回归门禁",
-        test="完整 OA 与仿真回归，保存通过版本",
-        ensure="已有则跳过，缺少时导入内置器件请求",
+        paths="Show local run, build, and verified state directory",
+        deliver="Export a standalone Cadence/TED/QA delivery tree (optionally compile OA)",
+        reproduce="Unpack a compact PDK example independently and byte-compare deliverables and manual",
+        init="Initialize a new incremental PDK from the two-transistor SVT baseline",
+        add="Import a new ascending-numbered JSON request",
+        check="Validate request definitions and rule boundaries",
+        build="Generate offline preview artifacts",
+        characterize="Run 27 C Spectre curve sweeps across all devices and corners",
+        gate="Run the full vlink hardware acceptance gate (PCells, netlists, Calibre, characterization, QA)",
+        test="Run batch OA and simulation regression and update verified/LATEST",
+        ensure="Import a built-in device request if absent, or skip if present",
     ).items():
         p = sub.add_parser(cmd, help=desc, description=desc)
-        p.add_argument("pdk", help="目标库，例如 mini")
+        p.add_argument("pdk", help="Target PDK name, e.g. mini")
         if cmd in ("reproduce", "deliver"):
             p.add_argument(
-                "--oa", action="store_true", help="在独立目录用 Virtuoso 建立器件库并核对视图"
+                "--oa", action="store_true", help="Compile the OA library with Virtuoso in an isolated directory and verify views"
             )
         if cmd == "add":
-            p.add_argument("request", type=Path, help="带递增数字前缀的 JSON 文件")
+            p.add_argument("request", type=Path, help="JSON request file with ascending numeric prefix")
         if cmd == "ensure":
             p.add_argument(
-                "device", choices=["mom"], type=str.lower, help="单/多层叠层 MOM 电容"
+                "device", choices=["mom"], type=str.lower, help="Single/multi-layer stacked MOM capacitor"
             )
-            p.add_argument("--test", action="store_true", help="无论是否新增都执行完整回归")
+            p.add_argument("--test", action="store_true", help="Run full regression whether newly added or already present")
     for action, desc in {
-        "audit": "检查当前生成物和资料，列出能力缺口与验收证据",
-        "coverage": "按器件、规则或实机门禁查看覆盖，过期证据按未测处理",
-        "consistency": "比对器件声明、技术库、模型、PCell 和原理图生成物",
+        "audit": "Inspect generated artifacts and manual assets, listing gaps and acceptance evidence",
+        "coverage": "Inspect coverage by device, rule, or hardware gate (stale evidence counts as untested)",
+        "consistency": "Cross-check device declarations against techfile, models, PCells, and schematic outputs",
     }.items():
         cmd = sub.add_parser(action, help=desc, description=desc)
-        cmd.add_argument("pdk", help="目标库名")
-        cmd.add_argument("--json", action="store_true", help="输出机器可读结果")
-        cmd.add_argument("--missing", action="store_true", help="仅列出失败和未测项")
+        cmd.add_argument("pdk", help="Target PDK name")
+        cmd.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
+        cmd.add_argument("--missing", action="store_true", help="Show failed and untested rows only")
         group = cmd.add_mutually_exclusive_group()
-        group.add_argument("--device", help="精确器件名，如 nch")
+        group.add_argument("--device", help="Exact device name, e.g. nch")
         if action == "coverage":
-            group.add_argument("--gate", action="store_true", help="仅显示完整验收的实测记录")
-            group.add_argument("--drc", action="store_true", help="仅显示规则资料与边界测试")
-    pack = sub.add_parser("package", help="按来源白名单制作可重建源码包")
+            group.add_argument("--gate", action="store_true", help="Show hardware gate evidence only")
+            group.add_argument("--drc", action="store_true", help="Show DRC docs and boundary probes only")
+    pack = sub.add_parser("package", help="Build a reproducible MIT source ZIP per provenance whitelist")
     pack.add_argument("pdk")
-    pack.add_argument("destination", type=Path, help="新的 ZIP 文件路径")
-    install = sub.add_parser("install", help="校验可信来源的源码包并解包到空目录")
+    pack.add_argument("destination", type=Path, help="Output ZIP file path")
+    install = sub.add_parser("install", help="Verify a trusted source archive and unpack into an empty directory")
     install.add_argument("archive", type=Path)
     install.add_argument("destination", type=Path)
-    doc = sub.add_parser("doc", help="检查模块资料并汇总 PDK.md（可选同时生成同源 PDF / HTML）")
-    doc.add_argument("pdk", help="目标库名")
-    doc.add_argument("--check", action="store_true", help="仅检查说明和插图")
-    doc.add_argument("--json", action="store_true", help="输出 JSON 诊断")
+    doc = sub.add_parser("doc", help="Audit manual assets and assemble PDK.md (optionally emit single-source PDF / HTML)")
+    doc.add_argument("pdk", help="Target PDK name")
+    doc.add_argument("--check", action="store_true", help="Audit prose and figures only without writing")
+    doc.add_argument("--json", action="store_true", help="Emit JSON diagnostics")
     doc.add_argument(
         "--pdf",
         nargs="?",
@@ -111,36 +111,36 @@ def parse():
         default=False,
         type=Path,
         metavar="PATH",
-        help="从同一内容源生成 PDK.pdf（默认写入 <pdk>/PDK.pdf）",
+        help="Render single-source PDK.pdf via headless Chromium (default: <pdk>/PDK.pdf)",
     )
     doc.add_argument(
         "--html",
         type=Path,
         metavar="PATH",
-        help="导出同源可交互 HTML 文档到指定路径",
+        help="Export standalone single-source interactive HTML to PATH",
     )
-    srv = sub.add_parser("serve", help="启动本地 Web 文档服务并打开浏览器查看可交互手册与 PDF")
-    srv.add_argument("pdk", help="目标库名，例如 mini")
-    srv.add_argument("--host", default="127.0.0.1", help="监听地址，默认 127.0.0.1")
-    srv.add_argument("--port", type=int, default=0, help="监听端口，默认 0（自动分配空闲端口）")
-    srv.add_argument("--no-browser", action="store_true", help="仅启动服务，不自动打开浏览器")
-    cap = sub.add_parser("capture", help="调用 Virtuoso 与 Spectre 采集 E2E 真实原理图、版图与波形截图")
-    cap.add_argument("pdk", help="目标库名，例如 mini")
-    cap.add_argument("--out", type=Path, help="输出目录，默认写入 <pdk>/manual/e2e")
+    srv = sub.add_parser("serve", help="Start local web documentation server and open interactive manual & PDF")
+    srv.add_argument("pdk", help="Target PDK name, e.g. mini")
+    srv.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
+    srv.add_argument("--port", type=int, default=0, help="Listen port (default: 0 for auto free port)")
+    srv.add_argument("--no-browser", action="store_true", help="Serve without opening a browser")
+    cap = sub.add_parser("capture", help="Capture real E2E Virtuoso schematic/layout and Spectre waveform screenshots")
+    cap.add_argument("pdk", help="Target PDK name, e.g. mini")
+    cap.add_argument("--out", type=Path, help="Output directory (default: <pdk>/manual/e2e)")
     cap.add_argument(
         "--backend",
         choices=("auto", "ted", "oa"),
         default="auto",
-        help="E2E 版图后端：auto（有 ted/ 与 TED 运行时则用 TED，否则退化为 OA）、ted 或 oa",
+        help="E2E layout backend: auto (use TED if ted/ & runtime exist, else OA), ted, or oa",
     )
-    ted = sub.add_parser("ted", help="直接生成 TED 工艺产物（免适配流程）、离线审计或运行 TED 实机验证")
-    ted.add_argument("pdk", help="目标库名，例如 mini")
-    ted.add_argument("--out", type=Path, help="TED 产物输出目录，默认写入 <pdk>/ted")
-    ted.add_argument("--json", action="store_true", help="输出 JSON 格式结果")
+    ted = sub.add_parser("ted", help="Emit TED TPDK directly (skipping adaptation), audit offline, or run live TED verification")
+    ted.add_argument("pdk", help="Target PDK name, e.g. mini")
+    ted.add_argument("--out", type=Path, help="TED output directory (default: <pdk>/ted)")
+    ted.add_argument("--json", action="store_true", help="Emit JSON output")
     ted_act = ted.add_mutually_exclusive_group()
-    ted_act.add_argument("--check", action="store_true", help="仅做离线结构与 SHA-256 摘要审计")
-    ted_act.add_argument("--verify", action="store_true", help="挂载真实 TED 运行时执行 GDS/DRC/LVS/OA PCell/Spectre 实机验证")
-    q = sub.add_parser("query", help="只读查询模块", description="选择模块，用 query 模块 -h 查看参数和示例")
+    ted_act.add_argument("--check", action="store_true", help="Run offline structure and SHA-256 digest audit only")
+    ted_act.add_argument("--verify", action="store_true", help="Mount live TED runtime and run GDS/DRC/LVS/OA PCell/Spectre checks")
+    q = sub.add_parser("query", help="Read-only module query", description="Choose a module; use `query <module> -h` for options and examples")
     kinds = q.add_subparsers(dest="module", required=True)
     for name, desc in MODULES.items():
         example = dict(drc="M1", corner="tt", layer="M1", tech="VIA12").get(name, "mom")
@@ -148,15 +148,15 @@ def parse():
             name,
             help=desc,
             description=desc,
-            epilog=f"示例：python3 -m sdk query {name} mini {example} --json。无匹配退出 1，参数或配置错误退出 2。",
+            epilog=f"Example: python3 -m sdk query {name} mini {example} --json. Exits 1 on no match, 2 on argument/config error.",
         )
-        k.add_argument("pdk", help="库名，如 mini")
-        k.add_argument("term", nargs="?", default="", help="名称或属性子串，忽略大小写；省略列出全部")
-        k.add_argument("--exact", action="store_true", help="只匹配完整条目名")
-        k.add_argument("--verified", action="store_true", help="读取最近通过的版本，默认读取工作区")
-        k.add_argument("--json", action="store_true", help="输出机器可读结果")
+        k.add_argument("pdk", help="PDK name, e.g. mini")
+        k.add_argument("term", nargs="?", default="", help="Case-insensitive name or attribute substring; omit to list all")
+        k.add_argument("--exact", action="store_true", help="Match exact entry name only")
+        k.add_argument("--verified", action="store_true", help="Read the latest passing snapshot instead of workspace")
+        k.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
         if name == "model":
-            k.add_argument("--corner", type=str.lower, help="只查指定工艺角，如 ff")
+            k.add_argument("--corner", type=str.lower, help="Filter to a single corner, e.g. ff")
     argv = sys.argv[1:]
     if argv[:1] == ["help"]:
         argv = argv[1:] + ["-h"]
@@ -234,13 +234,13 @@ def catalog(spec, kind, corner=None):
         if kind not in ("model", "lvs", "pcell"):
             continue
         for group, family, ports, recognition in [
-            ("mos", "MOS", "D G S B", "OD × PO，NP/PP 注入与 NW 判极性，阈值标记，CT/M1 连通，物理体接触（M1_NW/M1_SUB），支持多指并联合并"),
-            ("resistors", "电阻 resistor", "A B", "PO 宽度、RES 标记与 CT 间距、两端多孔阵列与 M1 分离，比较 W/L"),
+            ("mos", "MOS", "D G S B", "OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, physical body taps (M1_NW/M1_SUB), and parallel multi-finger reduction"),
+            ("resistors", "resistor", "A B", "PO width, RES marker with CT clearance, multi-contact end arrays, separated M1 terminals, comparing W and L"),
             (
                 "capacitors",
-                "MOM 电容 capacitor",
+                "MOM capacitor",
                 "A B",
-                "M1–M4 单/多层双母线与交错金属指，通孔阵列连接叠层，标记覆盖，比较指长 l、总指数量 m 与层数 nlayer",
+                "Single/multi-layer M1-M4 dual buses and interdigitated fingers, bus via arrays across stacked layers, MOM marker coverage, comparing finger length l, total fingers m, and stack count nlayer",
             ),
         ]:
             for key, d in req.get(group, {}).items():
@@ -255,10 +255,10 @@ def catalog(spec, kind, corner=None):
                                 params_um=["l"],
                                 params_int=["m", "botLayer", "topLayer"],
                                 parameters={
-                                    "l": "母线内沿到指尖的长度，单位 µm，> 指宽，默认 4",
-                                    "m": "两端合计指数量，整数 >= 2，默认 4",
-                                    "botLayer": "起始金属层编号（1..4），默认 2",
-                                    "topLayer": "顶层金属层编号（botLayer..4），默认 2",
+                                    "l": "Physical finger length from inner bus edge to tip (µm), > finger width, default 4",
+                                    "m": "Total fingers across both terminals, integer >= 2, default 4",
+                                    "botLayer": "Bottom metal layer index (1..4), default 2",
+                                    "topLayer": "Top metal layer index (botLayer..4), default 2",
                                 },
                             )
                         elif group == "mos":
@@ -330,7 +330,7 @@ def query(pdk, args):
             )
         )
     else:
-        print(pdk.name, revision or "工作区", len(matches), "条")
+        print(pdk.name, revision or "workspace", len(matches), "matches")
         for item in matches:
             print(
                 item.pop("module"),
@@ -338,6 +338,6 @@ def query(pdk, args):
                 json.dumps(item, ensure_ascii=False),
             )
         if not matches:
-            print("未找到匹配项。可用 query all 跨模块查询，或用 ensure -h 查看可添加项。")
+            print("No matches found. Try `query all` across modules, or `ensure -h` to see built-in additions.")
     if not matches:
         raise SystemExit(1)

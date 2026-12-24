@@ -35,7 +35,7 @@ class PortalAndManualTests(unittest.TestCase):
         self.assertEqual(md, (self.mini / "PDK.md").read_text(encoding="utf-8"))
         self.assertEqual(len(doc["sections"]), 11)
         self.assertEqual(doc["sections"][9]["id"], "qa")
-        self.assertEqual(doc["sections"][9]["title"], "质量保证（QA）与实测结果")
+        self.assertEqual(doc["sections"][9]["title"], "Quality Assurance (QA) and Measured Results")
         self.assertEqual(doc["sections"][10]["id"], "history")
         self.assertEqual(doc["stats"]["rules"], 44)
         self.assertEqual(doc["stats"]["devices"], 8)
@@ -94,7 +94,7 @@ class PortalAndManualTests(unittest.TestCase):
                 self.assertEqual(resp.status, 200)
                 self.assertIn("text/html", resp.headers["Content-Type"])
                 body = resp.read().decode("utf-8")
-                self.assertIn("mini 工艺设计手册", body)
+                self.assertIn("mini Process Design Manual", body)
                 self.assertIn("/manual/e2e/ota5_layout.png", body)
                 self.assertIn('href="/PDK.pdf"', body)
 
@@ -173,15 +173,15 @@ class PortalAndManualTests(unittest.TestCase):
                     ["pdftotext", str(out_pdf), "-"], text=True, timeout=30
                 )
                 for needle in (
-                    "mini 工艺设计手册",
+                    "mini Process Design Manual",
                     "M1.ENC.CT",
                     "NTAP_RING",
                     "ota5",
                     "ring5",
-                    "质量保证（QA）与实测结果",
+                    "Quality Assurance (QA) and Measured Results",
                 ):
                     self.assertIn(needle, txt)
-                self.assertNotIn("本机快照已过期", txt)
+                self.assertNotIn("Local Snapshot Stale", txt)
 
     def test_cli_help_includes_new_commands(self):
         for cmd, expected in (
@@ -220,12 +220,11 @@ class PortalAndManualTests(unittest.TestCase):
                 md = manual.render(pdk, spec, texts)
                 self.assertEqual(md, (pdk / "PDK.md").read_text(encoding="utf-8"))
                 self.assertNotIn("。。", md)
-                self.assertIsNone(re.search(r"来源为[A-Za-z0-9]", md))
-                self.assertNotIn("四项反例", md)
+                self.assertNotIn("four negative controls", md.lower())
                 self.assertIn(node, texts["overview"])
                 self.assertIn(f"{supply(spec):g} V", texts["overview"])
                 self.assertIn(f"PO.W = {m['po_w']:g} µm", texts["overview"])
-                self.assertIn(f"制造网格 {m['grid']:g} µm", texts["overview"])
+                self.assertIn(f"manufacturing grid of {m['grid']:g} µm", texts["overview"])
                 if m["po_w"] < 0.15:
                     self.assertIsNone(re.search(r"180\s*nm", md, re.I))
                 if name != "mini":
@@ -238,7 +237,7 @@ class PortalAndManualTests(unittest.TestCase):
 
                 html = portal.render_html(pdk, spec, texts)
                 expected_pkts = len(display.from_spec(spec, name)["entries"])
-                self.assertIn(f"共 {expected_pkts} 个显示包", html)
+                self.assertIn(f"{expected_pkts} display packets", html)
                 default_l = geom.parse_um(manual.default_mos_l(spec))
                 self.assertIn(
                     f'id="mos-l" type="number" step="{m["grid"]:g}" value="{default_l:g}"',
@@ -248,7 +247,7 @@ class PortalAndManualTests(unittest.TestCase):
                 for cname in ("ff", "ss"):
                     cmeta = manual.metadata("corner", spec["corners"][cname], spec, cname)
                     self.assertNotIn("NMOS +0 V", cmeta)
-                    self.assertNotIn("阈值偏移 +0 V", cmeta)
+                    self.assertNotIn("Vth shift +0 V", cmeta)
                     self.assertIn(cmeta, md)
                 # AUDIT-016: query MOM catalog uses dynamic mom_fw and includes nlayer
                 from sdk import query as qmod
@@ -263,8 +262,8 @@ class PortalAndManualTests(unittest.TestCase):
                     self.assertIn(f"(l-{m['mom_fw']:g})", cvals["formula"])
                     self.assertEqual(cvals["spice"].get("nlayer"), "nlayer")
                 # E2E doc alignment: ring5 uses NTAP/PTAP tap strips (no 4-sided guardring)
-                self.assertNotIn("双极性闭合标准 M1 保护环", md)
-                self.assertIn("上下实体 NTAP/PTAP 衬底接触条", md)
+                self.assertNotIn("four-sided guardring for ring5", md.lower())
+                self.assertIn("top NTAP / bottom PTAP physical substrate tap rails", md)
 
     def test_manual_audit_regression_guards(self):
         mock28 = cli.PDKS / "mock28"
@@ -310,15 +309,15 @@ class PortalAndManualTests(unittest.TestCase):
             # 2. Non-mini PDK mentioning mini in authored passage fails audit
             us = base / "manual/usage.md"
             orig_us = us.read_text(encoding="utf-8")
-            us.write_text(orig_us + "\n参考 mini 示例。\n", encoding="utf-8")
+            us.write_text(orig_us + "\nSee mini example.\n", encoding="utf-8")
             errors, _ = manual.audit(base / "manual", spec28)
             self.assertTrue(any("mini" in e for e in errors))
             us.write_text(orig_us, encoding="utf-8")
 
             # 3. Double period fails audit
-            ov.write_text(orig_ov + "。。\n", encoding="utf-8")
+            ov.write_text(orig_ov.replace(".", "..", 1), encoding="utf-8")
             errors, _ = manual.audit(base / "manual", spec28)
-            self.assertTrue(any("。。" in e for e in errors))
+            self.assertTrue(any(".." in e for e in errors))
             ov.write_text(orig_ov, encoding="utf-8")
 
             # 4. Stale V3 square size fails audit
@@ -347,10 +346,10 @@ class PortalAndManualTests(unittest.TestCase):
             self.assertTrue(any("model/mom.md" in e for e in errors))
             mom_md.write_text(orig_mom, encoding="utf-8")
 
-            # 7. Stale 四项反例 fails audit
+            # 7. Stale four-controls claim fails audit
             val_md = base / "manual/validation.md"
             orig_val = val_md.read_text(encoding="utf-8")
-            val_md.write_text(orig_val + "\n四项反例\n", encoding="utf-8")
+            val_md.write_text(orig_val + "\nfour negative controls\n", encoding="utf-8")
             errors, _ = manual.audit(base / "manual", spec28)
             self.assertTrue(any("validation.md" in e for e in errors))
             val_md.write_text(orig_val, encoding="utf-8")
@@ -397,21 +396,21 @@ class PortalAndManualTests(unittest.TestCase):
             for fn in capture.E2E_ASSETS:
                 (e2e / fn).write_bytes(plain)
 
-            # Without verified post metadata: never claim 前后仿
+            # Without verified post metadata: never claim pre- and post-layout
             groups = {g["id"]: g for g in manual.e2e_assets(pdk)}
             for gid in ("ota5t", "ring5"):
                 self.assertFalse(groups[gid]["post_verified"])
                 wf_cap = groups[gid]["images"][-1]["caption"]
-                self.assertNotIn("前后仿", wf_cap)
-                self.assertIn("前仿", wf_cap)
+                self.assertNotIn("pre- and post-layout", wf_cap)
+                self.assertIn("pre-layout", wf_cap)
 
-            # Explicit pre_only metadata: still never claim 前后仿
+            # Explicit pre_only metadata: still never claim pre- and post-layout
             pre_only = make_png_with_text({"opdk_sim": "pre_only"})
             (e2e / "ota5_waveforms.png").write_bytes(pre_only)
             groups = {g["id"]: g for g in manual.e2e_assets(pdk)}
             self.assertFalse(groups["ota5t"]["post_verified"])
 
-            # Verified pre+post metadata on both ota5 and ring5: enables 前后仿
+            # Verified pre+post metadata on both ota5 and ring5: enables pre- and post-layout
             pre_post = make_png_with_text({"opdk_sim": "pre+post"})
             (e2e / "ota5_waveforms.png").write_bytes(pre_post)
             (e2e / "ring5_waveforms.png").write_bytes(pre_post)
@@ -419,8 +418,8 @@ class PortalAndManualTests(unittest.TestCase):
             for gid in ("ota5t", "ring5"):
                 self.assertTrue(groups[gid]["post_verified"])
                 wf_cap = groups[gid]["images"][-1]["caption"]
-                self.assertIn("前后仿", wf_cap)
-                self.assertIn("前后仿", groups[gid]["description"])
+                self.assertIn("pre- and post-layout", wf_cap)
+                self.assertIn("pre- and post-layout", groups[gid]["description"])
 
     def test_portal_display_packet_count_dynamic(self):
         # Trim M3/V2/M4/V3 from a copy of mini spec -> packet count should drop dynamically from 27 to 19
@@ -451,8 +450,8 @@ class PortalAndManualTests(unittest.TestCase):
         self.assertIn("M1 (V)", svgs["technology.svg"])
         self.assertIn("M2 (H)", svgs["technology.svg"])
         html = portal.render_html(self.mini, spec, texts)
-        self.assertIn(f"共 {expected_pkts} 个显示包", html)
-        self.assertNotIn("共 27 个显示包", html)
+        self.assertIn(f"Display Packet Legend ({expected_pkts} display packets", html)
+        self.assertNotIn("Display Packet Legend (27 display packets", html)
 
     def test_qa_chapter_and_svgs_all_pdks_and_fail_closed(self):
         expected_svgs = [fn for _, fn, _, _ in manual.QA_VISUALS]
@@ -474,10 +473,10 @@ class PortalAndManualTests(unittest.TestCase):
                 self.assertGreater(qa_data["total_cases"], 400)
                 md = manual.render(pdk, spec, texts)
                 html = portal.render_html(pdk, spec, texts)
-                self.assertIn("## 10. 质量保证（QA）与实测结果", md)
-                self.assertIn("### QA 验证体系与分域汇总", md)
-                self.assertIn("### QA 分域验证图解", md)
-                self.assertIn("### 端到端电路量化验收结果", md)
+                self.assertIn("## 10. Quality Assurance (QA) and Measured Results", md)
+                self.assertIn("### QA Verification Architecture and Domain Summary", md)
+                self.assertIn("### QA Domain Verification Diagrams", md)
+                self.assertIn("### End-to-End Circuit Quantitative Results", md)
                 for fn in expected_svgs:
                     rel = f"manual/qa/{fn}"
                     svg_path = pdk / rel
@@ -496,12 +495,12 @@ class PortalAndManualTests(unittest.TestCase):
                     self.assertEqual(qa_data["ota5"]["lvs"], "CORRECT")
                     self.assertEqual(qa_data["ota5"]["controls_passed"], 5)
                     ota_svg = (pdk / "manual/qa/e2e_ota5.svg").read_text(encoding="utf-8")
-                    for needle in ("44/44 零违规", "CORRECT", tot_ff, inp_ff, "PASS · small_r"):
+                    for needle in ("44/44 Clean", "CORRECT", tot_ff, inp_ff, "PASS · small_r"):
                         self.assertIn(needle, ota_svg)
                     for needle in (f"{tot_ff} fF", tt_gain, "44/44", "CORRECT"):
                         self.assertIn(needle, md)
                         self.assertIn(needle, html)
-                    self.assertIn("44/44 零违规", md)
+                    self.assertIn("44/44 clean", md)
 
         # Fail-closed check: missing or corrupted manual/qa/*.svg fails manual.audit() and health.static()
         with tempfile.TemporaryDirectory() as tmp:
