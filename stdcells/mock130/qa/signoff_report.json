@@ -1,0 +1,5282 @@
+{
+  "tech": "mock130",
+  "lib_tag": "mock130_bwp12t",
+  "arch": {
+    "tech_name": "mock130",
+    "num_tracks": 12,
+    "tap_mode": "tapless",
+    "bwp": true,
+    "grid": 0.005,
+    "track_pitch_y": 0.5,
+    "cpp": 0.57,
+    "half_cpp": 0.285,
+    "cell_height": 6.0,
+    "rail_width": 0.55,
+    "rail_half": 0.275,
+    "tap_od_half": 0.14,
+    "tap_imp_half": 0.28,
+    "tapcell_sites": 3,
+    "y_n_bot": 0.25,
+    "y_n_top": 2.53,
+    "y_p_bot": 3.13,
+    "y_p_top": 5.75,
+    "w_n_max": 2.28,
+    "w_p_max": 2.62,
+    "min_wf": 0.28,
+    "std_wn": 1.255,
+    "std_wp": 2.225,
+    "y_imp_mid": 2.83,
+    "y_nw_bot": 2.83,
+    "y_nw_top": 6.3,
+    "nw_overhang_x": 0.155,
+    "m1_tracks_y": [
+      0.75,
+      1.25,
+      1.75,
+      2.25,
+      2.75,
+      3.25,
+      3.75,
+      4.25,
+      4.75,
+      5.25
+    ],
+    "poly_ct_track_idx": 4,
+    "m1_pad_w": 0.26,
+    "po_pad_w": 0.28,
+    "v1_m1_pad_w": 0.3,
+    "v1_m2_pad_w": 0.3,
+    "od_endcap_from_ct": 0.14,
+    "od_min_x": 0.145,
+    "l_min": 0.13,
+    "scale_vs_40": 3.25
+  },
+  "total_cells": 54,
+  "all_cells_passed": true,
+  "abutment_array_drc": {
+    "passed": true,
+    "total_violations": 0,
+    "rules_checked": 44,
+    "violating_rules": {},
+    "work_dir": "ABUT_ARRAY_drc",
+    "error": ""
+  },
+  "outputs": {
+    "library_gds": "mock130_bwp12t.gds",
+    "tech_lef": "mock130_bwp12t_tech.lef",
+    "library_lef": "mock130_bwp12t.lef",
+    "library_cdl": "mock130_bwp12t.cdl",
+    "library_verilog": "mock130_bwp12t.v",
+    "icc2_tf": "mock130_bwp12t.tf",
+    "starrc_itf": "mock130_bwp12t.itf",
+    "starrc_layermap": "mock130_bwp12t.layermap",
+    "gds_layer_map": "mock130_bwp12t_gds.map"
+  },
+  "elapsed_s": 167.78,
+  "cells": [
+    {
+      "cell_name": "FILL1",
+      "cell_kind": "filler",
+      "sites": 1,
+      "width_um": 0.57,
+      "height_um": 6.0,
+      "area_um2": 3.42,
+      "num_fingers": 0,
+      "aligned_gates": 0,
+      "diffusion_breaks": 0,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=0\n  P: \n  N: ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": null,
+      "xrc": null,
+      "sim": null,
+      "pin_escape": null,
+      "gds_path": "FILL1.gds",
+      "png_path": "",
+      "elapsed_s": 2.5,
+      "all_passed": true
+    },
+    {
+      "cell_name": "FILL2",
+      "cell_kind": "filler",
+      "sites": 2,
+      "width_um": 1.14,
+      "height_um": 6.0,
+      "area_um2": 6.84,
+      "num_fingers": 0,
+      "aligned_gates": 0,
+      "diffusion_breaks": 0,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=1\n  P:   <BRK>  \n  N:   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": null,
+      "xrc": null,
+      "sim": null,
+      "pin_escape": null,
+      "gds_path": "FILL2.gds",
+      "png_path": "",
+      "elapsed_s": 2.24,
+      "all_passed": true
+    },
+    {
+      "cell_name": "FILL4",
+      "cell_kind": "filler",
+      "sites": 4,
+      "width_um": 2.28,
+      "height_um": 6.0,
+      "area_um2": 13.68,
+      "num_fingers": 0,
+      "aligned_gates": 0,
+      "diffusion_breaks": 0,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=3\n  P:   <BRK>   |   <BRK>   |   <BRK>  \n  N:   <BRK>   |   <BRK>   |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": null,
+      "xrc": null,
+      "sim": null,
+      "pin_escape": null,
+      "gds_path": "FILL4.gds",
+      "png_path": "",
+      "elapsed_s": 2.28,
+      "all_passed": true
+    },
+    {
+      "cell_name": "FILL8",
+      "cell_kind": "filler",
+      "sites": 8,
+      "width_um": 4.56,
+      "height_um": 6.0,
+      "area_um2": 27.36,
+      "num_fingers": 0,
+      "aligned_gates": 0,
+      "diffusion_breaks": 0,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=7\n  P:   <BRK>   |   <BRK>   |   <BRK>   |   <BRK>   |   <BRK>   |   <BRK>   |   <BRK>  \n  N:   <BRK>   |   <BRK>   |   <BRK>   |   <BRK>   |   <BRK>   |   <BRK>   |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": null,
+      "xrc": null,
+      "sim": null,
+      "pin_escape": null,
+      "gds_path": "FILL8.gds",
+      "png_path": "",
+      "elapsed_s": 2.42,
+      "all_passed": true
+    },
+    {
+      "cell_name": "TAPCELL",
+      "cell_kind": "tapcell",
+      "sites": 3,
+      "width_um": 1.71,
+      "height_um": 6.0,
+      "area_um2": 10.26,
+      "num_fingers": 0,
+      "aligned_gates": 0,
+      "diffusion_breaks": 0,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=2\n  P:   <BRK>   |   <BRK>  \n  N:   <BRK>   |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": null,
+      "xrc": null,
+      "sim": null,
+      "pin_escape": null,
+      "gds_path": "TAPCELL.gds",
+      "png_path": "",
+      "elapsed_s": 2.23,
+      "all_passed": true
+    },
+    {
+      "cell_name": "TIEH",
+      "cell_kind": "logic",
+      "sites": 3,
+      "width_um": 1.71,
+      "height_um": 6.0,
+      "area_um2": 10.26,
+      "num_fingers": 2,
+      "aligned_gates": 1,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=2\n  P: VDD-[net_g]-Z |   <BRK>  \n  N: VSS-[net_g]-net_g |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 4.4937,
+        "res_ohm": 18.8553,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 1,
+        "vectors_total": 1,
+        "tplh_ps": null,
+        "tphl_ps": null,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 1,
+        "escaped_ports": 1,
+        "m2_only_ports": 1,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "TIEH_pin_escape.gds",
+        "port_escapes": {
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "TIEH.gds",
+      "png_path": "",
+      "elapsed_s": 21.44,
+      "all_passed": true
+    },
+    {
+      "cell_name": "TIEL",
+      "cell_kind": "logic",
+      "sites": 3,
+      "width_um": 1.71,
+      "height_um": 6.0,
+      "area_um2": 10.26,
+      "num_fingers": 2,
+      "aligned_gates": 1,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=2\n  P: VDD-[net_g]-net_g |   <BRK>  \n  N: VSS-[net_g]-ZN |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 4.4937,
+        "res_ohm": 18.8553,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 1,
+        "vectors_total": 1,
+        "tplh_ps": null,
+        "tphl_ps": null,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 1,
+        "escaped_ports": 1,
+        "m2_only_ports": 1,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "TIEL_pin_escape.gds",
+        "port_escapes": {
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "TIEL.gds",
+      "png_path": "",
+      "elapsed_s": 19.78,
+      "all_passed": true
+    },
+    {
+      "cell_name": "INVD1",
+      "cell_kind": "logic",
+      "sites": 3,
+      "width_um": 1.71,
+      "height_um": 6.0,
+      "area_um2": 10.26,
+      "num_fingers": 2,
+      "aligned_gates": 1,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=2\n  P: VDD-[I]-ZN |   <BRK>  \n  N: VSS-[I]-ZN |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 4.836,
+        "res_ohm": 32.3235,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 2,
+        "vectors_total": 2,
+        "tplh_ps": 58.34,
+        "tphl_ps": 37.9,
+        "skew": 1.54,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 2,
+        "escaped_ports": 2,
+        "m2_only_ports": 2,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "INVD1_pin_escape.gds",
+        "port_escapes": {
+          "I": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "INVD1.gds",
+      "png_path": "",
+      "elapsed_s": 21.24,
+      "all_passed": true
+    },
+    {
+      "cell_name": "INVD2",
+      "cell_kind": "logic",
+      "sites": 4,
+      "width_um": 2.28,
+      "height_um": 6.0,
+      "area_um2": 13.68,
+      "num_fingers": 4,
+      "aligned_gates": 2,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=3\n  P: VDD-[I]-ZN | ZN-[I]-VDD |   <BRK>  \n  N: VSS-[I]-ZN | ZN-[I]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 5.5915,
+        "res_ohm": 59.653,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 2,
+        "vectors_total": 2,
+        "tplh_ps": 42.35,
+        "tphl_ps": 27.77,
+        "skew": 1.53,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 2,
+        "escaped_ports": 2,
+        "m2_only_ports": 2,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "INVD2_pin_escape.gds",
+        "port_escapes": {
+          "I": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 5,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "INVD2.gds",
+      "png_path": "",
+      "elapsed_s": 20.39,
+      "all_passed": true
+    },
+    {
+      "cell_name": "INVD4",
+      "cell_kind": "logic",
+      "sites": 6,
+      "width_um": 3.42,
+      "height_um": 6.0,
+      "area_um2": 20.52,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=5\n  P: VDD-[I]-ZN | ZN-[I]-VDD | VDD-[I]-ZN | ZN-[I]-VDD |   <BRK>  \n  N: VSS-[I]-ZN | ZN-[I]-VSS | VSS-[I]-ZN | ZN-[I]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.9918,
+        "res_ohm": 96.8994,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 2,
+        "vectors_total": 2,
+        "tplh_ps": 33.84,
+        "tphl_ps": 21.53,
+        "skew": 1.57,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 2,
+        "escaped_ports": 2,
+        "m2_only_ports": 2,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "INVD4_pin_escape.gds",
+        "port_escapes": {
+          "I": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 5,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "INVD4.gds",
+      "png_path": "",
+      "elapsed_s": 20.06,
+      "all_passed": true
+    },
+    {
+      "cell_name": "INVD8",
+      "cell_kind": "logic",
+      "sites": 10,
+      "width_um": 5.7,
+      "height_um": 6.0,
+      "area_um2": 34.2,
+      "num_fingers": 16,
+      "aligned_gates": 8,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=9\n  P: VDD-[I]-ZN | ZN-[I]-VDD | VDD-[I]-ZN | ZN-[I]-VDD | VDD-[I]-ZN | ZN-[I]-VDD | VDD-[I]-ZN | ZN-[I]-VDD |   <BRK>  \n  N: VSS-[I]-ZN | ZN-[I]-VSS | VSS-[I]-ZN | ZN-[I]-VSS | VSS-[I]-ZN | ZN-[I]-VSS | VSS-[I]-ZN | ZN-[I]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 9.7931,
+        "res_ohm": 173.1571,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 2,
+        "vectors_total": 2,
+        "tplh_ps": 29.51,
+        "tphl_ps": 18.66,
+        "skew": 1.58,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 2,
+        "escaped_ports": 2,
+        "m2_only_ports": 2,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "INVD8_pin_escape.gds",
+        "port_escapes": {
+          "I": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 5,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "INVD8.gds",
+      "png_path": "",
+      "elapsed_s": 21.2,
+      "all_passed": true
+    },
+    {
+      "cell_name": "BUFFD1",
+      "cell_kind": "logic",
+      "sites": 4,
+      "width_um": 2.28,
+      "height_um": 6.0,
+      "area_um2": 13.68,
+      "num_fingers": 4,
+      "aligned_gates": 2,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=3\n  P: n1-[I]-VDD | VDD-[n1]-Z |   <BRK>  \n  N: n1-[I]-VSS | VSS-[n1]-Z |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.1238,
+        "res_ohm": 76.4436,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 2,
+        "vectors_total": 2,
+        "tplh_ps": 78.66,
+        "tphl_ps": 77.76,
+        "skew": 1.01,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 2,
+        "escaped_ports": 2,
+        "m2_only_ports": 2,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "BUFFD1_pin_escape.gds",
+        "port_escapes": {
+          "I": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 4,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 4,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "BUFFD1.gds",
+      "png_path": "",
+      "elapsed_s": 20.96,
+      "all_passed": true
+    },
+    {
+      "cell_name": "BUFFD2",
+      "cell_kind": "logic",
+      "sites": 5,
+      "width_um": 2.85,
+      "height_um": 6.0,
+      "area_um2": 17.1,
+      "num_fingers": 6,
+      "aligned_gates": 3,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=4\n  P: n1-[I]-VDD | VDD-[n1]-Z | Z-[n1]-VDD |   <BRK>  \n  N: n1-[I]-VSS | VSS-[n1]-Z | Z-[n1]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.7293,
+        "res_ohm": 93.1725,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 2,
+        "vectors_total": 2,
+        "tplh_ps": 62.81,
+        "tphl_ps": 70.48,
+        "skew": 0.89,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 2,
+        "escaped_ports": 2,
+        "m2_only_ports": 2,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "BUFFD2_pin_escape.gds",
+        "port_escapes": {
+          "I": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 4,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 4,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "BUFFD2.gds",
+      "png_path": "",
+      "elapsed_s": 20.81,
+      "all_passed": true
+    },
+    {
+      "cell_name": "BUFFD4",
+      "cell_kind": "logic",
+      "sites": 8,
+      "width_um": 4.56,
+      "height_um": 6.0,
+      "area_um2": 27.36,
+      "num_fingers": 12,
+      "aligned_gates": 6,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=7\n  P: VDD-[I]-n1 | n1-[I]-VDD | VDD-[n1]-Z | Z-[n1]-VDD | VDD-[n1]-Z | Z-[n1]-VDD |   <BRK>  \n  N: VSS-[I]-n1 | n1-[I]-VSS | VSS-[n1]-Z | Z-[n1]-VSS | VSS-[n1]-Z | Z-[n1]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 8.7156,
+        "res_ohm": 141.4473,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 2,
+        "vectors_total": 2,
+        "tplh_ps": 54.3,
+        "tphl_ps": 64.02,
+        "skew": 0.85,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 2,
+        "escaped_ports": 2,
+        "m2_only_ports": 2,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "BUFFD4_pin_escape.gds",
+        "port_escapes": {
+          "I": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 5,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 6,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 6,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "BUFFD4.gds",
+      "png_path": "",
+      "elapsed_s": 19.45,
+      "all_passed": true
+    },
+    {
+      "cell_name": "BUFFD8",
+      "cell_kind": "logic",
+      "sites": 12,
+      "width_um": 6.84,
+      "height_um": 6.0,
+      "area_um2": 41.04,
+      "num_fingers": 20,
+      "aligned_gates": 10,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=11\n  P: VDD-[I]-n1 | n1-[I]-VDD | VDD-[n1]-Z | Z-[n1]-VDD | VDD-[n1]-Z | Z-[n1]-VDD | VDD-[n1]-Z | Z-[n1]-VDD | VDD-[n1]-Z | Z-[n1]-VDD |   <BRK>  \n  N: VSS-[I]-n1 | n1-[I]-VSS | VSS-[n1]-Z | Z-[n1]-VSS | VSS-[n1]-Z | Z-[n1]-VSS | VSS-[n1]-Z | Z-[n1]-VSS | VSS-[n1]-Z | Z-[n1]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 11.5169,
+        "res_ohm": 217.7051,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 2,
+        "vectors_total": 2,
+        "tplh_ps": 63.71,
+        "tphl_ps": 81.31,
+        "skew": 0.78,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 2,
+        "escaped_ports": 2,
+        "m2_only_ports": 2,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "BUFFD8_pin_escape.gds",
+        "port_escapes": {
+          "I": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 5,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 6,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 6,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "BUFFD8.gds",
+      "png_path": "",
+      "elapsed_s": 19.56,
+      "all_passed": true
+    },
+    {
+      "cell_name": "CKBD2",
+      "cell_kind": "logic",
+      "sites": 5,
+      "width_um": 2.85,
+      "height_um": 6.0,
+      "area_um2": 17.1,
+      "num_fingers": 6,
+      "aligned_gates": 3,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=4\n  P: n1-[I]-VDD | VDD-[n1]-Z | Z-[n1]-VDD |   <BRK>  \n  N: n1-[I]-VSS | VSS-[n1]-Z | Z-[n1]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.7293,
+        "res_ohm": 93.1725,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 2,
+        "vectors_total": 2,
+        "tplh_ps": 62.81,
+        "tphl_ps": 70.48,
+        "skew": 0.89,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 2,
+        "escaped_ports": 2,
+        "m2_only_ports": 2,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "CKBD2_pin_escape.gds",
+        "port_escapes": {
+          "I": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 4,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 4,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "CKBD2.gds",
+      "png_path": "",
+      "elapsed_s": 19.62,
+      "all_passed": true
+    },
+    {
+      "cell_name": "CKBD4",
+      "cell_kind": "logic",
+      "sites": 8,
+      "width_um": 4.56,
+      "height_um": 6.0,
+      "area_um2": 27.36,
+      "num_fingers": 12,
+      "aligned_gates": 6,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=7\n  P: VDD-[I]-n1 | n1-[I]-VDD | VDD-[n1]-Z | Z-[n1]-VDD | VDD-[n1]-Z | Z-[n1]-VDD |   <BRK>  \n  N: VSS-[I]-n1 | n1-[I]-VSS | VSS-[n1]-Z | Z-[n1]-VSS | VSS-[n1]-Z | Z-[n1]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 8.7156,
+        "res_ohm": 141.4473,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 2,
+        "vectors_total": 2,
+        "tplh_ps": 54.3,
+        "tphl_ps": 64.02,
+        "skew": 0.85,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 2,
+        "escaped_ports": 2,
+        "m2_only_ports": 2,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "CKBD4_pin_escape.gds",
+        "port_escapes": {
+          "I": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 5,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 6,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 6,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "CKBD4.gds",
+      "png_path": "",
+      "elapsed_s": 19.72,
+      "all_passed": true
+    },
+    {
+      "cell_name": "DLY1D1",
+      "cell_kind": "logic",
+      "sites": 7,
+      "width_um": 3.99,
+      "height_um": 6.0,
+      "area_um2": 23.94,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 2,
+      "used_m2": true,
+      "v1_count": 3,
+      "m2_nodes": 14,
+      "repair_steps": [
+        "M1 congestion on ['I', 'Z', 'n1', 'n2'] -> enable minimal M2 fallback: OK (vias=3)"
+      ],
+      "placement_plan": "Slots=6\n  P: n1-[I]-VDD | VDD-[n1]-n2 |   <BRK>   | Z-[n3]-VDD | VDD-[n2]-n3 |   <BRK>  \n  N: n1-[I]-VSS | VSS-[n1]-n2 |   <BRK>   | Z-[n3]-VSS | VSS-[n2]-n3 |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 9.2848,
+        "res_ohm": 161.9903,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 2,
+        "vectors_total": 2,
+        "tplh_ps": 161.06,
+        "tphl_ps": 168.3,
+        "skew": 0.96,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 2,
+        "escaped_ports": 2,
+        "m2_only_ports": 2,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "DLY1D1_pin_escape.gds",
+        "port_escapes": {
+          "I": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 6,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 4,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "DLY1D1.gds",
+      "png_path": "",
+      "elapsed_s": 19.6,
+      "all_passed": true
+    },
+    {
+      "cell_name": "ND2D1",
+      "cell_kind": "logic",
+      "sites": 4,
+      "width_um": 2.28,
+      "height_um": 6.0,
+      "area_um2": 13.68,
+      "num_fingers": 4,
+      "aligned_gates": 2,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=3\n  P: VDD-[A2]-ZN | ZN-[A1]-VDD |   <BRK>  \n  N: VSS-[A2]-nn1 | nn1-[A1]-ZN |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 5.3727,
+        "res_ohm": 46.2953,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": null,
+        "tphl_ps": 52.46,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "ND2D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "ND2D1.gds",
+      "png_path": "",
+      "elapsed_s": 19.95,
+      "all_passed": true
+    },
+    {
+      "cell_name": "ND2D2",
+      "cell_kind": "logic",
+      "sites": 6,
+      "width_um": 3.42,
+      "height_um": 6.0,
+      "area_um2": 20.52,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=5\n  P: VDD-[A2]-ZN | ZN-[A2]-VDD | VDD-[A1]-ZN | ZN-[A1]-VDD |   <BRK>  \n  N: nn1-[A2]-VSS | VSS-[A2]-nn1 | nn1-[A1]-ZN | ZN-[A1]-nn1 |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 7.1301,
+        "res_ohm": 98.9074,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": null,
+        "tphl_ps": 40.21,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "ND2D2_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "ND2D2.gds",
+      "png_path": "",
+      "elapsed_s": 20.82,
+      "all_passed": true
+    },
+    {
+      "cell_name": "ND3D1",
+      "cell_kind": "logic",
+      "sites": 5,
+      "width_um": 2.85,
+      "height_um": 6.0,
+      "area_um2": 17.1,
+      "num_fingers": 6,
+      "aligned_gates": 3,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=4\n  P: VDD-[A3]-ZN | ZN-[A2]-VDD | VDD-[A1]-ZN |   <BRK>  \n  N: VSS-[A3]-nn1 | nn1-[A2]-nn2 | nn2-[A1]-ZN |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 5.8916,
+        "res_ohm": 52.5461,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 8,
+        "vectors_total": 8,
+        "tplh_ps": null,
+        "tphl_ps": 71.02,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 4,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "ND3D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A3": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "ND3D1.gds",
+      "png_path": "",
+      "elapsed_s": 20.7,
+      "all_passed": true
+    },
+    {
+      "cell_name": "ND4D1",
+      "cell_kind": "logic",
+      "sites": 6,
+      "width_um": 3.42,
+      "height_um": 6.0,
+      "area_um2": 20.52,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=5\n  P: VDD-[A4]-ZN | ZN-[A3]-VDD | VDD-[A2]-ZN | ZN-[A1]-VDD |   <BRK>  \n  N: VSS-[A4]-nn1 | nn1-[A3]-nn2 | nn2-[A2]-nn3 | nn3-[A1]-ZN |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.4283,
+        "res_ohm": 63.8167,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 16,
+        "vectors_total": 16,
+        "tplh_ps": null,
+        "tphl_ps": 92.16,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 5,
+        "escaped_ports": 5,
+        "m2_only_ports": 5,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "ND4D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 7,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "A3": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A4": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "ND4D1.gds",
+      "png_path": "",
+      "elapsed_s": 20.67,
+      "all_passed": true
+    },
+    {
+      "cell_name": "NR2D1",
+      "cell_kind": "logic",
+      "sites": 4,
+      "width_um": 2.28,
+      "height_um": 6.0,
+      "area_um2": 13.68,
+      "num_fingers": 4,
+      "aligned_gates": 2,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=3\n  P: VDD-[A2]-np1 | np1-[A1]-ZN |   <BRK>  \n  N: VSS-[A2]-ZN | ZN-[A1]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 5.3727,
+        "res_ohm": 41.8813,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": null,
+        "tphl_ps": 43.88,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "NR2D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 4,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 4,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "NR2D1.gds",
+      "png_path": "",
+      "elapsed_s": 18.98,
+      "all_passed": true
+    },
+    {
+      "cell_name": "NR2D2",
+      "cell_kind": "logic",
+      "sites": 6,
+      "width_um": 3.42,
+      "height_um": 6.0,
+      "area_um2": 20.52,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=5\n  P: np1-[A2]-VDD | VDD-[A2]-np1 | np1-[A1]-ZN | ZN-[A1]-np1 |   <BRK>  \n  N: VSS-[A2]-ZN | ZN-[A2]-VSS | VSS-[A1]-ZN | ZN-[A1]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 7.2805,
+        "res_ohm": 95.5213,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": null,
+        "tphl_ps": 35.24,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "NR2D2_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "NR2D2.gds",
+      "png_path": "",
+      "elapsed_s": 18.84,
+      "all_passed": true
+    },
+    {
+      "cell_name": "NR3D1",
+      "cell_kind": "logic",
+      "sites": 5,
+      "width_um": 2.85,
+      "height_um": 6.0,
+      "area_um2": 17.1,
+      "num_fingers": 6,
+      "aligned_gates": 3,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=4\n  P: VDD-[A3]-np1 | np1-[A2]-np2 | np2-[A1]-ZN |   <BRK>  \n  N: VSS-[A3]-ZN | ZN-[A2]-VSS | VSS-[A1]-ZN |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 5.742,
+        "res_ohm": 42.3479,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 8,
+        "vectors_total": 8,
+        "tplh_ps": null,
+        "tphl_ps": 48.18,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 4,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "NR3D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A3": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 7,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "NR3D1.gds",
+      "png_path": "",
+      "elapsed_s": 20.34,
+      "all_passed": true
+    },
+    {
+      "cell_name": "NR4D1",
+      "cell_kind": "logic",
+      "sites": 6,
+      "width_um": 3.42,
+      "height_um": 6.0,
+      "area_um2": 20.52,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=5\n  P: VDD-[A4]-np1 | np1-[A3]-np2 | np2-[A2]-np3 | np3-[A1]-ZN |   <BRK>  \n  N: VSS-[A4]-ZN | ZN-[A3]-VSS | VSS-[A2]-ZN | ZN-[A1]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.2791,
+        "res_ohm": 51.5554,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 16,
+        "vectors_total": 16,
+        "tplh_ps": null,
+        "tphl_ps": 51.46,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 5,
+        "escaped_ports": 5,
+        "m2_only_ports": 5,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "NR4D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 7,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "A3": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A4": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 9,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 9,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "NR4D1.gds",
+      "png_path": "",
+      "elapsed_s": 20.63,
+      "all_passed": true
+    },
+    {
+      "cell_name": "AN2D1",
+      "cell_kind": "logic",
+      "sites": 5,
+      "width_um": 2.85,
+      "height_um": 6.0,
+      "area_um2": 17.1,
+      "num_fingers": 6,
+      "aligned_gates": 3,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=4\n  P: VDD-[A1]-n_int | n_int-[A2]-VDD | VDD-[n_int]-Z |   <BRK>  \n  N: n_int-[A1]-nn1 | nn1-[A2]-VSS | VSS-[n_int]-Z |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.5864,
+        "res_ohm": 85.8079,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": 91.57,
+        "tphl_ps": null,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "AN2D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 6,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 6,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "AN2D1.gds",
+      "png_path": "",
+      "elapsed_s": 19.31,
+      "all_passed": true
+    },
+    {
+      "cell_name": "AN2D2",
+      "cell_kind": "logic",
+      "sites": 7,
+      "width_um": 3.99,
+      "height_um": 6.0,
+      "area_um2": 23.94,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 2,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=6\n  P: VDD-[A2]-n_int | n_int-[A1]-VDD |   <BRK>   | VDD-[n_int]-Z | Z-[n_int]-VDD |   <BRK>  \n  N: VSS-[A2]-nn1 | nn1-[A1]-n_int |   <BRK>   | VSS-[n_int]-Z | Z-[n_int]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 7.7571,
+        "res_ohm": 115.3598,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": 82.33,
+        "tphl_ps": null,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "AN2D2_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 8,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 8,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "AN2D2.gds",
+      "png_path": "",
+      "elapsed_s": 20.56,
+      "all_passed": true
+    },
+    {
+      "cell_name": "AN3D1",
+      "cell_kind": "logic",
+      "sites": 7,
+      "width_um": 3.99,
+      "height_um": 6.0,
+      "area_um2": 23.94,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 2,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=6\n  P: VDD-[A3]-n_int | n_int-[A2]-VDD | VDD-[A1]-n_int |   <BRK>   | Z-[n_int]-VDD |   <BRK>  \n  N: VSS-[A3]-nn1 | nn1-[A2]-nn2 | nn2-[A1]-n_int |   <BRK>   | Z-[n_int]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 7.6903,
+        "res_ohm": 112.4018,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 8,
+        "vectors_total": 8,
+        "tplh_ps": 116.71,
+        "tphl_ps": null,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 4,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "AN3D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A3": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 8,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 8,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "AN3D1.gds",
+      "png_path": "",
+      "elapsed_s": 19.06,
+      "all_passed": true
+    },
+    {
+      "cell_name": "AN4D1",
+      "cell_kind": "logic",
+      "sites": 8,
+      "width_um": 4.56,
+      "height_um": 6.0,
+      "area_um2": 27.36,
+      "num_fingers": 10,
+      "aligned_gates": 5,
+      "diffusion_breaks": 2,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=7\n  P: VDD-[A4]-n_int | n_int-[A3]-VDD | VDD-[A2]-n_int | n_int-[A1]-VDD |   <BRK>   | VDD-[n_int]-Z |   <BRK>  \n  N: VSS-[A4]-nn1 | nn1-[A3]-nn2 | nn2-[A2]-nn3 | nn3-[A1]-n_int |   <BRK>   | VSS-[n_int]-Z |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 8.0572,
+        "res_ohm": 110.0473,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 16,
+        "vectors_total": 16,
+        "tplh_ps": 146.21,
+        "tphl_ps": null,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 5,
+        "escaped_ports": 5,
+        "m2_only_ports": 5,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "AN4D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 7,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "A3": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A4": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 12,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 12,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "AN4D1.gds",
+      "png_path": "",
+      "elapsed_s": 20.58,
+      "all_passed": true
+    },
+    {
+      "cell_name": "OR2D1",
+      "cell_kind": "logic",
+      "sites": 5,
+      "width_um": 2.85,
+      "height_um": 6.0,
+      "area_um2": 17.1,
+      "num_fingers": 6,
+      "aligned_gates": 3,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=4\n  P: n_int-[A1]-np1 | np1-[A2]-VDD | VDD-[n_int]-Z |   <BRK>  \n  N: VSS-[A1]-n_int | n_int-[A2]-VSS | VSS-[n_int]-Z |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.6614,
+        "res_ohm": 80.269,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": 91.54,
+        "tphl_ps": null,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "OR2D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 6,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 6,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "OR2D1.gds",
+      "png_path": "",
+      "elapsed_s": 20.29,
+      "all_passed": true
+    },
+    {
+      "cell_name": "OR2D2",
+      "cell_kind": "logic",
+      "sites": 7,
+      "width_um": 3.99,
+      "height_um": 6.0,
+      "area_um2": 23.94,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 2,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=6\n  P: VDD-[A2]-np1 | np1-[A1]-n_int |   <BRK>   | VDD-[n_int]-Z | Z-[n_int]-VDD |   <BRK>  \n  N: VSS-[A2]-n_int | n_int-[A1]-VSS |   <BRK>   | VSS-[n_int]-Z | Z-[n_int]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 7.6821,
+        "res_ohm": 107.1053,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": 78.47,
+        "tphl_ps": null,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "OR2D2_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 8,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 8,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "OR2D2.gds",
+      "png_path": "",
+      "elapsed_s": 19.73,
+      "all_passed": true
+    },
+    {
+      "cell_name": "OR3D1",
+      "cell_kind": "logic",
+      "sites": 7,
+      "width_um": 3.99,
+      "height_um": 6.0,
+      "area_um2": 23.94,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 2,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=6\n  P: VDD-[A3]-np1 | np1-[A2]-np2 | np2-[A1]-n_int |   <BRK>   | Z-[n_int]-VDD |   <BRK>  \n  N: VSS-[A3]-n_int | n_int-[A2]-VSS | VSS-[A1]-n_int |   <BRK>   | Z-[n_int]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 7.7653,
+        "res_ohm": 110.1351,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 8,
+        "vectors_total": 8,
+        "tplh_ps": 99.22,
+        "tphl_ps": null,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 4,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "OR3D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A3": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 8,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 8,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "OR3D1.gds",
+      "png_path": "",
+      "elapsed_s": 18.43,
+      "all_passed": true
+    },
+    {
+      "cell_name": "OR4D1",
+      "cell_kind": "logic",
+      "sites": 8,
+      "width_um": 4.56,
+      "height_um": 6.0,
+      "area_um2": 27.36,
+      "num_fingers": 10,
+      "aligned_gates": 5,
+      "diffusion_breaks": 2,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=7\n  P: VDD-[A4]-np1 | np1-[A3]-np2 | np2-[A2]-np3 | np3-[A1]-n_int |   <BRK>   | VDD-[n_int]-Z |   <BRK>  \n  N: VSS-[A4]-n_int | n_int-[A3]-VSS | VSS-[A2]-n_int | n_int-[A1]-VSS |   <BRK>   | VSS-[n_int]-Z |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 8.1319,
+        "res_ohm": 105.3104,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 16,
+        "vectors_total": 16,
+        "tplh_ps": 103.52,
+        "tphl_ps": null,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 5,
+        "escaped_ports": 5,
+        "m2_only_ports": 5,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "OR4D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 7,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "A3": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A4": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 12,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 12,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "OR4D1.gds",
+      "png_path": "",
+      "elapsed_s": 20.85,
+      "all_passed": true
+    },
+    {
+      "cell_name": "AOI21D1",
+      "cell_kind": "logic",
+      "sites": 5,
+      "width_um": 2.85,
+      "height_um": 6.0,
+      "area_um2": 17.1,
+      "num_fingers": 6,
+      "aligned_gates": 3,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=4\n  P: VDD-[B]-n_p | n_p-[A1]-ZN | ZN-[A2]-n_p |   <BRK>  \n  N: VSS-[B]-ZN | ZN-[A1]-n_a | n_a-[A2]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.4176,
+        "res_ohm": 70.7222,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 8,
+        "vectors_total": 8,
+        "tplh_ps": null,
+        "tphl_ps": 48.47,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 4,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "AOI21D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "B": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 4,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 4,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "AOI21D1.gds",
+      "png_path": "",
+      "elapsed_s": 19.26,
+      "all_passed": true
+    },
+    {
+      "cell_name": "AOI22D1",
+      "cell_kind": "logic",
+      "sites": 6,
+      "width_um": 3.42,
+      "height_um": 6.0,
+      "area_um2": 20.52,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=5\n  P: n_p-[A2]-VDD | VDD-[A1]-n_p | n_p-[B1]-ZN | ZN-[B2]-n_p |   <BRK>  \n  N: VSS-[A2]-n_a | n_a-[A1]-ZN | ZN-[B1]-n_b | n_b-[B2]-VSS |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 7.021,
+        "res_ohm": 82.8592,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 16,
+        "vectors_total": 16,
+        "tplh_ps": null,
+        "tphl_ps": 56.73,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 5,
+        "escaped_ports": 5,
+        "m2_only_ports": 5,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "AOI22D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "B1": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "B2": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 7,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 6,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 6,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "AOI22D1.gds",
+      "png_path": "",
+      "elapsed_s": 20.34,
+      "all_passed": true
+    },
+    {
+      "cell_name": "AOI211D1",
+      "cell_kind": "logic",
+      "sites": 6,
+      "width_um": 3.42,
+      "height_um": 6.0,
+      "area_um2": 20.52,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=5\n  P: VDD-[C]-np1 | np1-[B]-np2 | np2-[A2]-ZN | ZN-[A1]-np2 |   <BRK>  \n  N: VSS-[C]-ZN | ZN-[B]-VSS | VSS-[A2]-n_a | n_a-[A1]-ZN |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.7866,
+        "res_ohm": 69.1162,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 16,
+        "vectors_total": 16,
+        "tplh_ps": null,
+        "tphl_ps": 53.4,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 5,
+        "escaped_ports": 5,
+        "m2_only_ports": 5,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "AOI211D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 7,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "B": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "C": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 9,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 9,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "AOI211D1.gds",
+      "png_path": "",
+      "elapsed_s": 21.82,
+      "all_passed": true
+    },
+    {
+      "cell_name": "OAI21D1",
+      "cell_kind": "logic",
+      "sites": 5,
+      "width_um": 2.85,
+      "height_um": 6.0,
+      "area_um2": 17.1,
+      "num_fingers": 6,
+      "aligned_gates": 3,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=4\n  P: VDD-[B]-ZN | ZN-[A1]-n_p | n_p-[A2]-VDD |   <BRK>  \n  N: VSS-[B]-n_n | n_n-[A1]-ZN | ZN-[A2]-n_n |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.2673,
+        "res_ohm": 68.4696,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 8,
+        "vectors_total": 8,
+        "tplh_ps": null,
+        "tphl_ps": 57.6,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 4,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "OAI21D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "B": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "OAI21D1.gds",
+      "png_path": "",
+      "elapsed_s": 19.98,
+      "all_passed": true
+    },
+    {
+      "cell_name": "OAI22D1",
+      "cell_kind": "logic",
+      "sites": 6,
+      "width_um": 3.42,
+      "height_um": 6.0,
+      "area_um2": 20.52,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=5\n  P: VDD-[B2]-np2 | np2-[B1]-ZN | ZN-[A1]-np1 | np1-[A2]-VDD |   <BRK>  \n  N: n_n-[B2]-VSS | VSS-[B1]-n_n | n_n-[A1]-ZN | ZN-[A2]-n_n |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.796,
+        "res_ohm": 81.7314,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 16,
+        "vectors_total": 16,
+        "tplh_ps": null,
+        "tphl_ps": 66.94,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 5,
+        "escaped_ports": 5,
+        "m2_only_ports": 5,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "OAI22D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 7,
+            "v2_count": 0
+          },
+          "B1": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "B2": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 4,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 4,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "OAI22D1.gds",
+      "png_path": "",
+      "elapsed_s": 21.11,
+      "all_passed": true
+    },
+    {
+      "cell_name": "OAI211D1",
+      "cell_kind": "logic",
+      "sites": 6,
+      "width_um": 3.42,
+      "height_um": 6.0,
+      "area_um2": 20.52,
+      "num_fingers": 8,
+      "aligned_gates": 4,
+      "diffusion_breaks": 1,
+      "used_m2": false,
+      "v1_count": 0,
+      "m2_nodes": 0,
+      "repair_steps": [],
+      "placement_plan": "Slots=5\n  P: VDD-[C]-ZN | ZN-[B]-VDD | VDD-[A2]-np1 | np1-[A1]-ZN |   <BRK>  \n  N: VSS-[C]-nn1 | nn1-[B]-nn2 | nn2-[A2]-ZN | ZN-[A1]-nn2 |   <BRK>  ",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 6.7862,
+        "res_ohm": 72.6476,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 16,
+        "vectors_total": 16,
+        "tplh_ps": null,
+        "tphl_ps": 77.92,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 5,
+        "escaped_ports": 5,
+        "m2_only_ports": 5,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "OAI211D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 7,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "B": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "C": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 2,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 2,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "OAI211D1.gds",
+      "png_path": "",
+      "elapsed_s": 20.89,
+      "all_passed": true
+    },
+    {
+      "cell_name": "XOR2D1",
+      "cell_kind": "logic",
+      "sites": 10,
+      "width_um": 5.7,
+      "height_um": 6.0,
+      "area_um2": 34.2,
+      "num_fingers": 12,
+      "aligned_gates": 6,
+      "diffusion_breaks": 3,
+      "used_m2": true,
+      "v1_count": 12,
+      "m2_nodes": 48,
+      "repair_steps": [
+        "M1 congestion on ['A1', 'A2', 'Z', 'a1n', 'a2b', 'a2n', 'n_x'] -> enable minimal M2 fallback: OK (vias=12)"
+      ],
+      "placement_plan": "Slots=9\n  P: VDD-[A2]-a2n |   <BRK>   | a2b-[a2n]-VDD | VDD-[A1]-a1n |   <BRK>   | a2n-[A1]-n_x | n_x-[a1n]-a2b |   <BRK>   | Z-[n_x]-VDD\n  N: VSS-[A2]-a2n |   <BRK>   | a2b-[a2n]-VSS | VSS-[A1]-a1n |   <BRK>   | a2b-[A1]-n_x | n_x-[a1n]-a2n |   <BRK>   | Z-[n_x]-VSS",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 13.1496,
+        "res_ohm": 282.286,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": 119.06,
+        "tphl_ps": 158.53,
+        "skew": 0.75,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "XOR2D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 5,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 7,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 16,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 16,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "XOR2D1.gds",
+      "png_path": "",
+      "elapsed_s": 21.9,
+      "all_passed": true
+    },
+    {
+      "cell_name": "XOR2D2",
+      "cell_kind": "logic",
+      "sites": 11,
+      "width_um": 6.27,
+      "height_um": 6.0,
+      "area_um2": 37.62,
+      "num_fingers": 14,
+      "aligned_gates": 7,
+      "diffusion_breaks": 3,
+      "used_m2": true,
+      "v1_count": 12,
+      "m2_nodes": 54,
+      "repair_steps": [
+        "M1 congestion on ['A1', 'A2', 'Z', 'a1n', 'a2b', 'a2n', 'n_x'] -> enable minimal M2 fallback: OK (vias=12)"
+      ],
+      "placement_plan": "Slots=10\n  P: VDD-[A2]-a2n |   <BRK>   | a2b-[a2n]-VDD | VDD-[A1]-a1n |   <BRK>   | a2n-[A1]-n_x | n_x-[a1n]-a2b |   <BRK>   | VDD-[n_x]-Z | Z-[n_x]-VDD\n  N: VSS-[A2]-a2n |   <BRK>   | a2b-[a2n]-VSS | VSS-[A1]-a1n |   <BRK>   | a2b-[A1]-n_x | n_x-[a1n]-a2n |   <BRK>   | VSS-[n_x]-Z | Z-[n_x]-VSS",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 13.2264,
+        "res_ohm": 273.2328,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": 113.68,
+        "tphl_ps": 161.95,
+        "skew": 0.7,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 2,
+        "m3_ports": [
+          "A1"
+        ],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "XOR2D2_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M3",
+            "escape_side": "top",
+            "escape_col": 7,
+            "v2_count": 1
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 18,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 18,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "XOR2D2.gds",
+      "png_path": "",
+      "elapsed_s": 20.83,
+      "all_passed": true
+    },
+    {
+      "cell_name": "XNOR2D1",
+      "cell_kind": "logic",
+      "sites": 10,
+      "width_um": 5.7,
+      "height_um": 6.0,
+      "area_um2": 34.2,
+      "num_fingers": 12,
+      "aligned_gates": 6,
+      "diffusion_breaks": 3,
+      "used_m2": true,
+      "v1_count": 12,
+      "m2_nodes": 53,
+      "repair_steps": [
+        "M1 congestion on ['A1', 'A2', 'ZN', 'a1n', 'a2b', 'a2n', 'n_x'] -> enable minimal M2 fallback: OK (vias=12)"
+      ],
+      "placement_plan": "Slots=9\n  P: VDD-[A2]-a2n |   <BRK>   | a1n-[A1]-VDD | VDD-[a2n]-a2b |   <BRK>   | a2b-[A1]-n_x | n_x-[a1n]-a2n |   <BRK>   | ZN-[n_x]-VDD\n  N: VSS-[A2]-a2n |   <BRK>   | a1n-[A1]-VSS | VSS-[a2n]-a2b |   <BRK>   | a2n-[A1]-n_x | n_x-[a1n]-a2b |   <BRK>   | ZN-[n_x]-VSS",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 13.1968,
+        "res_ohm": 290.7947,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": 117.8,
+        "tphl_ps": 156.87,
+        "skew": 0.75,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "XNOR2D1_pin_escape.gds",
+        "port_escapes": {
+          "A1": {
+            "access_layer": "M1",
+            "access_col": 6,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 6,
+            "v2_count": 0
+          },
+          "A2": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M2",
+            "access_col": 8,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 8,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "XNOR2D1.gds",
+      "png_path": "",
+      "elapsed_s": 21.19,
+      "all_passed": true
+    },
+    {
+      "cell_name": "MUX2D1",
+      "cell_kind": "logic",
+      "sites": 10,
+      "width_um": 5.7,
+      "height_um": 6.0,
+      "area_um2": 34.2,
+      "num_fingers": 12,
+      "aligned_gates": 6,
+      "diffusion_breaks": 3,
+      "used_m2": true,
+      "v1_count": 10,
+      "m2_nodes": 59,
+      "repair_steps": [
+        "M1 congestion on ['I1', 'S', 'Z', 'i0n', 'i1n', 'n_m', 'sn'] -> enable minimal M2 fallback: OK (vias=10)"
+      ],
+      "placement_plan": "Slots=9\n  P: VDD-[I0]-i0n |   <BRK>   | i1n-[I1]-VDD | VDD-[S]-sn |   <BRK>   | i0n-[S]-n_m | n_m-[sn]-i1n |   <BRK>   | Z-[n_m]-VDD\n  N: VSS-[I0]-i0n |   <BRK>   | i1n-[I1]-VSS | VSS-[S]-sn |   <BRK>   | i1n-[S]-n_m | n_m-[sn]-i0n |   <BRK>   | Z-[n_m]-VSS",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 12.9204,
+        "res_ohm": 276.3845,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 8,
+        "vectors_total": 8,
+        "tplh_ps": 100.23,
+        "tphl_ps": 113.12,
+        "skew": 0.89,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 2,
+        "m3_ports": [
+          "I1",
+          "S"
+        ],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "MUX2D1_pin_escape.gds",
+        "port_escapes": {
+          "I0": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 0,
+            "v2_count": 0
+          },
+          "I1": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M3",
+            "escape_side": "top",
+            "escape_col": 5,
+            "v2_count": 1
+          },
+          "S": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M3",
+            "escape_side": "top",
+            "escape_col": 7,
+            "v2_count": 1
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 16,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 16,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "MUX2D1.gds",
+      "png_path": "",
+      "elapsed_s": 20.71,
+      "all_passed": true
+    },
+    {
+      "cell_name": "MUX2D2",
+      "cell_kind": "logic",
+      "sites": 11,
+      "width_um": 6.27,
+      "height_um": 6.0,
+      "area_um2": 37.62,
+      "num_fingers": 14,
+      "aligned_gates": 7,
+      "diffusion_breaks": 3,
+      "used_m2": true,
+      "v1_count": 12,
+      "m2_nodes": 55,
+      "repair_steps": [
+        "M1 congestion on ['I1', 'S', 'Z', 'i0n', 'i1n', 'n_m', 'sn'] -> enable minimal M2 fallback: OK (vias=12)"
+      ],
+      "placement_plan": "Slots=10\n  P: VDD-[I0]-i0n |   <BRK>   | i1n-[I1]-VDD | VDD-[S]-sn |   <BRK>   | i0n-[S]-n_m | n_m-[sn]-i1n |   <BRK>   | VDD-[n_m]-Z | Z-[n_m]-VDD\n  N: VSS-[I0]-i0n |   <BRK>   | i1n-[I1]-VSS | VSS-[S]-sn |   <BRK>   | i1n-[S]-n_m | n_m-[sn]-i0n |   <BRK>   | VSS-[n_m]-Z | Z-[n_m]-VSS",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 13.5969,
+        "res_ohm": 290.1707,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 8,
+        "vectors_total": 8,
+        "tplh_ps": 96.72,
+        "tphl_ps": 116.07,
+        "skew": 0.83,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 2,
+        "m3_ports": [
+          "I1",
+          "S"
+        ],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "MUX2D2_pin_escape.gds",
+        "port_escapes": {
+          "I0": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 0,
+            "v2_count": 0
+          },
+          "I1": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M3",
+            "escape_side": "top",
+            "escape_col": 5,
+            "v2_count": 1
+          },
+          "S": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M3",
+            "escape_side": "top",
+            "escape_col": 7,
+            "v2_count": 1
+          },
+          "Z": {
+            "access_layer": "M1",
+            "access_col": 18,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 18,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "MUX2D2.gds",
+      "png_path": "",
+      "elapsed_s": 20.78,
+      "all_passed": true
+    },
+    {
+      "cell_name": "MUX2ND1",
+      "cell_kind": "logic",
+      "sites": 7,
+      "width_um": 3.99,
+      "height_um": 6.0,
+      "area_um2": 23.94,
+      "num_fingers": 10,
+      "aligned_gates": 3,
+      "diffusion_breaks": 1,
+      "used_m2": true,
+      "v1_count": 6,
+      "m2_nodes": 12,
+      "repair_steps": [
+        "M1 congestion on ['I0', 'I1', 'S', 'ZN', 'sn'] -> enable minimal M2 fallback: OK (vias=6)"
+      ],
+      "placement_plan": "Slots=6\n  P: VDD-[S]-sn |   <BRK>   | VDD-[sn]-n1p | n1p-[I1]-ZN | ZN-[I0]-n0p | n0p-[S]-VDD\n  N: VSS-[S]-sn |   <BRK>   | VSS-[sn]-n0n | n0n-[I0]-ZN | ZN-[I1]-n1n | n1n-[S]-VSS",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 8.6272,
+        "res_ohm": 149.767,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 8,
+        "vectors_total": 8,
+        "tplh_ps": 154.04,
+        "tphl_ps": 63.52,
+        "skew": 2.43,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 4,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "MUX2ND1_pin_escape.gds",
+        "port_escapes": {
+          "I0": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 3,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 7,
+            "v2_count": 0
+          },
+          "I1": {
+            "access_layer": "M1",
+            "access_col": 9,
+            "access_row": 3,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 9,
+            "v2_count": 0
+          },
+          "S": {
+            "access_layer": "M2",
+            "access_col": 2,
+            "access_row": 6,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 2,
+            "v2_count": 0
+          },
+          "ZN": {
+            "access_layer": "M1",
+            "access_col": 8,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 8,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "MUX2ND1.gds",
+      "png_path": "",
+      "elapsed_s": 19.32,
+      "all_passed": true
+    },
+    {
+      "cell_name": "HA1D1",
+      "cell_kind": "logic",
+      "sites": 10,
+      "width_um": 5.7,
+      "height_um": 6.0,
+      "area_um2": 34.2,
+      "num_fingers": 14,
+      "aligned_gates": 7,
+      "diffusion_breaks": 2,
+      "used_m2": true,
+      "v1_count": 4,
+      "m2_nodes": 10,
+      "repair_steps": [
+        "M1 congestion on ['A', 'B', 'CO', 'S', 'ab_n', 'sn'] -> enable minimal M2 fallback: OK (vias=4)"
+      ],
+      "placement_plan": "Slots=9\n  P: CO-[ab_n]-VDD | VDD-[B]-ab_n | ab_n-[A]-VDD |   <BRK>   | VDD-[ab_n]-sn | sn-[A]-nsp | nsp-[B]-VDD |   <BRK>   | VDD-[sn]-S\n  N: CO-[ab_n]-VSS | VSS-[B]-nc0 | nc0-[A]-ab_n |   <BRK>   | VSS-[ab_n]-ns0 | ns0-[A]-sn | sn-[B]-ns0 |   <BRK>   | VSS-[sn]-S",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 11.4064,
+        "res_ohm": 221.4362,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 8,
+        "vectors_total": 8,
+        "tplh_ps": 107.25,
+        "tphl_ps": 144.76,
+        "skew": 0.74,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 4,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "HA1D1_pin_escape.gds",
+        "port_escapes": {
+          "A": {
+            "access_layer": "M1",
+            "access_col": 5,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 5,
+            "v2_count": 0
+          },
+          "B": {
+            "access_layer": "M1",
+            "access_col": 3,
+            "access_row": 3,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 3,
+            "v2_count": 0
+          },
+          "CO": {
+            "access_layer": "M1",
+            "access_col": 0,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 0,
+            "v2_count": 0
+          },
+          "S": {
+            "access_layer": "M1",
+            "access_col": 18,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 18,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "HA1D1.gds",
+      "png_path": "",
+      "elapsed_s": 19.62,
+      "all_passed": true
+    },
+    {
+      "cell_name": "FA1D1",
+      "cell_kind": "logic",
+      "sites": 17,
+      "width_um": 9.69,
+      "height_um": 6.0,
+      "area_um2": 58.14,
+      "num_fingers": 28,
+      "aligned_gates": 14,
+      "diffusion_breaks": 2,
+      "used_m2": true,
+      "v1_count": 17,
+      "m2_nodes": 51,
+      "repair_steps": [
+        "M1 congestion on ['A', 'B', 'CI', 'CO', 'S', 'con', 'pcc', 'sn'] -> enable minimal M2 fallback: OK (vias=17)"
+      ],
+      "placement_plan": "Slots=16\n  P: VDD-[B]-pcc | pcc-[A]-VDD | VDD-[B]-pca | pca-[A]-con | con-[CI]-pcc |   <BRK>   | VDD-[con]-CO |   <BRK>   | VDD-[A]-psa | psa-[B]-psb | psb-[CI]-sn | sn-[con]-psd | psd-[B]-VDD | VDD-[A]-psd | psd-[CI]-VDD | VDD-[sn]-S\n  N: VSS-[B]-ncc | ncc-[A]-VSS | VSS-[B]-nca | nca-[A]-con | con-[CI]-ncc |   <BRK>   | VSS-[con]-CO |   <BRK>   | VSS-[A]-nsa | nsa-[B]-nsb | nsb-[CI]-sn | sn-[con]-nsd | nsd-[B]-VSS | VSS-[A]-nsd | nsd-[CI]-VSS | VSS-[sn]-S",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 19.3003,
+        "res_ohm": 457.9439,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 16,
+        "vectors_total": 16,
+        "tplh_ps": 123.87,
+        "tphl_ps": 192.73,
+        "skew": 0.64,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 5,
+        "escaped_ports": 5,
+        "m2_only_ports": 5,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "FA1D1_pin_escape.gds",
+        "port_escapes": {
+          "A": {
+            "access_layer": "M2",
+            "access_col": 12,
+            "access_row": 9,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 12,
+            "v2_count": 0
+          },
+          "B": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 3,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "CI": {
+            "access_layer": "M2",
+            "access_col": 12,
+            "access_row": 0,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 12,
+            "v2_count": 0
+          },
+          "CO": {
+            "access_layer": "M1",
+            "access_col": 14,
+            "access_row": 2,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 10,
+            "v2_count": 0
+          },
+          "S": {
+            "access_layer": "M1",
+            "access_col": 32,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 32,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "FA1D1.gds",
+      "png_path": "",
+      "elapsed_s": 22.94,
+      "all_passed": true
+    },
+    {
+      "cell_name": "DFQD1",
+      "cell_kind": "logic",
+      "sites": 15,
+      "width_um": 8.55,
+      "height_um": 6.0,
+      "area_um2": 51.3,
+      "num_fingers": 24,
+      "aligned_gates": 8,
+      "diffusion_breaks": 2,
+      "used_m2": true,
+      "v1_count": 14,
+      "m2_nodes": 45,
+      "repair_steps": [
+        "M1 congestion on ['CP', 'D', 'INCP', 'INCPB', 'Q', 'd0', 'd1', 'd2', 'n_slv'] -> enable minimal M2 fallback: OK (vias=14)"
+      ],
+      "placement_plan": "Slots=14\n  P: INCPB-[CP]-VDD | VDD-[INCPB]-INCP |   <BRK>   | VDD-[INCP]-pm1 | pm1-[D]-d0 | d0-[INCPB]-pmf | pmf-[d1]-VDD | VDD-[d0]-d1 | d1-[INCPB]-d2 | d2-[INCP]-psf | psf-[n_slv]-VDD | VDD-[d2]-n_slv |   <BRK>   | Q-[n_slv]-VDD\n  N: INCPB-[CP]-VSS | VSS-[INCPB]-INCP |   <BRK>   | VSS-[INCPB]-nm1 | nm1-[D]-d0 | d0-[INCP]-nmf | nmf-[d1]-VSS | VSS-[d0]-d1 | d1-[INCP]-d2 | d2-[INCPB]-nsf | nsf-[n_slv]-VSS | VSS-[d2]-n_slv |   <BRK>   | Q-[n_slv]-VSS",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 17.3461,
+        "res_ohm": 411.4157,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": 173.98,
+        "tphl_ps": 172.89,
+        "skew": 1.01,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "DFQD1_pin_escape.gds",
+        "port_escapes": {
+          "CP": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "D": {
+            "access_layer": "M1",
+            "access_col": 9,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 9,
+            "v2_count": 0
+          },
+          "Q": {
+            "access_layer": "M1",
+            "access_col": 26,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 26,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "DFQD1.gds",
+      "png_path": "",
+      "elapsed_s": 21.85,
+      "all_passed": true
+    },
+    {
+      "cell_name": "DFQD2",
+      "cell_kind": "logic",
+      "sites": 15,
+      "width_um": 8.55,
+      "height_um": 6.0,
+      "area_um2": 51.3,
+      "num_fingers": 26,
+      "aligned_gates": 9,
+      "diffusion_breaks": 1,
+      "used_m2": true,
+      "v1_count": 13,
+      "m2_nodes": 40,
+      "repair_steps": [
+        "M1 congestion on ['CP', 'D', 'INCP', 'INCPB', 'Q', 'd0', 'd1', 'd2', 'n_slv'] -> enable minimal M2 fallback: OK (vias=13)"
+      ],
+      "placement_plan": "Slots=14\n  P: INCPB-[CP]-VDD | VDD-[INCPB]-INCP |   <BRK>   | VDD-[INCP]-pm1 | pm1-[D]-d0 | d0-[INCPB]-pmf | pmf-[d1]-VDD | VDD-[d0]-d1 | d1-[INCPB]-d2 | d2-[INCP]-psf | psf-[n_slv]-VDD | VDD-[n_slv]-Q | Q-[n_slv]-VDD | VDD-[d2]-n_slv\n  N: INCPB-[CP]-VSS | VSS-[INCPB]-INCP |   <BRK>   | VSS-[INCPB]-nm1 | nm1-[D]-d0 | d0-[INCP]-nmf | nmf-[d1]-VSS | VSS-[d0]-d1 | d1-[INCP]-d2 | d2-[INCPB]-nsf | nsf-[n_slv]-VSS | VSS-[n_slv]-Q | Q-[n_slv]-VSS | VSS-[d2]-n_slv",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 17.7435,
+        "res_ohm": 419.8147,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 4,
+        "vectors_total": 4,
+        "tplh_ps": 167.62,
+        "tphl_ps": 176.44,
+        "skew": 0.95,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "DFQD2_pin_escape.gds",
+        "port_escapes": {
+          "CP": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "D": {
+            "access_layer": "M1",
+            "access_col": 9,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 9,
+            "v2_count": 0
+          },
+          "Q": {
+            "access_layer": "M1",
+            "access_col": 24,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 24,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "DFQD2.gds",
+      "png_path": "",
+      "elapsed_s": 22.46,
+      "all_passed": true
+    },
+    {
+      "cell_name": "DFCNQD1",
+      "cell_kind": "logic",
+      "sites": 18,
+      "width_um": 10.26,
+      "height_um": 6.0,
+      "area_um2": 61.56,
+      "num_fingers": 28,
+      "aligned_gates": 10,
+      "diffusion_breaks": 3,
+      "used_m2": true,
+      "v1_count": 17,
+      "m2_nodes": 67,
+      "repair_steps": [
+        "M1 congestion on ['CDN', 'CP', 'INCP', 'INCPB', 'Q', 'd0', 'd1', 'd2', 'n_slv', 'nm0'] -> enable minimal M2 fallback: OK (vias=17)"
+      ],
+      "placement_plan": "Slots=17\n  P: INCPB-[CP]-VDD | VDD-[INCPB]-INCP |   <BRK>   | d0-[CDN]-VDD | VDD-[INCP]-pm1 | pm1-[D]-d0 | d0-[INCPB]-pmf | pmf-[d1]-VDD |   <BRK>   | VDD-[d0]-d1 | d1-[INCPB]-d2 | d2-[INCP]-psf | psf-[n_slv]-VDD | VDD-[CDN]-n_slv | n_slv-[d2]-VDD |   <BRK>   | VDD-[n_slv]-Q\n  N: INCPB-[CP]-VSS | VSS-[INCPB]-INCP |   <BRK>   | VSS-[CDN]-nm0 | nm0-[INCPB]-nm1 | nm1-[D]-d0 | d0-[INCP]-nmf | nmf-[d1]-nm0 |   <BRK>   | VSS-[d0]-d1 | d1-[INCP]-d2 | d2-[INCPB]-nsf | nsf-[n_slv]-VSS | VSS-[CDN]-nsi | nsi-[d2]-n_slv |   <BRK>   | VSS-[n_slv]-Q",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 20.5991,
+        "res_ohm": 508.3167,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 7,
+        "vectors_total": 7,
+        "tplh_ps": 193.98,
+        "tphl_ps": 177.57,
+        "skew": 1.09,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 4,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "DFCNQD1_pin_escape.gds",
+        "port_escapes": {
+          "CDN": {
+            "access_layer": "M2",
+            "access_col": 9,
+            "access_row": 7,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 9,
+            "v2_count": 0
+          },
+          "CP": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "D": {
+            "access_layer": "M1",
+            "access_col": 11,
+            "access_row": 6,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 23,
+            "v2_count": 0
+          },
+          "Q": {
+            "access_layer": "M1",
+            "access_col": 34,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 34,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "DFCNQD1.gds",
+      "png_path": "",
+      "elapsed_s": 23.42,
+      "all_passed": true
+    },
+    {
+      "cell_name": "DFCND1",
+      "cell_kind": "logic",
+      "sites": 19,
+      "width_um": 10.83,
+      "height_um": 6.0,
+      "area_um2": 64.98,
+      "num_fingers": 30,
+      "aligned_gates": 11,
+      "diffusion_breaks": 3,
+      "used_m2": true,
+      "v1_count": 21,
+      "m2_nodes": 65,
+      "repair_steps": [
+        "M1 congestion on ['CDN', 'CP', 'D', 'INCP', 'INCPB', 'Q', 'QN', 'd0', 'd1', 'd2', 'n_slv', 'nm0'] -> enable minimal M2 fallback: OK (vias=21)"
+      ],
+      "placement_plan": "Slots=18\n  P: INCPB-[CP]-VDD | VDD-[INCPB]-INCP |   <BRK>   | d0-[CDN]-VDD | VDD-[INCP]-pm1 | pm1-[D]-d0 | d0-[INCPB]-pmf | pmf-[d1]-VDD |   <BRK>   | VDD-[d0]-d1 | d1-[INCPB]-d2 | d2-[INCP]-psf | psf-[n_slv]-VDD | VDD-[CDN]-n_slv | n_slv-[d2]-VDD |   <BRK>   | Q-[n_slv]-VDD | VDD-[Q]-QN\n  N: INCPB-[CP]-VSS | VSS-[INCPB]-INCP |   <BRK>   | VSS-[CDN]-nm0 | nm0-[INCPB]-nm1 | nm1-[D]-d0 | d0-[INCP]-nmf | nmf-[d1]-nm0 |   <BRK>   | VSS-[d0]-d1 | d1-[INCP]-d2 | d2-[INCPB]-nsf | nsf-[n_slv]-VSS | VSS-[CDN]-nsi | nsi-[d2]-n_slv |   <BRK>   | Q-[n_slv]-VSS | VSS-[Q]-QN",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 22.3251,
+        "res_ohm": 563.1944,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 14,
+        "vectors_total": 14,
+        "tplh_ps": 202.94,
+        "tphl_ps": 183.89,
+        "skew": 1.1,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 5,
+        "escaped_ports": 5,
+        "m2_only_ports": 5,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "DFCND1_pin_escape.gds",
+        "port_escapes": {
+          "CDN": {
+            "access_layer": "M2",
+            "access_col": 9,
+            "access_row": 6,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 9,
+            "v2_count": 0
+          },
+          "CP": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "D": {
+            "access_layer": "M1",
+            "access_col": 11,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 11,
+            "v2_count": 0
+          },
+          "Q": {
+            "access_layer": "M1",
+            "access_col": 28,
+            "access_row": 0,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 28,
+            "v2_count": 0
+          },
+          "QN": {
+            "access_layer": "M1",
+            "access_col": 36,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 36,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "DFCND1.gds",
+      "png_path": "",
+      "elapsed_s": 22.92,
+      "all_passed": true
+    },
+    {
+      "cell_name": "DFSNQD1",
+      "cell_kind": "logic",
+      "sites": 20,
+      "width_um": 11.4,
+      "height_um": 6.0,
+      "area_um2": 68.4,
+      "num_fingers": 28,
+      "aligned_gates": 9,
+      "diffusion_breaks": 5,
+      "used_m2": true,
+      "v1_count": 20,
+      "m2_nodes": 78,
+      "repair_steps": [
+        "M1 congestion on ['CP', 'D', 'INCP', 'INCPB', 'Q', 'SDN', 'd0', 'd1', 'd2', 'n_slv'] -> enable minimal M2 fallback: OK (vias=20)"
+      ],
+      "placement_plan": "Slots=19\n  P: INCPB-[CP]-VDD | VDD-[INCPB]-INCP |   <BRK>   | d0-[D]-pm1 | pm1-[INCP]-VDD | VDD-[SDN]-d1 | d1-[d0]-VDD |   <BRK>   | VDD-[d1]-pmf | pmf-[INCPB]-d0 |   <BRK>   | d1-[INCPB]-d2 |   <BRK>   | VDD-[n_slv]-psf | psf-[INCP]-d2 | d2-[SDN]-VDD | VDD-[d2]-n_slv |   <BRK>   | Q-[n_slv]-VDD\n  N: INCPB-[CP]-VSS | VSS-[INCPB]-INCP |   <BRK>   | d0-[D]-nm1 | nm1-[INCPB]-VSS | VSS-[SDN]-nmi | nmi-[d0]-d1 |   <BRK>   | VSS-[d1]-nmf | nmf-[INCP]-d0 |   <BRK>   | d1-[INCP]-d2 |   <BRK>   | d2-[INCPB]-nsf | nsf-[n_slv]-nsf0 | nsf0-[SDN]-VSS | VSS-[d2]-n_slv |   <BRK>   | Q-[n_slv]-VSS",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 24.5862,
+        "res_ohm": 632.5514,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 7,
+        "vectors_total": 7,
+        "tplh_ps": 186.13,
+        "tphl_ps": 196.47,
+        "skew": 0.95,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 4,
+        "escaped_ports": 4,
+        "m2_only_ports": 3,
+        "m3_ports": [
+          "CP"
+        ],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "DFSNQD1_pin_escape.gds",
+        "port_escapes": {
+          "CP": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M3",
+            "escape_side": "bottom",
+            "escape_col": 1,
+            "v2_count": 1
+          },
+          "D": {
+            "access_layer": "M1",
+            "access_col": 7,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 7,
+            "v2_count": 0
+          },
+          "Q": {
+            "access_layer": "M1",
+            "access_col": 36,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 36,
+            "v2_count": 0
+          },
+          "SDN": {
+            "access_layer": "M2",
+            "access_col": 20,
+            "access_row": 1,
+            "escape_layer": "M2",
+            "escape_side": "bottom",
+            "escape_col": 20,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "DFSNQD1.gds",
+      "png_path": "",
+      "elapsed_s": 22.18,
+      "all_passed": true
+    },
+    {
+      "cell_name": "LHQD1",
+      "cell_kind": "logic",
+      "sites": 10,
+      "width_um": 5.7,
+      "height_um": 6.0,
+      "area_um2": 34.2,
+      "num_fingers": 14,
+      "aligned_gates": 5,
+      "diffusion_breaks": 2,
+      "used_m2": true,
+      "v1_count": 9,
+      "m2_nodes": 34,
+      "repair_steps": [
+        "M1 congestion on ['D', 'E', 'EN', 'ENB', 'Q', 'd0', 'n_slv'] -> enable minimal M2 fallback: OK (vias=9)"
+      ],
+      "placement_plan": "Slots=9\n  P: ENB-[E]-VDD | VDD-[ENB]-EN |   <BRK>   | D-[ENB]-d0 | d0-[EN]-pfb | pfb-[n_slv]-VDD | VDD-[d0]-n_slv |   <BRK>   | Q-[n_slv]-VDD\n  N: ENB-[E]-VSS | VSS-[ENB]-EN |   <BRK>   | D-[EN]-d0 | d0-[ENB]-nfb | nfb-[n_slv]-VSS | VSS-[d0]-n_slv |   <BRK>   | Q-[n_slv]-VSS",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {},
+        "work_dir": "drc",
+        "error": ""
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "work_dir": "lvs",
+        "details": ""
+      },
+      "xrc": {
+        "passed": true,
+        "cap_ff": 12.8449,
+        "res_ohm": 275.1877,
+        "bulk_dc_ok": true,
+        "pex_sp_path": "pex.sp",
+        "work_dir": "xrc",
+        "error": ""
+      },
+      "sim": {
+        "passed": true,
+        "vectors_passed": 8,
+        "vectors_total": 8,
+        "tplh_ps": 98.9,
+        "tphl_ps": null,
+        "skew": null,
+        "work_dir": "sim",
+        "details": "OK"
+      },
+      "pin_escape": {
+        "passed": true,
+        "total_ports": 3,
+        "escaped_ports": 3,
+        "m2_only_ports": 3,
+        "m3_ports": [],
+        "shadowed_ports": [],
+        "failed_ports": [],
+        "drc_passed": true,
+        "drc_violations": 0,
+        "drc_rules_checked": 44,
+        "drc_violating_rules": {},
+        "lvs_passed": true,
+        "lvs_status": "CORRECT",
+        "escape_gds_path": "LHQD1_pin_escape.gds",
+        "port_escapes": {
+          "D": {
+            "access_layer": "M1",
+            "access_col": 6,
+            "access_row": 9,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 6,
+            "v2_count": 0
+          },
+          "E": {
+            "access_layer": "M1",
+            "access_col": 1,
+            "access_row": 4,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 1,
+            "v2_count": 0
+          },
+          "Q": {
+            "access_layer": "M1",
+            "access_col": 16,
+            "access_row": 8,
+            "escape_layer": "M2",
+            "escape_side": "top",
+            "escape_col": 16,
+            "v2_count": 0
+          }
+        },
+        "error": ""
+      },
+      "gds_path": "LHQD1.gds",
+      "png_path": "",
+      "elapsed_s": 19.15,
+      "all_passed": true
+    }
+  ]
+}

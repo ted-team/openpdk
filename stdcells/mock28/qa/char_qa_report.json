@@ -1,0 +1,52 @@
+{
+  "tech": "mock28",
+  "lib_tag": "mock28_bwp12t",
+  "qa": {
+    "passed": true,
+    "corners": [
+      "tt_0p90v_25c",
+      "ss_0p81v_125c",
+      "ff_0p99v_m40c"
+    ],
+    "cells_checked": 162,
+    "tables_checked": 2016,
+    "invd1_nom_delay_ps": {
+      "tt": 9.63,
+      "ss": 13.58,
+      "ff": 6.92
+    },
+    "corner_order_ok": true,
+    "issues": [],
+    "total_issues": 0
+  },
+  "compile": {
+    "lc_db": {
+      "tt_0p90v_25c": {
+        "passed": true,
+        "file": "db/mock28_bwp12t_tt_0p90v_25c.db"
+      },
+      "ss_0p81v_125c": {
+        "passed": true,
+        "file": "db/mock28_bwp12t_ss_0p81v_125c.db"
+      },
+      "ff_0p99v_m40c": {
+        "passed": true,
+        "file": "db/mock28_bwp12t_ff_0p99v_m40c.db"
+      }
+    },
+    "tluplus": {
+      "passed": true,
+      "file": "tluplus/mock28_bwp12t_typ.tluplus"
+    },
+    "ndm": {
+      "passed": true,
+      "file": "ndm/mock28_bwp12t.ndm"
+    }
+  },
+  "datasheet": "mock28_bwp12t_datasheet.md",
+  "libs": [
+    "lib/mock28_bwp12t_tt_0p90v_25c.lib",
+    "lib/mock28_bwp12t_ss_0p81v_125c.lib",
+    "lib/mock28_bwp12t_ff_0p99v_m40c.lib"
+  ]
+}

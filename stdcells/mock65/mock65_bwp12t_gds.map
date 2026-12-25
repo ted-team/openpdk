@@ -1,0 +1,25 @@
+# ICC2 write_gds layer map matching OpenPDK GDSII stream numbers
+# Format: <ic_layer_name> <purpose> <gds_layer> <gds_datatype>
+OD       drawing 1    0
+PO       drawing 2    0
+PO       pin     2    1
+PO       label   2    2
+CT       drawing 3    0
+NW       drawing 5    0
+NP       drawing 6    0
+PP       drawing 7    0
+M1       drawing 10   0
+M1       pin     10   1
+M1       label   10   2
+V1       drawing 11   0
+M2       drawing 12   0
+M2       pin     12   1
+M2       label   12   2
+V2       drawing 13   0
+M3       drawing 14   0
+M3       pin     14   1
+M3       label   14   2
+V3       drawing 15   0
+M4       drawing 16   0
+M4       pin     16   1
+M4       label   16   2

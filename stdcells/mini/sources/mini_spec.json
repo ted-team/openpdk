@@ -1,0 +1,3863 @@
+{
+  "library": "mini_bwp12t",
+  "total_cells": 54,
+  "cells": {
+    "FILL1": {
+      "category": "physical",
+      "lef_class": "CORE SPACER",
+      "footprint": "fill",
+      "drive": 0.0,
+      "dont_use": true,
+      "dont_touch": true,
+      "is_filler": true,
+      "pins": {}
+    },
+    "FILL2": {
+      "category": "physical",
+      "lef_class": "CORE SPACER",
+      "footprint": "fill",
+      "drive": 0.0,
+      "dont_use": true,
+      "dont_touch": true,
+      "is_filler": true,
+      "pins": {}
+    },
+    "FILL4": {
+      "category": "physical",
+      "lef_class": "CORE SPACER",
+      "footprint": "fill",
+      "drive": 0.0,
+      "dont_use": true,
+      "dont_touch": true,
+      "is_filler": true,
+      "pins": {}
+    },
+    "FILL8": {
+      "category": "physical",
+      "lef_class": "CORE SPACER",
+      "footprint": "fill",
+      "drive": 0.0,
+      "dont_use": true,
+      "dont_touch": true,
+      "is_filler": true,
+      "pins": {}
+    },
+    "TAPCELL": {
+      "category": "physical",
+      "lef_class": "CORE WELLTAP",
+      "footprint": "tapcell",
+      "drive": 0.0,
+      "dont_use": true,
+      "dont_touch": true,
+      "is_tapcell": true,
+      "pins": {}
+    },
+    "TIEH": {
+      "category": "physical",
+      "lef_class": "CORE TIEHIGH",
+      "footprint": "tieh",
+      "drive": 1.0,
+      "dont_use": false,
+      "pins": {
+        "Z": {
+          "direction": "output",
+          "function": "1"
+        }
+      },
+      "test_spec": {
+        "kind": "const",
+        "inputs": [],
+        "output": "Z",
+        "expected": 1
+      }
+    },
+    "TIEL": {
+      "category": "physical",
+      "lef_class": "CORE TIELOW",
+      "footprint": "tiel",
+      "drive": 1.0,
+      "dont_use": false,
+      "pins": {
+        "ZN": {
+          "direction": "output",
+          "function": "0"
+        }
+      },
+      "test_spec": {
+        "kind": "const",
+        "inputs": [],
+        "output": "ZN",
+        "expected": 0
+      }
+    },
+    "INVD1": {
+      "category": "inverter",
+      "lef_class": "CORE",
+      "footprint": "inv",
+      "drive": 1.0,
+      "pins": {
+        "I": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!I"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "INVD2": {
+      "category": "inverter",
+      "lef_class": "CORE",
+      "footprint": "inv",
+      "drive": 2.0,
+      "pins": {
+        "I": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!I"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "INVD4": {
+      "category": "inverter",
+      "lef_class": "CORE",
+      "footprint": "inv",
+      "drive": 4.0,
+      "pins": {
+        "I": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!I"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "INVD8": {
+      "category": "inverter",
+      "lef_class": "CORE",
+      "footprint": "inv",
+      "drive": 8.0,
+      "pins": {
+        "I": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!I"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "BUFFD1": {
+      "category": "buffer",
+      "lef_class": "CORE",
+      "footprint": "buff",
+      "drive": 1.0,
+      "is_clock_cell": false,
+      "pins": {
+        "I": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "I"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "BUFFD2": {
+      "category": "buffer",
+      "lef_class": "CORE",
+      "footprint": "buff",
+      "drive": 2.0,
+      "is_clock_cell": false,
+      "pins": {
+        "I": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "I"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "BUFFD4": {
+      "category": "buffer",
+      "lef_class": "CORE",
+      "footprint": "buff",
+      "drive": 4.0,
+      "is_clock_cell": false,
+      "pins": {
+        "I": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "I"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "BUFFD8": {
+      "category": "buffer",
+      "lef_class": "CORE",
+      "footprint": "buff",
+      "drive": 8.0,
+      "is_clock_cell": false,
+      "pins": {
+        "I": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "I"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "CKBD2": {
+      "category": "clock",
+      "lef_class": "CORE",
+      "footprint": "ckb",
+      "drive": 2.0,
+      "is_clock_cell": true,
+      "pins": {
+        "I": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "I"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "CKBD4": {
+      "category": "clock",
+      "lef_class": "CORE",
+      "footprint": "ckb",
+      "drive": 4.0,
+      "is_clock_cell": true,
+      "pins": {
+        "I": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "I"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "DLY1D1": {
+      "category": "delay",
+      "lef_class": "CORE",
+      "footprint": "dly1",
+      "drive": 1.0,
+      "pins": {
+        "I": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "I"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "ND2D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "nd2",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!(A1 * A2)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "ND2D2": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "nd2",
+      "drive": 2.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!(A1 * A2)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "ND3D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "nd3",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "A3": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!(A1 * A2 * A3)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "ND4D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "nd4",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "A3": {
+          "direction": "input"
+        },
+        "A4": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!(A1 * A2 * A3 * A4)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "NR2D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "nr2",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!(A1 + A2)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "NR2D2": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "nr2",
+      "drive": 2.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!(A1 + A2)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "NR3D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "nr3",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "A3": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!(A1 + A2 + A3)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "NR4D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "nr4",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "A3": {
+          "direction": "input"
+        },
+        "A4": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!(A1 + A2 + A3 + A4)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "AN2D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "an2",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "(A1 * A2)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "AN2D2": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "an2",
+      "drive": 2.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "(A1 * A2)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "AN3D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "an3",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "A3": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "(A1 * A2 * A3)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "AN4D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "an4",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "A3": {
+          "direction": "input"
+        },
+        "A4": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "(A1 * A2 * A3 * A4)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "OR2D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "or2",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "(A1 + A2)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "OR2D2": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "or2",
+      "drive": 2.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "(A1 + A2)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "OR3D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "or3",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "A3": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "(A1 + A2 + A3)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "OR4D1": {
+      "category": "basic_gate",
+      "lef_class": "CORE",
+      "footprint": "or4",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "A3": {
+          "direction": "input"
+        },
+        "A4": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "(A1 + A2 + A3 + A4)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "A3",
+          "A4"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "AOI21D1": {
+      "category": "aoi_oai",
+      "lef_class": "CORE",
+      "footprint": "aoi21",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "B": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!((A1 * A2) + B)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "B"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "AOI22D1": {
+      "category": "aoi_oai",
+      "lef_class": "CORE",
+      "footprint": "aoi22",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "B1": {
+          "direction": "input"
+        },
+        "B2": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!((A1 * A2) + (B1 * B2))"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "B1",
+          "B2"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "AOI211D1": {
+      "category": "aoi_oai",
+      "lef_class": "CORE",
+      "footprint": "aoi211",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "B": {
+          "direction": "input"
+        },
+        "C": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!((A1 * A2) + B + C)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "B",
+          "C"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "OAI21D1": {
+      "category": "aoi_oai",
+      "lef_class": "CORE",
+      "footprint": "oai21",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "B": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!((A1 + A2) * B)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "B"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "OAI22D1": {
+      "category": "aoi_oai",
+      "lef_class": "CORE",
+      "footprint": "oai22",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "B1": {
+          "direction": "input"
+        },
+        "B2": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!((A1 + A2) * (B1 + B2))"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "B1",
+          "B2"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "OAI211D1": {
+      "category": "aoi_oai",
+      "lef_class": "CORE",
+      "footprint": "oai211",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "B": {
+          "direction": "input"
+        },
+        "C": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!((A1 + A2) * B * C)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2",
+          "B",
+          "C"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "XOR2D1": {
+      "category": "xor_mux",
+      "lef_class": "CORE",
+      "footprint": "xor2",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "(A1 ^ A2)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "XOR2D2": {
+      "category": "xor_mux",
+      "lef_class": "CORE",
+      "footprint": "xor2",
+      "drive": 2.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "(A1 ^ A2)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "XNOR2D1": {
+      "category": "xor_mux",
+      "lef_class": "CORE",
+      "footprint": "xnor2",
+      "drive": 1.0,
+      "pins": {
+        "A1": {
+          "direction": "input"
+        },
+        "A2": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!(A1 ^ A2)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A1",
+          "A2"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "MUX2D1": {
+      "category": "xor_mux",
+      "lef_class": "CORE",
+      "footprint": "mux2",
+      "drive": 1.0,
+      "pins": {
+        "I0": {
+          "direction": "input"
+        },
+        "I1": {
+          "direction": "input"
+        },
+        "S": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "((!S * I0) + (S * I1))"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I0",
+          "I1",
+          "S"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "MUX2D2": {
+      "category": "xor_mux",
+      "lef_class": "CORE",
+      "footprint": "mux2",
+      "drive": 2.0,
+      "pins": {
+        "I0": {
+          "direction": "input"
+        },
+        "I1": {
+          "direction": "input"
+        },
+        "S": {
+          "direction": "input"
+        },
+        "Z": {
+          "direction": "output",
+          "function": "((!S * I0) + (S * I1))"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I0",
+          "I1",
+          "S"
+        ],
+        "output": "Z",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            1
+          ]
+        ]
+      }
+    },
+    "MUX2ND1": {
+      "category": "xor_mux",
+      "lef_class": "CORE",
+      "footprint": "mux2n",
+      "drive": 1.0,
+      "pins": {
+        "I0": {
+          "direction": "input"
+        },
+        "I1": {
+          "direction": "input"
+        },
+        "S": {
+          "direction": "input"
+        },
+        "ZN": {
+          "direction": "output",
+          "function": "!((!S * I0) + (S * I1))"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "I0",
+          "I1",
+          "S"
+        ],
+        "output": "ZN",
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            1
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            1
+          ],
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            0
+          ],
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            0
+          ]
+        ]
+      }
+    },
+    "HA1D1": {
+      "category": "arithmetic",
+      "lef_class": "CORE",
+      "footprint": "ha1",
+      "drive": 1.0,
+      "pins": {
+        "A": {
+          "direction": "input"
+        },
+        "B": {
+          "direction": "input"
+        },
+        "S": {
+          "direction": "output",
+          "function": "(A ^ B)"
+        },
+        "CO": {
+          "direction": "output",
+          "function": "(A * B)"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A",
+          "B"
+        ],
+        "outputs": [
+          "S",
+          "CO"
+        ],
+        "truth_table": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    "FA1D1": {
+      "category": "arithmetic",
+      "lef_class": "CORE",
+      "footprint": "fa1",
+      "drive": 1.0,
+      "pins": {
+        "A": {
+          "direction": "input"
+        },
+        "B": {
+          "direction": "input"
+        },
+        "CI": {
+          "direction": "input"
+        },
+        "S": {
+          "direction": "output",
+          "function": "(A ^ B ^ CI)"
+        },
+        "CO": {
+          "direction": "output",
+          "function": "((A * B) + (CI * (A + B)))"
+        }
+      },
+      "test_spec": {
+        "kind": "comb",
+        "inputs": [
+          "A",
+          "B",
+          "CI"
+        ],
+        "outputs": [
+          "S",
+          "CO"
+        ],
+        "truth_table": [
+          [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            [
+              1,
+              1,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        ]
+      }
+    },
+    "DFQD1": {
+      "category": "sequential",
+      "lef_class": "CORE",
+      "footprint": "dfq",
+      "drive": 1.0,
+      "pins": {
+        "D": {
+          "direction": "input"
+        },
+        "CP": {
+          "direction": "input",
+          "clock": true
+        },
+        "Q": {
+          "direction": "output",
+          "function": "IQ"
+        }
+      },
+      "sequential": {
+        "kind": "ff",
+        "iq": "IQ",
+        "iqn": "IQN",
+        "clocked_on": "CP",
+        "next_state": "D"
+      },
+      "test_spec": {
+        "kind": "dff",
+        "clk": "CP",
+        "data": "D",
+        "output": "Q",
+        "sequence": [
+          1,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "DFQD2": {
+      "category": "sequential",
+      "lef_class": "CORE",
+      "footprint": "dfq",
+      "drive": 2.0,
+      "pins": {
+        "D": {
+          "direction": "input"
+        },
+        "CP": {
+          "direction": "input",
+          "clock": true
+        },
+        "Q": {
+          "direction": "output",
+          "function": "IQ"
+        }
+      },
+      "sequential": {
+        "kind": "ff",
+        "iq": "IQ",
+        "iqn": "IQN",
+        "clocked_on": "CP",
+        "next_state": "D"
+      },
+      "test_spec": {
+        "kind": "dff",
+        "clk": "CP",
+        "data": "D",
+        "output": "Q",
+        "sequence": [
+          1,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "DFCNQD1": {
+      "category": "sequential",
+      "lef_class": "CORE",
+      "footprint": "dfcnq",
+      "drive": 1.0,
+      "pins": {
+        "D": {
+          "direction": "input"
+        },
+        "CP": {
+          "direction": "input",
+          "clock": true
+        },
+        "CDN": {
+          "direction": "input",
+          "async_clear": true
+        },
+        "Q": {
+          "direction": "output",
+          "function": "IQ"
+        }
+      },
+      "sequential": {
+        "kind": "ff",
+        "iq": "IQ",
+        "iqn": "IQN",
+        "clocked_on": "CP",
+        "next_state": "D",
+        "clear": "!CDN"
+      },
+      "test_spec": {
+        "kind": "dff",
+        "clk": "CP",
+        "data": "D",
+        "cdn": "CDN",
+        "output": "Q",
+        "sequence": [
+          1,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "DFCND1": {
+      "category": "sequential",
+      "lef_class": "CORE",
+      "footprint": "dfcnd",
+      "drive": 1.0,
+      "pins": {
+        "D": {
+          "direction": "input"
+        },
+        "CP": {
+          "direction": "input",
+          "clock": true
+        },
+        "CDN": {
+          "direction": "input",
+          "async_clear": true
+        },
+        "Q": {
+          "direction": "output",
+          "function": "IQ"
+        },
+        "QN": {
+          "direction": "output",
+          "function": "IQN"
+        }
+      },
+      "sequential": {
+        "kind": "ff",
+        "iq": "IQ",
+        "iqn": "IQN",
+        "clocked_on": "CP",
+        "next_state": "D",
+        "clear": "!CDN"
+      },
+      "test_spec": {
+        "kind": "dff",
+        "clk": "CP",
+        "data": "D",
+        "cdn": "CDN",
+        "output": "Q",
+        "qn": "QN",
+        "sequence": [
+          1,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "DFSNQD1": {
+      "category": "sequential",
+      "lef_class": "CORE",
+      "footprint": "dfsnq",
+      "drive": 1.0,
+      "pins": {
+        "D": {
+          "direction": "input"
+        },
+        "CP": {
+          "direction": "input",
+          "clock": true
+        },
+        "SDN": {
+          "direction": "input",
+          "async_preset": true
+        },
+        "Q": {
+          "direction": "output",
+          "function": "IQ"
+        }
+      },
+      "sequential": {
+        "kind": "ff",
+        "iq": "IQ",
+        "iqn": "IQN",
+        "clocked_on": "CP",
+        "next_state": "D",
+        "preset": "!SDN"
+      },
+      "test_spec": {
+        "kind": "dff",
+        "clk": "CP",
+        "data": "D",
+        "sdn": "SDN",
+        "output": "Q",
+        "sequence": [
+          0,
+          1,
+          0,
+          1
+        ]
+      }
+    },
+    "LHQD1": {
+      "category": "sequential",
+      "lef_class": "CORE",
+      "footprint": "lhq",
+      "drive": 1.0,
+      "pins": {
+        "D": {
+          "direction": "input"
+        },
+        "E": {
+          "direction": "input",
+          "enable": true
+        },
+        "Q": {
+          "direction": "output",
+          "function": "IQ"
+        }
+      },
+      "sequential": {
+        "kind": "latch",
+        "iq": "IQ",
+        "iqn": "IQN",
+        "enable": "E",
+        "data_in": "D"
+      },
+      "test_spec": {
+        "kind": "latch",
+        "enable": "E",
+        "data": "D",
+        "output": "Q"
+      }
+    }
+  }
+}

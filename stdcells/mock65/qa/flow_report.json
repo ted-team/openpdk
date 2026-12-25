@@ -1,0 +1,67 @@
+{
+  "tech": "mock65",
+  "lib_tag": "mock65_bwp12t",
+  "top_module": "serv_riscv_core",
+  "clock_period_ns": 4.0,
+  "target_freq_mhz": 250.0,
+  "core_util": 0.55,
+  "stages": {
+    "vcs_rtl": {
+      "passed": true
+    },
+    "dc_syn": {
+      "passed": true,
+      "cell_count": 865,
+      "cell_area_um2": 5961.114004,
+      "setup_wns_ss_ns": 1.18
+    },
+    "vcs_postsyn": {
+      "passed": true
+    },
+    "icc2_pnr": {
+      "passed": true,
+      "icc2_drc": 0,
+      "icc2_opens": 0,
+      "icc2_lvs_errors": 0,
+      "setup_wns_ss_ns": 1.0376,
+      "hold_wns_ff_ns": 0.0457
+    },
+    "pt_sta": {
+      "passed": true,
+      "ss": {
+        "rc": 0,
+        "wns_ns": 1.0368,
+        "passed": true
+      },
+      "ff": {
+        "rc": 0,
+        "wns_ns": 0.0098,
+        "passed": true
+      }
+    },
+    "vcs_postpnr_sdf": {
+      "passed": true,
+      "sdf_annotated": true
+    },
+    "calibre_signoff": {
+      "passed": true,
+      "die_width_um": 116.81,
+      "die_height_um": 116.64,
+      "die_area_um2": 13624.72,
+      "layout_png": "serv_riscv_core_layout.png",
+      "drc": {
+        "passed": true,
+        "total_violations": 0,
+        "rules_checked": 44,
+        "violating_rules": {}
+      },
+      "lvs": {
+        "passed": true,
+        "status": "CORRECT",
+        "summary": "Total Inst:     10000     10000"
+      }
+    }
+  },
+  "all_passed": true,
+  "elapsed_s": 91.45
+}

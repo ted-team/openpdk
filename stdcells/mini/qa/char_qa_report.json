@@ -1,0 +1,52 @@
+{
+  "tech": "mini",
+  "lib_tag": "mini_bwp12t",
+  "qa": {
+    "passed": true,
+    "corners": [
+      "tt_1p20v_25c",
+      "ss_1p08v_125c",
+      "ff_1p32v_m40c"
+    ],
+    "cells_checked": 162,
+    "tables_checked": 2016,
+    "invd1_nom_delay_ps": {
+      "tt": 86.66,
+      "ss": 135.27,
+      "ff": 56.84
+    },
+    "corner_order_ok": true,
+    "issues": [],
+    "total_issues": 0
+  },
+  "compile": {
+    "lc_db": {
+      "tt_1p20v_25c": {
+        "passed": true,
+        "file": "db/mini_bwp12t_tt_1p20v_25c.db"
+      },
+      "ss_1p08v_125c": {
+        "passed": true,
+        "file": "db/mini_bwp12t_ss_1p08v_125c.db"
+      },
+      "ff_1p32v_m40c": {
+        "passed": true,
+        "file": "db/mini_bwp12t_ff_1p32v_m40c.db"
+      }
+    },
+    "tluplus": {
+      "passed": true,
+      "file": "tluplus/mini_bwp12t_typ.tluplus"
+    },
+    "ndm": {
+      "passed": true,
+      "file": "ndm/mini_bwp12t.ndm"
+    }
+  },
+  "datasheet": "mini_bwp12t_datasheet.md",
+  "libs": [
+    "lib/mini_bwp12t_tt_1p20v_25c.lib",
+    "lib/mini_bwp12t_ss_1p08v_125c.lib",
+    "lib/mini_bwp12t_ff_1p32v_m40c.lib"
+  ]
+}

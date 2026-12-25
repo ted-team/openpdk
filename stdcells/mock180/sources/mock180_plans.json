@@ -1,0 +1,834 @@
+{
+  "FILL1": {
+    "cell_kind": "filler",
+    "fixed_sites": 1,
+    "notes": "1-site BWP physical filler cell."
+  },
+  "FILL2": {
+    "cell_kind": "filler",
+    "fixed_sites": 2,
+    "notes": "2-site BWP physical filler cell."
+  },
+  "FILL4": {
+    "cell_kind": "filler",
+    "fixed_sites": 4,
+    "notes": "4-site BWP physical filler cell."
+  },
+  "FILL8": {
+    "cell_kind": "filler",
+    "fixed_sites": 8,
+    "notes": "8-site BWP physical filler cell."
+  },
+  "TAPCELL": {
+    "cell_kind": "tapcell",
+    "fixed_sites": 3,
+    "notes": "3-site BWP physical P+/N+ well/substrate tap cell."
+  },
+  "TIEH": {
+    "extra_slots": 1,
+    "notes": "3-site constant-1 tie cell."
+  },
+  "TIEL": {
+    "extra_slots": 1,
+    "notes": "3-site constant-0 tie cell."
+  },
+  "INVD1": {
+    "extra_slots": 1,
+    "notes": "1x inverter (1 fingers)."
+  },
+  "INVD2": {
+    "extra_slots": 1,
+    "notes": "2x inverter (2 fingers)."
+  },
+  "INVD4": {
+    "extra_slots": 1,
+    "notes": "4x inverter (4 fingers)."
+  },
+  "INVD8": {
+    "extra_slots": 1,
+    "notes": "8x inverter (8 fingers)."
+  },
+  "BUFFD1": {
+    "extra_slots": 1,
+    "notes": "BUFFD1 2-stage buffer (1+1 fingers)."
+  },
+  "BUFFD2": {
+    "extra_slots": 1,
+    "notes": "BUFFD2 2-stage buffer (1+2 fingers)."
+  },
+  "BUFFD4": {
+    "groups": [
+      [
+        "MN0",
+        "MP0"
+      ],
+      [
+        "MN1",
+        "MP1"
+      ]
+    ],
+    "extra_slots": 1,
+    "notes": "BUFFD4 2-stage buffer (2+4 fingers)."
+  },
+  "BUFFD8": {
+    "groups": [
+      [
+        "MN0",
+        "MP0"
+      ],
+      [
+        "MN1",
+        "MP1"
+      ]
+    ],
+    "extra_slots": 1,
+    "notes": "BUFFD8 2-stage buffer (2+8 fingers)."
+  },
+  "CKBD2": {
+    "extra_slots": 1,
+    "notes": "CKBD2 2-stage buffer (1+2 fingers)."
+  },
+  "CKBD4": {
+    "groups": [
+      [
+        "MN0",
+        "MP0"
+      ],
+      [
+        "MN1",
+        "MP1"
+      ]
+    ],
+    "extra_slots": 1,
+    "notes": "CKBD4 2-stage buffer (2+4 fingers)."
+  },
+  "DLY1D1": {
+    "groups": [
+      [
+        "MN0",
+        "MP0",
+        "MN1",
+        "MP1"
+      ],
+      [
+        "MN2",
+        "MP2",
+        "MN3",
+        "MP3"
+      ]
+    ],
+    "extra_slots": 1,
+    "notes": "4-stage hold-fixing delay cell (2 long-L inner stages)."
+  },
+  "ND2D1": {
+    "extra_slots": 1,
+    "notes": "2-input NAND D1."
+  },
+  "ND2D2": {
+    "extra_slots": 1,
+    "notes": "2-input NAND D2."
+  },
+  "ND3D1": {
+    "extra_slots": 1,
+    "notes": "3-input NAND D1."
+  },
+  "ND4D1": {
+    "extra_slots": 1,
+    "notes": "4-input NAND D1."
+  },
+  "NR2D1": {
+    "extra_slots": 1,
+    "notes": "2-input NOR D1."
+  },
+  "NR2D2": {
+    "extra_slots": 1,
+    "notes": "2-input NOR D2."
+  },
+  "NR3D1": {
+    "extra_slots": 1,
+    "notes": "3-input NOR D1."
+  },
+  "NR4D1": {
+    "extra_slots": 1,
+    "notes": "4-input NOR D1."
+  },
+  "AN2D1": {
+    "extra_slots": 1,
+    "notes": "2-input AND D1 (NAND2+INV)."
+  },
+  "AN2D2": {
+    "extra_slots": 1,
+    "notes": "2-input AND D2 (NAND2+INV).",
+    "groups": [
+      [
+        "MN0",
+        "MN1",
+        "MP0",
+        "MP1"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ]
+  },
+  "AN3D1": {
+    "extra_slots": 1,
+    "notes": "3-input AND D1 (NAND3+INV).",
+    "groups": [
+      [
+        "MN0",
+        "MN1",
+        "MN2",
+        "MP0",
+        "MP1",
+        "MP2"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ]
+  },
+  "AN4D1": {
+    "extra_slots": 1,
+    "notes": "4-input AND D1 (NAND4+INV).",
+    "groups": [
+      [
+        "MN0",
+        "MN1",
+        "MN2",
+        "MN3",
+        "MP0",
+        "MP1",
+        "MP2",
+        "MP3"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ]
+  },
+  "OR2D1": {
+    "extra_slots": 1,
+    "notes": "2-input OR D1 (NOR2+INV)."
+  },
+  "OR2D2": {
+    "extra_slots": 1,
+    "notes": "2-input OR D2 (NOR2+INV).",
+    "groups": [
+      [
+        "MN0",
+        "MN1",
+        "MP0",
+        "MP1"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ]
+  },
+  "OR3D1": {
+    "extra_slots": 1,
+    "notes": "3-input OR D1 (NOR3+INV).",
+    "groups": [
+      [
+        "MN0",
+        "MN1",
+        "MN2",
+        "MP0",
+        "MP1",
+        "MP2"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ]
+  },
+  "OR4D1": {
+    "extra_slots": 1,
+    "notes": "4-input OR D1 (NOR4+INV).",
+    "groups": [
+      [
+        "MN0",
+        "MN1",
+        "MN2",
+        "MN3",
+        "MP0",
+        "MP1",
+        "MP2",
+        "MP3"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ]
+  },
+  "AOI21D1": {
+    "extra_slots": 1,
+    "notes": "AOI21 compound static CMOS gate."
+  },
+  "AOI22D1": {
+    "extra_slots": 1,
+    "notes": "AOI22 compound static CMOS gate."
+  },
+  "AOI211D1": {
+    "extra_slots": 1,
+    "notes": "AOI211 compound static CMOS gate."
+  },
+  "OAI21D1": {
+    "extra_slots": 1,
+    "notes": "OAI21 compound static CMOS gate."
+  },
+  "OAI22D1": {
+    "extra_slots": 1,
+    "notes": "OAI22 compound static CMOS gate."
+  },
+  "OAI211D1": {
+    "extra_slots": 1,
+    "notes": "OAI211 compound static CMOS gate."
+  },
+  "XOR2D1": {
+    "groups": [
+      [
+        "MN_a1",
+        "MP_a1",
+        "MN_a2",
+        "MP_a2",
+        "MN_a2b",
+        "MP_a2b"
+      ],
+      [
+        "MN_tg0",
+        "MP_tg0",
+        "MN_tg1",
+        "MP_tg1"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ],
+    "notes": "3-stage TG XOR2 D1."
+  },
+  "XOR2D2": {
+    "groups": [
+      [
+        "MN_a1",
+        "MP_a1",
+        "MN_a2",
+        "MP_a2",
+        "MN_a2b",
+        "MP_a2b"
+      ],
+      [
+        "MN_tg0",
+        "MP_tg0",
+        "MN_tg1",
+        "MP_tg1"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ],
+    "notes": "3-stage TG XOR2 D2."
+  },
+  "XNOR2D1": {
+    "groups": [
+      [
+        "MN_a1",
+        "MP_a1",
+        "MN_a2",
+        "MP_a2",
+        "MN_a2b",
+        "MP_a2b"
+      ],
+      [
+        "MN_tg0",
+        "MP_tg0",
+        "MN_tg1",
+        "MP_tg1"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ],
+    "notes": "3-stage TG XNOR2 D1."
+  },
+  "MUX2D1": {
+    "groups": [
+      [
+        "MN_s",
+        "MP_s",
+        "MN_i0",
+        "MP_i0",
+        "MN_i1",
+        "MP_i1"
+      ],
+      [
+        "MN_tg0",
+        "MP_tg0",
+        "MN_tg1",
+        "MP_tg1"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ],
+    "left_ports": [
+      "I0",
+      "I1",
+      "S"
+    ],
+    "right_ports": [
+      "Z"
+    ],
+    "gate_order_hint": [
+      "I0",
+      "I1",
+      "S",
+      "sn",
+      "n_m"
+    ],
+    "notes": "3-stage TG MUX2 D1."
+  },
+  "MUX2D2": {
+    "groups": [
+      [
+        "MN_s",
+        "MP_s",
+        "MN_i0",
+        "MP_i0",
+        "MN_i1",
+        "MP_i1"
+      ],
+      [
+        "MN_tg0",
+        "MP_tg0",
+        "MN_tg1",
+        "MP_tg1"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ],
+    "left_ports": [
+      "I0",
+      "I1",
+      "S"
+    ],
+    "right_ports": [
+      "Z"
+    ],
+    "gate_order_hint": [
+      "I0",
+      "I1",
+      "S",
+      "sn",
+      "n_m"
+    ],
+    "notes": "3-stage TG MUX2 D2."
+  },
+  "MUX2ND1": {
+    "groups": [
+      [
+        "MN_s",
+        "MP_s"
+      ],
+      [
+        "MN_0a",
+        "MN_0b",
+        "MP_0a",
+        "MP_0b",
+        "MN_1a",
+        "MN_1b",
+        "MP_1a",
+        "MP_1b"
+      ]
+    ],
+    "left_ports": [
+      "I0",
+      "I1",
+      "S"
+    ],
+    "right_ports": [
+      "ZN"
+    ],
+    "notes": "Compact 10T inverting 2:1 MUX."
+  },
+  "HA1D1": {
+    "groups": [
+      [
+        "MN_c0",
+        "MN_c1",
+        "MP_c0",
+        "MP_c1",
+        "MN_co",
+        "MP_co"
+      ],
+      [
+        "MN_s0",
+        "MN_s1",
+        "MN_s2",
+        "MP_s0",
+        "MP_s1",
+        "MP_s2"
+      ],
+      [
+        "MN_so",
+        "MP_so"
+      ]
+    ],
+    "left_ports": [
+      "A",
+      "B"
+    ],
+    "right_ports": [
+      "S",
+      "CO"
+    ],
+    "notes": "14T static CMOS Half Adder."
+  },
+  "FA1D1": {
+    "groups": [
+      [
+        "MN_ca",
+        "MN_cb",
+        "MN_cc",
+        "MN_cd",
+        "MN_ce",
+        "MP_ca",
+        "MP_cb",
+        "MP_cc",
+        "MP_cd",
+        "MP_ce"
+      ],
+      [
+        "MN_co",
+        "MP_co"
+      ],
+      [
+        "MN_sa",
+        "MN_sb",
+        "MN_sc",
+        "MP_sa",
+        "MP_sb",
+        "MP_sc"
+      ],
+      [
+        "MN_sd",
+        "MN_se",
+        "MN_sf",
+        "MN_sg",
+        "MP_sd",
+        "MP_se",
+        "MP_sf",
+        "MP_sg"
+      ],
+      [
+        "MN_so",
+        "MP_so"
+      ]
+    ],
+    "left_ports": [
+      "A",
+      "B",
+      "CI"
+    ],
+    "right_ports": [
+      "S",
+      "CO"
+    ],
+    "notes": "28T Mirror Static CMOS Full Adder."
+  },
+  "DFQD1": {
+    "groups": [
+      [
+        "MN_c1",
+        "MP_c1",
+        "MN_c2",
+        "MP_c2"
+      ],
+      [
+        "MP_m1",
+        "MP_m2",
+        "MN_m1",
+        "MN_m2",
+        "MN_mi",
+        "MP_mi",
+        "MP_mf1",
+        "MP_mf2",
+        "MN_mf1",
+        "MN_mf2"
+      ],
+      [
+        "MP_tg",
+        "MN_tg"
+      ],
+      [
+        "MN_si",
+        "MP_si",
+        "MP_sf1",
+        "MP_sf2",
+        "MN_sf1",
+        "MN_sf2",
+        "MN_out",
+        "MP_out"
+      ]
+    ],
+    "left_ports": [
+      "D",
+      "CP"
+    ],
+    "right_ports": [
+      "Q"
+    ],
+    "notes": "4-stage positive-edge DFF D1."
+  },
+  "DFQD2": {
+    "groups": [
+      [
+        "MN_c1",
+        "MP_c1",
+        "MN_c2",
+        "MP_c2"
+      ],
+      [
+        "MP_m1",
+        "MP_m2",
+        "MN_m1",
+        "MN_m2",
+        "MN_mi",
+        "MP_mi",
+        "MP_mf1",
+        "MP_mf2",
+        "MN_mf1",
+        "MN_mf2"
+      ],
+      [
+        "MP_tg",
+        "MN_tg"
+      ],
+      [
+        "MN_si",
+        "MP_si",
+        "MP_sf1",
+        "MP_sf2",
+        "MN_sf1",
+        "MN_sf2",
+        "MN_out",
+        "MP_out"
+      ]
+    ],
+    "left_ports": [
+      "D",
+      "CP"
+    ],
+    "right_ports": [
+      "Q"
+    ],
+    "notes": "4-stage positive-edge DFF D2."
+  },
+  "DFCNQD1": {
+    "groups": [
+      [
+        "MN_c1",
+        "MP_c1",
+        "MN_c2",
+        "MP_c2"
+      ],
+      [
+        "MP_m1",
+        "MP_m2",
+        "MP_mr",
+        "MN_m0",
+        "MN_m1",
+        "MN_m2"
+      ],
+      [
+        "MN_mi",
+        "MP_mi",
+        "MP_mf1",
+        "MP_mf2",
+        "MN_mf1",
+        "MN_mf2"
+      ],
+      [
+        "MP_tg",
+        "MN_tg"
+      ],
+      [
+        "MN_si0",
+        "MN_si1",
+        "MP_si0",
+        "MP_si1",
+        "MP_sf1",
+        "MP_sf2",
+        "MN_sf1",
+        "MN_sf2"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ],
+    "left_ports": [
+      "D",
+      "CP",
+      "CDN"
+    ],
+    "right_ports": [
+      "Q"
+    ],
+    "notes": "28T positive-edge DFF with async active-low Clear CDN."
+  },
+  "DFCND1": {
+    "groups": [
+      [
+        "MN_c1",
+        "MP_c1",
+        "MN_c2",
+        "MP_c2"
+      ],
+      [
+        "MP_m1",
+        "MP_m2",
+        "MP_mr",
+        "MN_m0",
+        "MN_m1",
+        "MN_m2"
+      ],
+      [
+        "MN_mi",
+        "MP_mi",
+        "MP_mf1",
+        "MP_mf2",
+        "MN_mf1",
+        "MN_mf2"
+      ],
+      [
+        "MP_tg",
+        "MN_tg"
+      ],
+      [
+        "MN_si0",
+        "MN_si1",
+        "MP_si0",
+        "MP_si1",
+        "MP_sf1",
+        "MP_sf2",
+        "MN_sf1",
+        "MN_sf2"
+      ],
+      [
+        "MN_out",
+        "MP_out",
+        "MN_qn",
+        "MP_qn"
+      ]
+    ],
+    "left_ports": [
+      "D",
+      "CP",
+      "CDN"
+    ],
+    "right_ports": [
+      "Q",
+      "QN"
+    ],
+    "notes": "30T positive-edge DFF with async active-low Clear CDN and complementary Q/QN outputs."
+  },
+  "DFSNQD1": {
+    "groups": [
+      [
+        "MN_c1",
+        "MP_c1",
+        "MN_c2",
+        "MP_c2"
+      ],
+      [
+        "MP_m1",
+        "MP_m2",
+        "MN_m1",
+        "MN_m2",
+        "MN_mi0",
+        "MN_mi1",
+        "MP_mi0",
+        "MP_mi1"
+      ],
+      [
+        "MP_mf1",
+        "MP_mf2",
+        "MN_mf1",
+        "MN_mf2"
+      ],
+      [
+        "MP_tg",
+        "MN_tg"
+      ],
+      [
+        "MP_sr",
+        "MN_si",
+        "MP_si",
+        "MP_sf1",
+        "MP_sf2",
+        "MN_sf0",
+        "MN_sf1",
+        "MN_sf2"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ],
+    "left_ports": [
+      "D",
+      "CP",
+      "SDN"
+    ],
+    "right_ports": [
+      "Q"
+    ],
+    "notes": "28T positive-edge DFF with async active-low Preset SDN."
+  },
+  "LHQD1": {
+    "groups": [
+      [
+        "MN_e1",
+        "MP_e1",
+        "MN_e2",
+        "MP_e2"
+      ],
+      [
+        "MN_tg",
+        "MP_tg",
+        "MN_i1",
+        "MP_i1",
+        "MP_fb1",
+        "MP_fb2",
+        "MN_fb1",
+        "MN_fb2"
+      ],
+      [
+        "MN_out",
+        "MP_out"
+      ]
+    ],
+    "left_ports": [
+      "D",
+      "E"
+    ],
+    "right_ports": [
+      "Q"
+    ],
+    "notes": "14T positive-level-sensitive D latch."
+  }
+}
