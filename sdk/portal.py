@@ -460,9 +460,16 @@ def _svg_qa_model(pdk, spec, qa_data):
         out.append(
             f'<text x="{chart_x + (gi + 0.5) * grp_w:.1f}" y="{chart_y + chart_h + 18}" text-anchor="middle" class="tiny mono" font-weight="700">{escape(mlbl)}</text>'
         )
+    has_skew = {"sf", "fs"} <= set(spec["corners"])
+    has_nm = bool(spec.get("noise")) and bool(spec.get("montecarlo"))
+    c_badge = (
+        "5 Corners (TT/FF/SS/SF/FS) · Noise · MC"
+        if has_skew and has_nm
+        else "Corner Order: FF > TT > SS (rel ≤ 1e-5)"
+    )
     out.append(
-        _svg_pill(36, 380, 224, "Vt Order: LVT > SVT > HVT", bg="#047460")
-        + _svg_pill(272, 380, 260, "Corner Order: FF > TT > SS (rel ≤ 1e-5)", bg="#0b6bcb")
+        _svg_pill(36, 380, 210, "Vt Order: LVT > SVT > HVT", bg="#047460")
+        + _svg_pill(256, 380, 280, c_badge, bg="#0b6bcb")
     )
 
     # Right Top: rpoly corner + m=2 resistance scaling
@@ -1480,6 +1487,46 @@ def render_html(pdk, spec, texts, *, asset_prefix="", pdf_href="PDK.pdf", live=T
                 for c in spec["corners"]
             )
             body.append(f'<div class="grid-3">{"".join(c_cards)}</div>')
+            if sec.get("noise"):
+                nz = sec["noise"]
+                r_note = " Poly resistors enable Johnson thermal noise (<code>isnoisy=yes</code>)." if nz.get("resistor_thermal") else ""
+                n_rows = "".join(
+                    f'<tr><td><strong>{pol.upper()}MOS</strong></td>'
+                    f'<td class="mono">{nz["fnoimod"]}</td><td class="mono">{nz["tnoimod"]}</td>'
+                    f'<td class="mono">{nz[pol]["noia"]:g}</td><td class="mono">{nz[pol]["noib"]:g}</td>'
+                    f'<td class="mono">{nz[pol]["noic"]:g}</td><td class="mono">{nz["em"]:g}</td>'
+                    f'<td class="mono">{nz["ef"]:g}</td><td class="mono">{nz["ntnoi"]:g}</td></tr>'
+                    for pol in ("n", "p")
+                )
+                body.append(
+                    '<div class="card">'
+                    '<div class="card-head"><h3>Device Noise Models (BSIM4 1/f + Thermal &amp; Resistor)</h3>'
+                    '<span class="badge">Noise QA</span></div>'
+                    f'<p class="meta">Embedded in every corner <code>.sp</code> and <code>mc.sp</code>.{r_note}</p>'
+                    '<div class="table-wrap"><table><thead><tr>'
+                    '<th>Polarity</th><th>fnoimod</th><th>tnoimod</th><th>noia</th><th>noib</th><th>noic</th><th>em</th><th>ef</th><th>ntnoi</th>'
+                    f'</tr></thead><tbody>{n_rows}</tbody></table></div></div>'
+                )
+            if sec.get("montecarlo"):
+                mc = sec["montecarlo"]
+                pr, ms = mc["process"], mc["mismatch"]
+                mc_rows = (
+                    f'<tr><td>Global Process (1σ)</td><td>Threshold shift <code>dvth</code></td><td class="mono">{pr["dvth_n_V"]*1e3:g}</td><td class="mono">{pr["dvth_p_V"]*1e3:g}</td><td>mV</td></tr>'
+                    f'<tr><td>Global Process (1σ)</td><td>Mobility shift <code>du0/u0</code></td><td class="mono">{pr["du0_n_rel"]*100:g}</td><td class="mono">{pr["du0_p_rel"]*100:g}</td><td>%</td></tr>'
+                    f'<tr><td>Global Process (1σ)</td><td>Passive <code>dR/R</code>, <code>dC/C</code></td><td class="mono">{pr["dr_rel"]*100:g}</td><td class="mono">{pr["dc_rel"]*100:g}</td><td>%</td></tr>'
+                    f'<tr><td>Local Mismatch (1σ)</td><td>Pelgrom <code>Avt</code></td><td class="mono">{ms["avt_n_mV_um"]:g}</td><td class="mono">{ms["avt_p_mV_um"]:g}</td><td>mV·µm</td></tr>'
+                    f'<tr><td>Local Mismatch (1σ)</td><td>Pelgrom <code>Abeta</code></td><td class="mono">{ms["abeta_n_pct_um"]:g}</td><td class="mono">{ms["abeta_p_pct_um"]:g}</td><td>%·µm</td></tr>'
+                    f'<tr><td>Local Mismatch (1σ)</td><td>Passive <code>Ar</code>, <code>Ac</code></td><td class="mono">{ms["ar_pct_um"]:g}</td><td class="mono">{ms["ac_pct_um"]:g}</td><td>%·µm</td></tr>'
+                )
+                body.append(
+                    '<div class="card">'
+                    '<div class="card-head"><h3>Statistical Monte Carlo Models (Process + Pelgrom Mismatch)</h3>'
+                    '<span class="badge">section=mc</span></div>'
+                    '<p class="meta">Shipped in <code>oa/models/spectre/mc.scs</code> and <code>toplevel.scs section=mc</code> using <code>inline subckt</code> Pelgrom <code>1/sqrt(W*L)</code> scaling.</p>'
+                    '<div class="table-wrap"><table><thead><tr>'
+                    '<th>Variation Scope</th><th>Parameter</th><th>NMOS / R</th><th>PMOS / C</th><th>Unit</th>'
+                    f'</tr></thead><tbody>{mc_rows}</tbody></table></div></div>'
+                )
             body.append(
                 f'<div class="filter-bar no-print"><span class="filter-label">Filter Corner:</span>{corner_btns}</div>'
             )

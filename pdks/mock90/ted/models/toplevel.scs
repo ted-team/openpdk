@@ -9,4 +9,13 @@ endsection ff
 section ss
 include "ss.scs"
 endsection ss
+section sf
+include "sf.scs"
+endsection sf
+section fs
+include "fs.scs"
+endsection fs
+section mc
+include "mc.scs"
+endsection mc
 endlibrary mock90

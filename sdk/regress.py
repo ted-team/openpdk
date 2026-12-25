@@ -118,6 +118,19 @@ def run(spec, lib, acceptance=False):
                     < delays["hvt"][c][field],
                     c + " vt order",
                 )
+    for vt, row in delays.items():
+        if "sf" in row:
+            check(
+                row["sf"]["pre_ps"] > row["tt"]["pre_ps"]
+                and row["sf"]["rise_pre_ps"] < row["tt"]["rise_pre_ps"],
+                vt + " sf skewed corner order",
+            )
+        if "fs" in row:
+            check(
+                row["fs"]["pre_ps"] < row["tt"]["pre_ps"]
+                and row["fs"]["rise_pre_ps"] > row["tt"]["rise_pre_ps"],
+                vt + " fs skewed corner order",
+            )
     for name in spec["resistors"]:
         for length in (2, 4):
             cell = f"test_{name}_{length}"

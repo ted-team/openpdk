@@ -27,6 +27,12 @@ corner_map:
     - ff
   ss:
     - ss
+  sf:
+    - sf
+  fs:
+    - fs
+  mc:
+    - mc
 settings:
   global_supplies: false
 layer_map:

@@ -3,8 +3,8 @@ e2e/ota5t/drc,OA layout / Stream / Calibre,all rules clean
 e2e/ota5t/lvs,SI auLvs / Calibre,CORRECT
 e2e/ota5t/pex,Calibre xRC,"8 nets, matched inputs, C within 0.1% of GDS"
 e2e/ota5t/tt,"Spectre pre/post 1 pF, physical body ties","pre vs baseline: gain ±0.5 dB, UGF/Idd ±5%, output ±15 mV. Post: gain delta <1 dB, UGF drop <5%, output shift <100 mV"
-e2e/ota5t/ff,"Spectre pre/post 1 pF, physical body ties","pre vs baseline: gain ±0.5 dB, UGF/Idd ±5%, output ±15 mV. Post: gain delta <1 dB, UGF drop <5%, output shift <100 mV"
 e2e/ota5t/ss,"Spectre pre/post 1 pF, physical body ties","pre vs baseline: gain ±0.5 dB, UGF/Idd ±5%, output ±15 mV. Post: gain delta <1 dB, UGF drop <5%, output shift <100 mV"
+e2e/ota5t/ff,"Spectre pre/post 1 pF, physical body ties","pre vs baseline: gain ±0.5 dB, UGF/Idd ±5%, output ±15 mV. Post: gain delta <1 dB, UGF drop <5%, output shift <100 mV"
 e2e/ota5t/narrow,M1 width 0.5*M1.W,M1.W violation
 e2e/ota5t/wrong_w,M1 transistor W +50%,property mismatch
 e2e/ota5t/no_tap,delete PTAP OD,missing body tap

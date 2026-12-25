@@ -1,0 +1,61 @@
+simulator lang=spectre
+include "mc.sp"
+parameters mc_dvth_n_g=0 mc_dvth_p_g=0 mc_du0_n_g=0 mc_du0_p_g=0 mc_dr_g=0 mc_dc_g=0 mc_dvth_n_m=0 mc_dvth_p_m=0 mc_du0_n_m=0 mc_du0_p_m=0 mc_dr_m=0 mc_dc_m=0
+statistics {
+  process {
+    vary mc_dvth_n_g dist=gauss std=0.012
+    vary mc_dvth_p_g dist=gauss std=0.012
+    vary mc_du0_n_g  dist=gauss std=0.03
+    vary mc_du0_p_g  dist=gauss std=0.03
+    vary mc_dr_g     dist=gauss std=0.033
+    vary mc_dc_g     dist=gauss std=0.03
+  }
+  mismatch {
+    vary mc_dvth_n_m dist=gauss std=1
+    vary mc_dvth_p_m dist=gauss std=1
+    vary mc_du0_n_m  dist=gauss std=1
+    vary mc_du0_p_m  dist=gauss std=1
+    vary mc_dr_m     dist=gauss std=1
+    vary mc_dc_m     dist=gauss std=1
+  }
+}
+inline subckt nch (d g s b)
+parameters w=1u l=0.09u nf=1
+parameters area_um2=max(w*l*1e12, 1e-4)
+nch (d g s b) nch_mc_core w=w l=l nf=nf delvto=(mc_dvth_n_g + (0.0032/sqrt(area_um2))*mc_dvth_n_m) mulu0=max(0.2, 1 + mc_du0_n_g + (0.011/sqrt(area_um2))*mc_du0_n_m)
+ends nch
+inline subckt pch (d g s b)
+parameters w=1u l=0.09u nf=1
+parameters area_um2=max(w*l*1e12, 1e-4)
+pch (d g s b) pch_mc_core w=w l=l nf=nf delvto=(mc_dvth_p_g + (0.0036/sqrt(area_um2))*mc_dvth_p_m) mulu0=max(0.2, 1 + mc_du0_p_g + (0.013/sqrt(area_um2))*mc_du0_p_m)
+ends pch
+inline subckt nch_lvt (d g s b)
+parameters w=1u l=0.09u nf=1
+parameters area_um2=max(w*l*1e12, 1e-4)
+nch_lvt (d g s b) nch_lvt_mc_core w=w l=l nf=nf delvto=(mc_dvth_n_g + (0.0032/sqrt(area_um2))*mc_dvth_n_m) mulu0=max(0.2, 1 + mc_du0_n_g + (0.011/sqrt(area_um2))*mc_du0_n_m)
+ends nch_lvt
+inline subckt pch_lvt (d g s b)
+parameters w=1u l=0.09u nf=1
+parameters area_um2=max(w*l*1e12, 1e-4)
+pch_lvt (d g s b) pch_lvt_mc_core w=w l=l nf=nf delvto=(mc_dvth_p_g + (0.0036/sqrt(area_um2))*mc_dvth_p_m) mulu0=max(0.2, 1 + mc_du0_p_g + (0.013/sqrt(area_um2))*mc_du0_p_m)
+ends pch_lvt
+inline subckt nch_hvt (d g s b)
+parameters w=1u l=0.09u nf=1
+parameters area_um2=max(w*l*1e12, 1e-4)
+nch_hvt (d g s b) nch_hvt_mc_core w=w l=l nf=nf delvto=(mc_dvth_n_g + (0.0032/sqrt(area_um2))*mc_dvth_n_m) mulu0=max(0.2, 1 + mc_du0_n_g + (0.011/sqrt(area_um2))*mc_du0_n_m)
+ends nch_hvt
+inline subckt pch_hvt (d g s b)
+parameters w=1u l=0.09u nf=1
+parameters area_um2=max(w*l*1e12, 1e-4)
+pch_hvt (d g s b) pch_hvt_mc_core w=w l=l nf=nf delvto=(mc_dvth_p_g + (0.0036/sqrt(area_um2))*mc_dvth_p_m) mulu0=max(0.2, 1 + mc_du0_p_g + (0.013/sqrt(area_um2))*mc_du0_p_m)
+ends pch_hvt
+subckt rpoly (a b)
+parameters w=1u l=4u
+parameters area_um2=max(w*l*1e12, 1e-4)
+Rpoly (a b) resistor r=max(1, (100*l/w)*(1 + mc_dr_g + (0.015/sqrt(area_um2))*mc_dr_m)) isnoisy=yes
+ends rpoly
+subckt mom (a b)
+parameters l_um=4 nfinger=4 nlayer=1
+parameters area_eff=max(nlayer*(nfinger-1)*l_um, 1e-4)
+Cmom (a b) capacitor c=max(1e-18, nlayer*(nfinger-1)*(l_um-0.28)*0.2e-15*(1 + mc_dc_g + (0.008/sqrt(area_eff))*mc_dc_m))
+ends mom

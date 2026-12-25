@@ -100,7 +100,9 @@ def checks(add, spec, result):
             pex["total_ff"], pex.get("area_estimate_ff", 0), rel_tol=0.001
         ),
     )
-    for c in spec["corners"]:
+    for c in ("tt", "ss", "ff"):
+        if c not in spec["corners"]:
+            continue
         pre = result.get("pre", {}).get(c, {})
         post = result.get("post", {}).get(c, {})
         target = spec["benchmarks"][c]

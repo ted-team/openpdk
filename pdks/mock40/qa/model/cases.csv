@@ -5,45 +5,85 @@ model/nch.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/nch.ff.spectre,model/ff.scs,0.000611083 A rel=1e-5 abs=3e-12
 model/nch.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/nch.ss.spectre,model/ss.scs,0.00047907 A rel=1e-5 abs=3e-12
+model/nch.sf.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch.sf.spectre,model/sf.scs,0.00047907 A rel=1e-5 abs=3e-12
+model/nch.fs.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch.fs.spectre,model/fs.scs,0.000611083 A rel=1e-5 abs=3e-12
 model/pch.tt.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/pch.tt.spectre,model/tt.scs,-0.000269058 A rel=1e-5 abs=3e-12
 model/pch.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/pch.ff.spectre,model/ff.scs,-0.000306115 A rel=1e-5 abs=3e-12
 model/pch.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/pch.ss.spectre,model/ss.scs,-0.00023909 A rel=1e-5 abs=3e-12
+model/pch.sf.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch.sf.spectre,model/sf.scs,-0.000306115 A rel=1e-5 abs=3e-12
+model/pch.fs.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch.fs.spectre,model/fs.scs,-0.00023909 A rel=1e-5 abs=3e-12
 model/nch_lvt.tt.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/nch_lvt.tt.spectre,model/tt.scs,0.000620087 A rel=1e-5 abs=3e-12
 model/nch_lvt.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/nch_lvt.ff.spectre,model/ff.scs,0.000692898 A rel=1e-5 abs=3e-12
 model/nch_lvt.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/nch_lvt.ss.spectre,model/ss.scs,0.000556823 A rel=1e-5 abs=3e-12
+model/nch_lvt.sf.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch_lvt.sf.spectre,model/sf.scs,0.000556823 A rel=1e-5 abs=3e-12
+model/nch_lvt.fs.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch_lvt.fs.spectre,model/fs.scs,0.000692898 A rel=1e-5 abs=3e-12
 model/pch_lvt.tt.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/pch_lvt.tt.spectre,model/tt.scs,-0.00032592 A rel=1e-5 abs=3e-12
 model/pch_lvt.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/pch_lvt.ff.spectre,model/ff.scs,-0.000363762 A rel=1e-5 abs=3e-12
 model/pch_lvt.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/pch_lvt.ss.spectre,model/ss.scs,-0.000293855 A rel=1e-5 abs=3e-12
+model/pch_lvt.sf.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch_lvt.sf.spectre,model/sf.scs,-0.000363762 A rel=1e-5 abs=3e-12
+model/pch_lvt.fs.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch_lvt.fs.spectre,model/fs.scs,-0.000293855 A rel=1e-5 abs=3e-12
 model/nch_hvt.tt.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/nch_hvt.tt.spectre,model/tt.scs,0.000463047 A rel=1e-5 abs=3e-12
 model/nch_hvt.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/nch_hvt.ff.spectre,model/ff.scs,0.000529552 A rel=1e-5 abs=3e-12
 model/nch_hvt.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/nch_hvt.ss.spectre,model/ss.scs,0.000400898 A rel=1e-5 abs=3e-12
+model/nch_hvt.sf.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch_hvt.sf.spectre,model/sf.scs,0.000400898 A rel=1e-5 abs=3e-12
+model/nch_hvt.fs.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/nch_hvt.fs.spectre,model/fs.scs,0.000529552 A rel=1e-5 abs=3e-12
 model/pch_hvt.tt.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/pch_hvt.tt.spectre,model/tt.scs,-0.000214436 A rel=1e-5 abs=3e-12
 model/pch_hvt.ff.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/pch_hvt.ff.spectre,model/ff.scs,-0.000250459 A rel=1e-5 abs=3e-12
 model/pch_hvt.ss.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
 model/pch_hvt.ss.spectre,model/ss.scs,-0.000187004 A rel=1e-5 abs=3e-12
+model/pch_hvt.sf.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch_hvt.sf.spectre,model/sf.scs,-0.000250459 A rel=1e-5 abs=3e-12
+model/pch_hvt.fs.sweep,27 C; DC or AC sweep,"BSIM4 transfer, output, gm, gds, Ion"
+model/pch_hvt.fs.spectre,model/fs.scs,-0.000187004 A rel=1e-5 abs=3e-12
 model/rpoly.tt.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
 model/rpoly.tt.spectre,model/tt.scs,400 ohm rel=1e-5 abs=3e-12
 model/rpoly.ff.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
 model/rpoly.ff.spectre,model/ff.scs,360 ohm rel=1e-5 abs=3e-12
 model/rpoly.ss.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
 model/rpoly.ss.spectre,model/ss.scs,440 ohm rel=1e-5 abs=3e-12
+model/rpoly.sf.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/rpoly.sf.spectre,model/sf.scs,400 ohm rel=1e-5 abs=3e-12
+model/rpoly.fs.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/rpoly.fs.spectre,model/fs.scs,400 ohm rel=1e-5 abs=3e-12
 model/mom.tt.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
 model/mom.tt.spectre,model/tt.scs,2.316 fF rel=1e-5 abs=3e-12
 model/mom.ff.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
 model/mom.ff.spectre,model/ff.scs,2.316 fF rel=1e-5 abs=3e-12
 model/mom.ss.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
 model/mom.ss.spectre,model/ss.scs,2.316 fF rel=1e-5 abs=3e-12
+model/mom.sf.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/mom.sf.spectre,model/sf.scs,2.316 fF rel=1e-5 abs=3e-12
+model/mom.fs.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
+model/mom.fs.spectre,model/fs.scs,2.316 fF rel=1e-5 abs=3e-12
+model/corners.order,tt/ff/ss/sf/fs Spectre Ion,"FF > TT > SS; SF=(SS_n,FF_p); FS=(FF_n,SS_p)"
+model/noise.nch,model/noise.scs (100 Hz - 1 GHz),"1/f slope matches ef (±18%), thermal floor 0.4 <= gamma <= 4.0"
+model/noise.pch,model/noise.scs (100 Hz - 1 GHz),"1/f slope matches ef (±18%), thermal floor 0.4 <= gamma <= 4.0"
+model/noise.rpoly,model/noise.scs (1 kHz - 1 MHz),flat Johnson thermal noise sqrt(4kT/R) ±1%
+model/mc.nominal,model/mc.scs nominal DC,matches TT Ion and rpoly anchors (rel=1e-5)
+model/mc.process,model/mc.scs process (20 runs),matched pair delta < 1 pA; global CV > 0.5%
+model/mc.mismatch,model/mc.scs mismatch (30 runs),independent device mismatch spread > 0.2% (MOS) / > 0.1% (rpoly)
+model/mc.pelgrom,model/mc.scs 16x area scaling,large-area relative mismatch < 0.65x small-area

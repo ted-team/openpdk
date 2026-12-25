@@ -1,6 +1,6 @@
 # mock130 Process Design Manual
 
-Manual Spec v1 · 17 layers · 3 corners · 44 DRC rules
+Manual Spec v1 · 17 layers · 5 corners · 44 DRC rules
 
 [1 Process Overview](#sec-1) · [2 Installation and Usage](#sec-2) · [3 Layer Definitions](#sec-3) · [4 Models and Process Corners](#sec-4) · [5 Schematic Symbols and Parameterized Layouts](#sec-5) · [6 Design Rule Checking (DRC)](#sec-6) · [7 Layout Versus Schematic (LVS)](#sec-7) · [8 Parasitic Extraction (PEX)](#sec-8) · [9 Verification and Limitations](#sec-9) · [10 Quality Assurance (QA) and Measured Results](#sec-10) · [11 Changes and Provenance](#sec-11)
 
@@ -234,6 +234,22 @@ Slow-slow corner with independent N and P parameter sets modeling reduced drive 
 
 BSIM4, supply 1.2 V, effective Vth shift (vs TT): NMOS +0.02044 V / PMOS |Vth| +0.01727 V (SVT vth0 = 0.3722 / -0.3415 V), sheet resistance multiplier 1.1. Spectre only.
 
+### sf
+
+<!-- pdk:corner/sf -->
+Slow-NMOS / fast-PMOS skewed corner combining SS NMOS and FF PMOS BSIM4 parameter sets at nominal sheet resistance to stress asymmetric rise/fall skew and analog headroom.
+<!-- /pdk -->
+
+BSIM4, supply 1.2 V, effective Vth shift (vs TT): NMOS +0.02044 V / PMOS |Vth| -0.01785 V (SVT vth0 = 0.3722 / -0.3064 V), sheet resistance multiplier 1. Spectre only.
+
+### fs
+
+<!-- pdk:corner/fs -->
+Fast-NMOS / slow-PMOS skewed corner combining FF NMOS and SS PMOS BSIM4 parameter sets at nominal sheet resistance to stress asymmetric rise/fall skew and pull-down dominance.
+<!-- /pdk -->
+
+BSIM4, supply 1.2 V, effective Vth shift (vs TT): NMOS -0.001818 V / PMOS |Vth| +0.01727 V (SVT vth0 = 0.35 / -0.3415 V), sheet resistance multiplier 1. Spectre only.
+
 ### nch
 
 <!-- pdk:model/nch -->
@@ -242,9 +258,11 @@ Standard-Vt NMOS, BSIM4 4.8.1, SPICE Level 54. `vth0_V` is signed; `u0` is in cm
 
 | Corner | Model Parameters |
 | --- | --- |
-| TT | level = 54, cg_p = 95.0951, vth0_V = 0.351783, vdd_V = 1.2, toxe_nm = 2.7, u0 = 383.915, vsat = 77251, ua_nm = 0.45, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = -0.00181611, delta = 0.01 |
-| FF | level = 54, cg_p = 88.6423, vth0_V = 0.349965, vdd_V = 1.2, toxe_nm = 2.7, u0 = 468.726, vsat = 71740, ua_nm = 0.45, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = -0.00542047, delta = 0.01 |
-| SS | level = 54, cg_p = 98.6016, vth0_V = 0.372225, vdd_V = 1.2, toxe_nm = 2.7, u0 = 352.838, vsat = 73902.4, ua_nm = 0.45, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.000150336, delta = 0.01 |
+| TT | level = 54, cg_p = 95.0951, vth0_V = 0.351783, vdd_V = 1.2, toxe_nm = 2.7, u0 = 383.915, vsat = 77251, ua_nm = 0.45, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = -0.00181611, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FF | level = 54, cg_p = 88.6423, vth0_V = 0.349965, vdd_V = 1.2, toxe_nm = 2.7, u0 = 468.726, vsat = 71740, ua_nm = 0.45, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = -0.00542047, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SS | level = 54, cg_p = 98.6016, vth0_V = 0.372225, vdd_V = 1.2, toxe_nm = 2.7, u0 = 352.838, vsat = 73902.4, ua_nm = 0.45, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.000150336, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SF | level = 54, cg_p = 95.0951, vth0_V = 0.372225, vdd_V = 1.2, toxe_nm = 2.7, u0 = 352.838, vsat = 73902.4, ua_nm = 0.45, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.000150336, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FS | level = 54, cg_p = 95.0951, vth0_V = 0.349965, vdd_V = 1.2, toxe_nm = 2.7, u0 = 468.726, vsat = 71740, ua_nm = 0.45, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = -0.00542047, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
 
 ### pch
 
@@ -254,9 +272,11 @@ Standard-Vt PMOS, BSIM4 4.8.1, SPICE Level 54. `vth0_V` is signed; `u0` is in cm
 
 | Corner | Model Parameters |
 | --- | --- |
-| TT | level = 54, cg_p = 95.0951, vth0_V = -0.324267, vdd_V = 1.2, toxe_nm = 2.7, u0 = 128.555, vsat = 74170.6, ua_nm = 1.15, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = 0.00346952, delta = 0.01 |
-| FF | level = 54, cg_p = 88.6423, vth0_V = -0.306419, vdd_V = 1.2, toxe_nm = 2.7, u0 = 127.26, vsat = 85137.8, ua_nm = 1.15, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = 0.00749892, delta = 0.01 |
-| SS | level = 54, cg_p = 98.6016, vth0_V = -0.341538, vdd_V = 1.2, toxe_nm = 2.7, u0 = 120.985, vsat = 72361.8, ua_nm = 1.15, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.00114184, delta = 0.01 |
+| TT | level = 54, cg_p = 95.0951, vth0_V = -0.324267, vdd_V = 1.2, toxe_nm = 2.7, u0 = 128.555, vsat = 74170.6, ua_nm = 1.15, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = 0.00346952, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FF | level = 54, cg_p = 88.6423, vth0_V = -0.306419, vdd_V = 1.2, toxe_nm = 2.7, u0 = 127.26, vsat = 85137.8, ua_nm = 1.15, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = 0.00749892, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SS | level = 54, cg_p = 98.6016, vth0_V = -0.341538, vdd_V = 1.2, toxe_nm = 2.7, u0 = 120.985, vsat = 72361.8, ua_nm = 1.15, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.00114184, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SF | level = 54, cg_p = 95.0951, vth0_V = -0.306419, vdd_V = 1.2, toxe_nm = 2.7, u0 = 127.26, vsat = 85137.8, ua_nm = 1.15, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = 0.00749892, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FS | level = 54, cg_p = 95.0951, vth0_V = -0.341538, vdd_V = 1.2, toxe_nm = 2.7, u0 = 120.985, vsat = 72361.8, ua_nm = 1.15, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.00114184, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
 
 ### rpoly
 
@@ -268,9 +288,11 @@ Sheet-resistance model: `R = rsh_ohm × (l / w) / m`, where `l` is the effective
 
 | Corner | Model Parameters |
 | --- | --- |
-| TT | rsh_ohm = 100 |
-| FF | rsh_ohm = 90 |
-| SS | rsh_ohm = 110 |
+| TT | rsh_ohm = 100, isnoisy = 1 |
+| FF | rsh_ohm = 90, isnoisy = 1 |
+| SS | rsh_ohm = 110, isnoisy = 1 |
+| SF | rsh_ohm = 100, isnoisy = 1 |
+| FS | rsh_ohm = 100, isnoisy = 1 |
 
 ### nch_lvt
 
@@ -280,9 +302,11 @@ Low-Vt NMOS, BSIM4 4.8.1, SPICE Level 54. `vth0_V` is signed; `u0` is in cm²/(V
 
 | Corner | Model Parameters |
 | --- | --- |
-| TT | level = 54, cg_p = 95.0951, vth0_V = 0.271783, vdd_V = 1.2, toxe_nm = 2.7, u0 = 383.915, vsat = 77251, ua_nm = 0.45, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = -0.00181611, delta = 0.01 |
-| FF | level = 54, cg_p = 88.6423, vth0_V = 0.269965, vdd_V = 1.2, toxe_nm = 2.7, u0 = 468.726, vsat = 71740, ua_nm = 0.45, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = -0.00542047, delta = 0.01 |
-| SS | level = 54, cg_p = 98.6016, vth0_V = 0.292225, vdd_V = 1.2, toxe_nm = 2.7, u0 = 352.838, vsat = 73902.4, ua_nm = 0.45, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.000150336, delta = 0.01 |
+| TT | level = 54, cg_p = 95.0951, vth0_V = 0.271783, vdd_V = 1.2, toxe_nm = 2.7, u0 = 383.915, vsat = 77251, ua_nm = 0.45, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = -0.00181611, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FF | level = 54, cg_p = 88.6423, vth0_V = 0.269965, vdd_V = 1.2, toxe_nm = 2.7, u0 = 468.726, vsat = 71740, ua_nm = 0.45, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = -0.00542047, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SS | level = 54, cg_p = 98.6016, vth0_V = 0.292225, vdd_V = 1.2, toxe_nm = 2.7, u0 = 352.838, vsat = 73902.4, ua_nm = 0.45, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.000150336, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SF | level = 54, cg_p = 95.0951, vth0_V = 0.292225, vdd_V = 1.2, toxe_nm = 2.7, u0 = 352.838, vsat = 73902.4, ua_nm = 0.45, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.000150336, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FS | level = 54, cg_p = 95.0951, vth0_V = 0.269965, vdd_V = 1.2, toxe_nm = 2.7, u0 = 468.726, vsat = 71740, ua_nm = 0.45, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = -0.00542047, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
 
 ### pch_lvt
 
@@ -292,9 +316,11 @@ Low-Vt PMOS, BSIM4 4.8.1, SPICE Level 54. `vth0_V` is signed; `u0` is in cm²/(V
 
 | Corner | Model Parameters |
 | --- | --- |
-| TT | level = 54, cg_p = 95.0951, vth0_V = -0.244267, vdd_V = 1.2, toxe_nm = 2.7, u0 = 128.555, vsat = 74170.6, ua_nm = 1.15, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = 0.00346952, delta = 0.01 |
-| FF | level = 54, cg_p = 88.6423, vth0_V = -0.226419, vdd_V = 1.2, toxe_nm = 2.7, u0 = 127.26, vsat = 85137.8, ua_nm = 1.15, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = 0.00749892, delta = 0.01 |
-| SS | level = 54, cg_p = 98.6016, vth0_V = -0.261538, vdd_V = 1.2, toxe_nm = 2.7, u0 = 120.985, vsat = 72361.8, ua_nm = 1.15, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.00114184, delta = 0.01 |
+| TT | level = 54, cg_p = 95.0951, vth0_V = -0.244267, vdd_V = 1.2, toxe_nm = 2.7, u0 = 128.555, vsat = 74170.6, ua_nm = 1.15, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = 0.00346952, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FF | level = 54, cg_p = 88.6423, vth0_V = -0.226419, vdd_V = 1.2, toxe_nm = 2.7, u0 = 127.26, vsat = 85137.8, ua_nm = 1.15, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = 0.00749892, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SS | level = 54, cg_p = 98.6016, vth0_V = -0.261538, vdd_V = 1.2, toxe_nm = 2.7, u0 = 120.985, vsat = 72361.8, ua_nm = 1.15, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.00114184, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SF | level = 54, cg_p = 95.0951, vth0_V = -0.226419, vdd_V = 1.2, toxe_nm = 2.7, u0 = 127.26, vsat = 85137.8, ua_nm = 1.15, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = 0.00749892, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FS | level = 54, cg_p = 95.0951, vth0_V = -0.261538, vdd_V = 1.2, toxe_nm = 2.7, u0 = 120.985, vsat = 72361.8, ua_nm = 1.15, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.00114184, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
 
 ### nch_hvt
 
@@ -304,9 +330,11 @@ High-Vt NMOS, BSIM4 4.8.1, SPICE Level 54. `vth0_V` is signed; `u0` is in cm²/(
 
 | Corner | Model Parameters |
 | --- | --- |
-| TT | level = 54, cg_p = 95.0951, vth0_V = 0.431783, vdd_V = 1.2, toxe_nm = 2.7, u0 = 383.915, vsat = 77251, ua_nm = 0.45, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = -0.00181611, delta = 0.01 |
-| FF | level = 54, cg_p = 88.6423, vth0_V = 0.429965, vdd_V = 1.2, toxe_nm = 2.7, u0 = 468.726, vsat = 71740, ua_nm = 0.45, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = -0.00542047, delta = 0.01 |
-| SS | level = 54, cg_p = 98.6016, vth0_V = 0.452225, vdd_V = 1.2, toxe_nm = 2.7, u0 = 352.838, vsat = 73902.4, ua_nm = 0.45, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.000150336, delta = 0.01 |
+| TT | level = 54, cg_p = 95.0951, vth0_V = 0.431783, vdd_V = 1.2, toxe_nm = 2.7, u0 = 383.915, vsat = 77251, ua_nm = 0.45, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = -0.00181611, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FF | level = 54, cg_p = 88.6423, vth0_V = 0.429965, vdd_V = 1.2, toxe_nm = 2.7, u0 = 468.726, vsat = 71740, ua_nm = 0.45, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = -0.00542047, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SS | level = 54, cg_p = 98.6016, vth0_V = 0.452225, vdd_V = 1.2, toxe_nm = 2.7, u0 = 352.838, vsat = 73902.4, ua_nm = 0.45, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.000150336, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SF | level = 54, cg_p = 95.0951, vth0_V = 0.452225, vdd_V = 1.2, toxe_nm = 2.7, u0 = 352.838, vsat = 73902.4, ua_nm = 0.45, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.000150336, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FS | level = 54, cg_p = 95.0951, vth0_V = 0.429965, vdd_V = 1.2, toxe_nm = 2.7, u0 = 468.726, vsat = 71740, ua_nm = 0.45, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = -0.00542047, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 2.8e+40, noib = 1.4e+25, noic = 2.8e+08, em = 4.1e+07, ef = 1, ntnoi = 1 |
 
 ### pch_hvt
 
@@ -316,9 +344,11 @@ High-Vt PMOS, BSIM4 4.8.1, SPICE Level 54. `vth0_V` is signed; `u0` is in cm²/(
 
 | Corner | Model Parameters |
 | --- | --- |
-| TT | level = 54, cg_p = 95.0951, vth0_V = -0.404267, vdd_V = 1.2, toxe_nm = 2.7, u0 = 128.555, vsat = 74170.6, ua_nm = 1.15, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = 0.00346952, delta = 0.01 |
-| FF | level = 54, cg_p = 88.6423, vth0_V = -0.386419, vdd_V = 1.2, toxe_nm = 2.7, u0 = 127.26, vsat = 85137.8, ua_nm = 1.15, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = 0.00749892, delta = 0.01 |
-| SS | level = 54, cg_p = 98.6016, vth0_V = -0.421538, vdd_V = 1.2, toxe_nm = 2.7, u0 = 120.985, vsat = 72361.8, ua_nm = 1.15, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.00114184, delta = 0.01 |
+| TT | level = 54, cg_p = 95.0951, vth0_V = -0.404267, vdd_V = 1.2, toxe_nm = 2.7, u0 = 128.555, vsat = 74170.6, ua_nm = 1.15, ub_e18 = 0.457622, rdsw = 90, lint_nm = 0, voff = -0.106034, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.35197, pvag = 0, pdiblc2 = 0.00270394, lvth0 = 0.00346952, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FF | level = 54, cg_p = 88.6423, vth0_V = -0.386419, vdd_V = 1.2, toxe_nm = 2.7, u0 = 127.26, vsat = 85137.8, ua_nm = 1.15, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = 0.00749892, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SS | level = 54, cg_p = 98.6016, vth0_V = -0.421538, vdd_V = 1.2, toxe_nm = 2.7, u0 = 120.985, vsat = 72361.8, ua_nm = 1.15, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.00114184, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| SF | level = 54, cg_p = 95.0951, vth0_V = -0.386419, vdd_V = 1.2, toxe_nm = 2.7, u0 = 127.26, vsat = 85137.8, ua_nm = 1.15, ub_e18 = 0.392158, rdsw = 90, lint_nm = 0, voff = -0.12714, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.23316, pvag = 0, pdiblc2 = 0.00246631, lvth0 = 0.00749892, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
+| FS | level = 54, cg_p = 95.0951, vth0_V = -0.421538, vdd_V = 1.2, toxe_nm = 2.7, u0 = 120.985, vsat = 72361.8, ua_nm = 1.15, ub_e18 = 0.547559, rdsw = 90, lint_nm = 0, voff = -0.10584, nfactor = 1.8, eta0 = 0.01, dsub = 1.4, pclm = 1.53978, pvag = 0, pdiblc2 = 0.00307956, lvth0 = 0.00114184, delta = 0.01, fnoimod = 1, tnoimod = 0, noia = 8.5e+39, noib = 4.25e+24, noic = 8.5e+07, em = 4.1e+07, ef = 1, ntnoi = 1 |
 
 ### mom
 
@@ -333,6 +363,37 @@ Edge-capacitance analytical model: C (fF) = `nlayer × (nfinger − 1) × (l_um 
 | TT | edge_ff_um = 0.2, mom_fw_um = 0.36 |
 | FF | edge_ff_um = 0.2, mom_fw_um = 0.36 |
 | SS | edge_ff_um = 0.2, mom_fw_um = 0.36 |
+| SF | edge_ff_um = 0.2, mom_fw_um = 0.36 |
+| FS | edge_ff_um = 0.2, mom_fw_um = 0.36 |
+
+### Device Noise Models (BSIM4 1/f + Thermal & Resistor Johnson Noise)
+
+BSIM4 unified flicker noise (`fnoimod=1`, `ef=1`, `em=4.1e+07`) and charge-based channel thermal noise (`tnoimod=0`, `ntnoi=1`) are embedded in every corner `.sp` deck and `mc.sp`. Poly resistors include `isnoisy=yes` for Johnson thermal noise `4kT/R`.
+
+| Polarity | `fnoimod` | `tnoimod` | `noia` | `noib` | `noic` | `em` | `ef` | `ntnoi` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| NMOS | 1 | 0 | `2.8e+40` | `1.4e+25` | `2.8e+08` | `4.1e+07` | 1 | 1 |
+| PMOS | 1 | 0 | `8.5e+39` | `4.25e+24` | `8.5e+07` | `4.1e+07` | 1 | 1 |
+
+### Statistical Monte Carlo Models (Process + Pelgrom Mismatch)
+
+Statistical simulation is provided by `oa/models/spectre/mc.scs` (and `section=mc` in `toplevel.scs`). Each MOSFET uses an `inline subckt` wrapping the TT BSIM4 core model (`<dev>_mc_core`) so existing schematic netlists and operating-point saves (`M1:gm`, `M1:gds`) work unchanged. Local mismatch follows Pelgrom area scaling: `sigma(dVth) = Avt / sqrt(W*L)` and `sigma(dBeta/Beta) = Abeta / sqrt(W*L)` (area in µm²).
+
+| Variation Scope | Parameter | NMOS / R | PMOS / C | Unit |
+| --- | --- | ---: | ---: | --- |
+| Global Process (1σ) | Threshold shift `dvth` | 13 | 13 | mV |
+| Global Process (1σ) | Mobility shift `du0/u0` | 3 | 3 | % |
+| Global Process (1σ) | Passive `dR/R`, `dC/C` | 3.3 | 3 | % |
+| Local Mismatch (1σ) | Pelgrom `Avt` | 3.6 | 4 | mV·µm |
+| Local Mismatch (1σ) | Pelgrom `Abeta` | 1.2 | 1.4 | %·µm |
+| Local Mismatch (1σ) | Passive `Ar`, `Ac` | 1.5 | 0.8 | %·µm |
+
+```spectre
+include "oa/models/spectre/toplevel.scs" section=mc
+mc_run montecarlo numruns=100 variations=all seed=12345 {
+  dcop dc
+}
+```
 
 <a id="sec-5"></a>
 
@@ -1064,7 +1125,7 @@ Check local acceptance status with `python3 -m sdk audit mock130 --missing`.
 
 ## 10. Quality Assurance (QA) and Measured Results
 
-This PDK bundles **481** automatically derived QA acceptance cases across **7 engineering verification domains**. View the offline plan via `python3 pdks/mock130/qa/run.py --list`, or run full hardware acceptance via `tools/accept-pdk.sh mock130`. Current status: static contract and manual audit passed (run `python3 pdks/mock130/qa/run.py` or `python3 -m sdk qa mock130 --missing` to verify live hardware results).
+This PDK bundles **545** automatically derived QA acceptance cases across **7 engineering verification domains**. View the offline plan via `python3 pdks/mock130/qa/run.py --list`, or run full hardware acceptance via `tools/accept-pdk.sh mock130`. Current status: static contract and manual audit passed (run `python3 pdks/mock130/qa/run.py` or `python3 -m sdk qa mock130 --missing` to verify live hardware results).
 
 ![End-to-end QA verification architecture and per-domain case coverage overview](manual/qa/overview.svg)
 
@@ -1073,10 +1134,10 @@ This PDK bundles **481** automatically derived QA acceptance cases across **7 en
 | Domain | Verification Scope (What QA Checks) | Modules | Cases | Status & Key Results |
 | --- | --- | --- | ---: | --- |
 | **OA Reopen, PCells, and CDF/Symbols** | Reopens `INCLUDE oa/cds.lib` from an isolated workspace and verifies `libInit.il` auto-loading all 27 display packets, manufacturing grid (0.005 µm) and 4-layer routing constraints, 7 standard contact/tap/metal vias, all 4 views (`symbol`/`spectre`/`auCdl`/`auLvs`) and pin orders per device, CDF defaults and interactive callbacks (`opdkMosCB`/`opdkResCB`/`opdkMomCB`), plus 3-stage edit/restore across 32 axial PCell instances. | `technology`, `display`, `pcell`, `cdf`, `symbol`, `delivery` | 152 | **Static PASS · Pending Local Gate** — 27 packets · 7 std vias · 32 axial PCell edit/restore |
-| **Device Models and Corner Anchors** | Covers 27 °C Spectre sweep characterization (CSV/SVG) and standalone anchor regression across TT/FF/SS: checks transfer/output/gm/gds curves and `Ion` saturation anchors for 6 MOS variants; plus poly resistor sheet-resistance scaling and parallel multiplier and single/multi-layer MOM linear capacitance formula. | `model` | 48 | **Static PASS · Pending Local Gate** — 27 °C TT/FF/SS sweeps + standalone Spectre anchors (rel ≤ 1e-5) |
+| **Device Models and Corner Anchors** | Covers 27 °C Spectre sweep characterization (CSV/SVG) and standalone anchor regression across TT/FF/SS/SF/FS: checks transfer/output/gm/gds curves and `Ion` saturation anchors for 6 MOS variants; plus poly resistor sheet-resistance scaling and parallel multiplier and single/multi-layer MOM linear capacitance formula. | `model` | 88 | **Static PASS · Pending Local Gate** — 27 °C TT/FF/SS/SF/FS sweeps + standalone Spectre anchors (rel ≤ 1e-5) |
 | **Calibre DRC Probes and Stream Round-Trip** | Runs `below` / `equal` / `above` 3-point boundary probes across all 44 DRC rules (covering two-sided `exact_width`, `disjoint` overlap/abut/separate, and extension/blind-spot guards) plus 0-violation full-device/via `stream_check` layout; verifies 17-layer GDS round-trip via `strmout`/`strmin`/KLayout. | `drc`, `stream` | 193 | **Static PASS · Pending Local Gate** — 44 rules × 4 boundary phases + 17-layer GDS round-trip |
 | **Physical-Bulk Calibre LVS and Netlists** | Reads native port labels (`datatype 2`) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement and `VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all 11 circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM); verifies wrong dimensions, deleted `PTAP` contacts, and short/open/bulk faults are rejected. | `lvs`, `netlist` | 29 | **Static PASS · Pending Local Gate** — 11 circuits LVS CORRECT (no virtual conn) + param/no-tap/connectivity controls |
-| **Calibre xRC Extraction and Pre/Post Sim** | Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters, verifying total extracted capacitance within 1% of merged GDS metal area, resistive DC paths for every MOSFET bulk, and strict RC increase when adding a `V1`/`M2` spur; runs all-corner fixture and cross-library `mirror12` pre/post simulations. | `pex`, `design` | 40 | **Static PASS · Pending Local Gate** — Zero-Vtie physical-bulk xRC (area C ≤ 1%) + TT/FF/SS mirror12 pre/post |
+| **Calibre xRC Extraction and Pre/Post Sim** | Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters, verifying total extracted capacitance within 1% of merged GDS metal area, resistive DC paths for every MOSFET bulk, and strict RC increase when adding a `V1`/`M2` spur; runs all-corner fixture and cross-library `mirror12` pre/post simulations. | `pex`, `design` | 64 | **Static PASS · Pending Local Gate** — Zero-Vtie physical-bulk xRC (area C ≤ 1%) + TT/FF/SS/SF/FS mirror12 pre/post |
 | **TED TPDK Digest Audit and Runtime Verify** | Recomputes the canonical SHA-256 tree digest across all `ted/` configs, rules, guardrings, layers, cells, models, and Calibre outputs against `ted/tpdk.json`; when a local TED runtime is present, mounts the TPDK and runs GDS export, host KLayout audit, Calibre DRC/LVS, OA PCell, and Spectre verification. | `ted` | 1 | **Static PASS · Pending Local Gate** — Offline SHA-256 tree digest + OA-TED parity audit |
 | **End-to-End Circuits (OTA5 & Ring5)** | Verifies `ota5` (shared-diffusion ABBA mirror, 2D common-centroid diff pair, compact guardrings, side M3 power rails) and `ring5` (shared-diffusion 5-stage inverter array with top/bottom NTAP/PTAP tap rails) with dual-backend layout (TED primary / OA fallback), full Calibre DRC, physical-bulk LVS, `Vtie`-free xRC, TT/FF/SS pre/post simulation, and fault controls. | `e2e/ota5t`, `e2e/ring5` | 18 | **Static PASS · Pending Local Gate** — OTA5 (1 pF pre/post + 5 controls) + Ring5 (5/20 fF 3-corner check) |
 
@@ -1088,11 +1149,11 @@ Reopens `INCLUDE oa/cds.lib` from an isolated workspace and verifies `libInit.il
 
 ![OA library reopen, standard via stack, guardring MPP templates, and CDF callbacks](manual/qa/technology.svg)
 
-#### Device Models and Corner Anchors (48 cases · Static PASS · Pending Local Gate)
+#### Device Models and Corner Anchors (88 cases · Static PASS · Pending Local Gate)
 
-Covers 27 °C Spectre sweep characterization (CSV/SVG) and standalone anchor regression across TT/FF/SS: checks transfer/output/gm/gds curves and `Ion` saturation anchors for 6 MOS variants; plus poly resistor sheet-resistance scaling and parallel multiplier and single/multi-layer MOM linear capacitance formula.
+Covers 27 °C Spectre sweep characterization (CSV/SVG) and standalone anchor regression across TT/FF/SS/SF/FS: checks transfer/output/gm/gds curves and `Ion` saturation anchors for 6 MOS variants; plus poly resistor sheet-resistance scaling and parallel multiplier and single/multi-layer MOM linear capacitance formula.
 
-![Device models and TT/FF/SS electrical anchors (MOS Ion, rpoly, and stacked MOM)](manual/qa/model.svg)
+![Device models, 5-corner anchors (TT/FF/SS/SF/FS), BSIM4/resistor noise, and Monte Carlo QA](manual/qa/model.svg)
 
 #### Calibre DRC Probes and Stream Round-Trip (193 cases · Static PASS · Pending Local Gate)
 
@@ -1106,7 +1167,7 @@ Reads native port labels (`datatype 2`) directly from `oa/mapfile` GDS export, v
 
 ![VIRTUAL CONNECT-free physical-substrate Calibre LVS topology and negative/isolation controls](manual/qa/lvs.svg)
 
-#### Calibre xRC Extraction and Pre/Post Sim (40 cases · Static PASS · Pending Local Gate)
+#### Calibre xRC Extraction and Pre/Post Sim (64 cases · Static PASS · Pending Local Gate)
 
 Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters, verifying total extracted capacitance within 1% of merged GDS metal area, resistive DC paths for every MOSFET bulk, and strict RC increase when adding a `V1`/`M2` spur; runs all-corner fixture and cross-library `mirror12` pre/post simulations.
 
@@ -1150,7 +1211,7 @@ Recomputes the canonical SHA-256 tree digest across all `ted/` configs, rules, g
 
 **`20-enclosure.json`** — Complete contact, active, well, and implant enclosure rules. Source: Original node-scaled enclosure rules for mock130.
 
-**`30-corners.json`** — Fast and slow corners across all devices comparing propagation delay and resistance. Source: Independent synthetic fast/slow corners and effective gate-overlap capacitance, non-statistical.
+**`30-corners.json`** — Fast, slow, and skewed (FF/SS/SF/FS) corners across all devices comparing drive strength, propagation delay, and resistance. Source: Independent synthetic FF/SS and cross-polarity SF/FS corners with effective gate-overlap capacitance.
 
 **`40-vt.json`** — Add LVT/HVT NMOS and PMOS distinguished by marker layers, verifying delay ordering. Source: Original BSIM4 teaching models with synthetic LVT/HVT offsets calibrated to local device and circuit simulations.
 
@@ -1159,3 +1220,7 @@ Recomputes the canonical SHA-256 tree digest across all `ted/` configs, rules, g
 **`60-technology.json`** — Define manufacturing grid, GDS pin/label mapping, display packets, 4-metal routing, standard contact/tap/metal vias, and guardring templates with GDS round-trip checks. Source: Standalone node-scaled 4-metal and via example for mock130.
 
 **`70-schematic.json`** — Generate OA schematic symbols, CDF with interactive callbacks, and stop views for all primitives, verifying inverter/passive schematics and physical-bulk LVS. Source: Original symbols and wiring using local Cadence basic pins and native netlisters.
+
+**`80-noise.json`** — Add BSIM4 unified flicker (1/f) and channel thermal noise plus poly-resistor Johnson thermal noise. Source: Synthetic planar-CMOS BSIM4 4.8.1 noise parameters (fnoimod=1, tnoimod=0) and Spectre resistor thermal noise.
+
+**`90-montecarlo.json`** — Add Spectre Monte Carlo global process and Pelgrom area-scaled local mismatch statistics. Source: Synthetic Gaussian global process 1-sigma spreads and oxide-scaled Pelgrom mismatch coefficients.

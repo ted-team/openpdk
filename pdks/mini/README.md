@@ -19,7 +19,7 @@ Rebuilds use the per-corner `bsim4` and `cg_p` fields in `pdk.json`. `benchmarks
 - [oa/cds.lib](oa/cds.lib) registers the sibling [oa/mini](oa/mini/) library containing `tech.db`, `libInit.il`, `data.dm` for all 8 devices, and `layout`, `symbol`, `spectre`, `auCdl`, and `auLvs` views. The source ZIP includes only `libInit.il` and must be compiled locally.
 - [oa/techfile](oa/techfile), [oa/mapfile](oa/mapfile), and [oa/display.drf](oa/display.drf) provide OA technology definitions (7 standard vias and `NTAP_RING`/`PTAP_RING` guardring templates), Stream layer mapping (`PO` and `M1`–`M4` `drawing`/`pin`/`label`), and display resources (27 packets).
 - [oa/skill/pcell](oa/skill/pcell/), [oa/skill/cdf](oa/skill/cdf/), and [oa/skill/symbol](oa/skill/symbol/) split build scripts by device and pair with [oa/skill/callbacks.il](oa/skill/callbacks.il) via the [build entrypoint](oa/skill/build.il).
-- Each `.scs` file under [oa/models/spectre](oa/models/spectre/) requires its sibling `.sp` file. Corners: `tt`, `ss`, `ff`.
+- Each `.scs` file under [oa/models/spectre](oa/models/spectre/) requires its sibling `.sp` file. Supports 5 process corners (`tt`, `ff`, `ss`, `sf`, `fs`), BSIM4 1/f + thermal noise and resistor Johnson noise (`isnoisy=yes`), and statistical Monte Carlo process + Pelgrom mismatch (`mc.scs` / `toplevel.scs section=mc`).
 - [oa/Calibre/drc/mini.drc](oa/Calibre/drc/mini.drc), [oa/Calibre/lvs/mini.lvs](oa/Calibre/lvs/mini.lvs), and [oa/Calibre/rcx/mini.pex](oa/Calibre/rcx/mini.pex) are executable SVRF decks. The LVS directory also provides `devices.cdl` for MOM primitive ports.
 - [ted/](ted/) ships the complete SDK-generated TED TPDK ([mini.yaml](ted/mini.yaml), [tpdk.json](ted/tpdk.json), `layers/`, `cells/`, `models/`, `calibre/`, `foundry/`), skipping manual adaptation; run `python3 -m sdk ted mini --check` for offline audits or `python3 -m sdk ted mini --verify` for full live TED verification (GDS/DRC/LVS/OA PCell/Spectre).
 - [Design Manual (Markdown)](PDK.md), [Single-Source PDF Manual](PDK.pdf), `manual/` SVGs, and `manual/e2e/` real screenshots (OTA5 and Ring5 Virtuoso schematics/layouts and Spectre waveforms) document models, devices, 44 DRC rules, and verification scope. Run `python3 -m sdk serve mini` for interactive browsing, `python3 -m sdk doc mini --pdf` to rebuild the PDF from the same source, and `python3 -m sdk capture mini` to re-capture screenshots. Preserve `pdk` comment markers in `PDK.md` so the SDK can unpack each passage losslessly.
@@ -107,13 +107,13 @@ test -s "$state/verified/$rev/report.json"
 echo "$state/verified/$rev"
 ```
 
-The gate executes SDK unit tests, source-archive install & rebuild, OA library reopen checks, and vlink regressions covering 8 devices, 3 corners, 44 DRC rules, 11 test circuits, physical-substrate LVS/xRC, cross-library multi-finger current mirror, 5-stage ring oscillator, and physical-bulk 5T OTA.
+The gate executes SDK unit tests, source-archive install & rebuild, OA library reopen checks, and vlink regressions covering 8 devices, 5 corners (`tt`/`ff`/`ss`/`sf`/`fs`), BSIM4/resistor noise, Monte Carlo process & Pelgrom mismatch, 44 DRC rules, 11 test circuits, physical-substrate LVS/xRC, cross-library multi-finger current mirror, 5-stage ring oscillator, and physical-bulk 5T OTA.
 
 ## 4. Build Order and Maintenance
 
 1. `00-base.json` defines `OD`/`PO`/`CT`/`M1`/`NW`/`NP`/`PP`, SVT n/p MOS, TT corner, and 18 FEOL base rules.
 2. `10-resistor.json` adds `RES`, `rpoly`, and `RES.W`/`RES.S.CT`; `20-enclosure.json` defines 6 contact/active/well/implant enclosure rules.
-3. `30-corners.json` adds FF/SS corners and circuit benchmarks; `40-vt.json` introduces `LVT`/`HVT`; `50-mom.json` adds `M2` and `MOM` capacitor.
-4. `60-technology.json` adds `V1`/`M3`/`V2`/`M4`/`V3`, four-metal routing, 7 standard vias, guardring templates, and `pin`/`label` GDS mappings; `70-schematic.json` enables symbols, CDF callbacks, and stop views.
+3. `30-corners.json` adds FF/SS/SF/FS corners and circuit benchmarks; `40-vt.json` introduces `LVT`/`HVT`; `50-mom.json` adds `M2` and `MOM` capacitor.
+4. `60-technology.json` adds `V1`/`M3`/`V2`/`M4`/`V3`, four-metal routing, 7 standard vias, guardring templates, and `pin`/`label` GDS mappings; `70-schematic.json` enables symbols, CDF callbacks, and stop views; `80-noise.json` adds BSIM4 1/f + thermal and resistor Johnson noise; `90-montecarlo.json` adds global process and Pelgrom local mismatch Monte Carlo statistics.
 
 `paths mini` prints the absolute path `~/.ted/openpdk/<workspace-id>/mini` derived from the workspace path. `builds/` holds previews, `runs/` holds executions and unpacked dev inputs, and `verified/` archives accepted snapshots, characterization curves, and source packages.

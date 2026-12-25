@@ -221,8 +221,8 @@ def _plot(file, title, series, x, y):
             ]
         )
     for j, (corner, pts) in enumerate(points.items()):
-        color = ("#0166ba", "#ca6110", "#078775", "#743caf")[j % 4]
-        dash = ("", "7 4", "2 4")[j % 3]
+        color = ("#0166ba", "#ca6110", "#078775", "#743caf", "#b73237")[j % 5]
+        dash = ("", "7 4", "2 4", "5 2 1 2", "10 3")[j % 5]
         style = f'stroke="{color}" stroke-width="2" fill="none"'
         if dash:
             style += f' stroke-dasharray="{dash}"'

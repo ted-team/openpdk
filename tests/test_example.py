@@ -38,7 +38,7 @@ class ExampleTests(unittest.TestCase):
         self.assertNotEqual(out, workspace.state(self.home / "other/pdks/mini"))
         self.assertEqual(len(list((out / "builds").glob("*/build.il"))), 1)
         self.assertEqual(
-            len(list((out / "runs").glob("*/pdks/mini/requests/*.json"))), 8
+            len(list((out / "runs").glob("*/pdks/mini/requests/*.json"))), 10
         )
         self.assertEqual(before, contents())
 

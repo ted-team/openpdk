@@ -313,17 +313,7 @@ def _mom_cell_yaml(name):
 
 
 def _toplevel_scs(spec, lib):
-    lines = [f"// OpenPDK Spectre multi-corner library for {lib}", f"library {lib}"]
-    for cname in spec["corners"]:
-        lines.extend(
-            [
-                f"section {cname}",
-                f'include "{cname}.scs"',
-                f"endsection {cname}",
-            ]
-        )
-    lines.append(f"endlibrary {lib}")
-    return "\n".join(lines) + "\n"
+    return schematic.toplevel_scs(spec, lib)
 
 
 def tree_digest(folder):
@@ -450,9 +440,12 @@ def emit(spec, lib, dest, *, oa_rel="../oa"):
         "toolchain": "calibre",
         "metal_num": len(metal_layers),
         # TED `corners` is the default set of simultaneously-included Spectre library sections;
-        # all available PVT corners (tt/ss/ff) are declared in `corner_map` below.
+        # all available PVT corners (and optional mc section) are declared in `corner_map` below.
         "corners": ["tt"],
-        "corner_map": {c: [c] for c in spec["corners"]},
+        "corner_map": {
+            **{c: [c] for c in spec["corners"]},
+            **({"mc": ["mc"]} if spec.get("montecarlo") else {}),
+        },
         "settings": {"global_supplies": False},
         "layer_map": layer_map,
         "cell_map": cell_map,
@@ -659,12 +652,15 @@ def emit(spec, lib, dest, *, oa_rel="../oa"):
     # models/
     models_dir = dest / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
+    noise = spec.get("noise") or None
     for corner, c in spec["corners"].items():
         deck = "* Synthetic test models only\n"
         for vt, d in spec["mos"].items():
             for pol in "np":
-                deck += mos_card(model(pol, vt), pol, d, c) + "\n"
+                deck += mos_card(model(pol, vt), pol, d, c, noise) + "\n"
         schematic.models(models_dir, spec, corner, c, deck)
+    if spec.get("montecarlo"):
+        schematic.mc_models(models_dir, spec)
     (models_dir / "toplevel.scs").write_text(_toplevel_scs(spec, lib), encoding="utf-8")
     (models_dir / "model_spectre.scs").write_text(
         f'include "${{PDKS_FOLDER}}/{lib}/models/toplevel.scs" section=tt\n',
@@ -769,6 +765,9 @@ def expected_files(spec, lib):
     for c in spec["corners"]:
         files.add(f"models/{c}.scs")
         files.add(f"models/{c}.sp")
+    if spec.get("montecarlo"):
+        files.add("models/mc.scs")
+        files.add("models/mc.sp")
     for name, kind in schematic.devices(spec):
         files.add(f"cells/{name}.yaml")
         if kind in ("n", "p"):

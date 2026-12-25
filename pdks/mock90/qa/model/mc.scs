@@ -1,0 +1,27 @@
+simulator lang=spectre
+include "../../oa/models/spectre/mc.scs"
+simulatorOptions options temp=27 tnom=27
+V_n1s (n1s 0) vsource dc=1.2
+V_n2s (n2s 0) vsource dc=1.2
+M_n1s (n1s n1s 0 0) nch w=1u l=0.09u nf=1
+M_n2s (n2s n2s 0 0) nch w=1u l=0.09u nf=1
+V_n1l (n1l 0) vsource dc=1.2
+V_n2l (n2l 0) vsource dc=1.2
+M_n1l (n1l n1l 0 0) nch w=4u l=0.36u nf=1
+M_n2l (n2l n2l 0 0) nch w=4u l=0.36u nf=1
+V_p1s (p1s 0) vsource dc=-1.2
+V_p2s (p2s 0) vsource dc=-1.2
+M_p1s (p1s p1s 0 0) pch w=1u l=0.09u nf=1
+M_p2s (p2s p2s 0 0) pch w=1u l=0.09u nf=1
+V_r1 (r1 0) vsource dc=1
+V_r2 (r2 0) vsource dc=1
+X_r1 (r1 0) rpoly w=1u l=4u
+X_r2 (r2 0) rpoly w=1u l=4u
+save V_n1s:p V_n2s:p V_n1l:p V_n2l:p V_p1s:p V_p2s:p V_r1:p V_r2:p
+nom dc
+mc_proc montecarlo numruns=20 variations=process seed=12345 savefamilyplots=yes {
+  dcop_p dc
+}
+mc_mis montecarlo numruns=30 variations=mismatch seed=12345 savefamilyplots=yes {
+  dcop_m dc
+}

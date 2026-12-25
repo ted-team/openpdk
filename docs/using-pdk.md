@@ -6,17 +6,17 @@ Run all SDK commands from the repository root (the directory containing both `sd
 
 ## 1. Bundled PDKs Overview
 
-Under `pdks/`, this repository ships 7 synthetic planar CMOS PDKs based on BSIM4 4.8.1 (SPICE Level 54). Every library provides 17 physical and marker layers (including `NP`/`PP` implants and 4 routing metals `M1`–`M4` + `V1`–`V3`), 8 device types, 3 process corners (`tt`, `ff`, `ss`), 44 node-scaled DRC rules, 7 standard vias (`M1_OD`/`M1_PO`/`M1_NW`/`M1_SUB`/`VIA12`/`VIA23`/`VIA34`), guardring MPP templates (`NTAP_RING`/`PTAP_RING`), interactive CDF callbacks, and `VIRTUAL CONNECT`-free physical-substrate LVS/xRC, with pre-compiled OA views in the local workspace.
+Under `pdks/`, this repository ships 7 synthetic planar CMOS PDKs based on BSIM4 4.8.1 (SPICE Level 54). Every library provides 17 physical and marker layers (including `NP`/`PP` implants and 4 routing metals `M1`–`M4` + `V1`–`V3`), 8 device types, 5 process corners (`tt`, `ff`, `ss`, `sf`, `fs`), BSIM4 1/f + thermal and resistor Johnson noise, Monte Carlo process & Pelgrom mismatch models (`mc.scs` / `section=mc`), 44 node-scaled DRC rules, 7 standard vias (`M1_OD`/`M1_PO`/`M1_NW`/`M1_SUB`/`VIA12`/`VIA23`/`VIA34`), guardring MPP templates (`NTAP_RING`/`PTAP_RING`), interactive CDF callbacks, and `VIRTUAL CONNECT`-free physical-substrate LVS/xRC, with pre-compiled OA views in the local workspace.
 
 | PDK | Supply | Min Gate Length (`PO.W`) | Ring L | Mfg Grid | Layers / Devices / Corners / DRC | Bundled QA | Delivery & License | Entry Docs |
 | --- | ---: | ---: | ---: | ---: | --- | ---: | --- | --- |
-| `mini` | 1.2 V | 0.18 µm | 0.20 µm | 0.005 µm | 17 / 8 / 3 / 44 | 482 cases | `oa/` + `ted/`, MIT, source ZIP supported | [Guide](../pdks/mini/README.md) · [MD](../pdks/mini/PDK.md) · [PDF](../pdks/mini/PDK.pdf) |
-| `mock180` | 1.8 V | 0.18 µm | 0.20 µm | 0.005 µm | 17 / 8 / 3 / 44 | 481 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock180/README.md) · [MD](../pdks/mock180/PDK.md) · [PDF](../pdks/mock180/PDK.pdf) |
-| `mock130` | 1.2 V | 0.13 µm | 0.13 µm | 0.005 µm | 17 / 8 / 3 / 44 | 481 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock130/README.md) · [MD](../pdks/mock130/PDK.md) · [PDF](../pdks/mock130/PDK.pdf) |
-| `mock90` | 1.2 V | 0.09 µm | 0.10 µm | 0.005 µm | 17 / 8 / 3 / 44 | 481 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock90/README.md) · [MD](../pdks/mock90/PDK.md) · [PDF](../pdks/mock90/PDK.pdf) |
-| `mock65` | 1.2 V | 0.06 µm | 0.06 µm | 0.005 µm | 17 / 8 / 3 / 44 | 481 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock65/README.md) · [MD](../pdks/mock65/PDK.md) · [PDF](../pdks/mock65/PDK.pdf) |
-| `mock40` | 1.1 V | 0.04 µm | 0.04 µm | 0.005 µm | 17 / 8 / 3 / 44 | 481 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock40/README.md) · [MD](../pdks/mock40/PDK.md) · [PDF](../pdks/mock40/PDK.pdf) |
-| `mock28` | 0.9 V | 0.028 µm | 0.03 µm | 0.001 µm | 17 / 8 / 3 / 44 | 481 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock28/README.md) · [MD](../pdks/mock28/PDK.md) · [PDF](../pdks/mock28/PDK.pdf) |
+| `mini` | 1.2 V | 0.18 µm | 0.20 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 546 cases | `oa/` + `ted/`, MIT, source ZIP supported | [Guide](../pdks/mini/README.md) · [MD](../pdks/mini/PDK.md) · [PDF](../pdks/mini/PDK.pdf) |
+| `mock180` | 1.8 V | 0.18 µm | 0.20 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock180/README.md) · [MD](../pdks/mock180/PDK.md) · [PDF](../pdks/mock180/PDK.pdf) |
+| `mock130` | 1.2 V | 0.13 µm | 0.13 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock130/README.md) · [MD](../pdks/mock130/PDK.md) · [PDF](../pdks/mock130/PDK.pdf) |
+| `mock90` | 1.2 V | 0.09 µm | 0.10 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock90/README.md) · [MD](../pdks/mock90/PDK.md) · [PDF](../pdks/mock90/PDK.pdf) |
+| `mock65` | 1.2 V | 0.06 µm | 0.06 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock65/README.md) · [MD](../pdks/mock65/PDK.md) · [PDF](../pdks/mock65/PDK.pdf) |
+| `mock40` | 1.1 V | 0.04 µm | 0.04 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock40/README.md) · [MD](../pdks/mock40/PDK.md) · [PDF](../pdks/mock40/PDK.pdf) |
+| `mock28` | 0.9 V | 0.028 µm | 0.03 µm | 0.001 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock28/README.md) · [MD](../pdks/mock28/PDK.md) · [PDF](../pdks/mock28/PDK.pdf) |
 
 > [!NOTE]
 > See [Planar CMOS Benchmarks](planar-benchmarks.md) and [mock180 Performance Benchmarks](../pdks/mock180/README.md#performance-benchmarks) for circuit-level comparisons on `mock*` nodes. `mini` has 1 additional QA item (`delivery/source`) covering MIT source ZIP packaging, installation, and standalone rebuild.
@@ -125,14 +125,14 @@ Key usage notes:
 
 ## 4. Simulating with Spectre Models
 
-Each PDK ships `tt.scs`, `ss.scs`, and `ff.scs` alongside sibling `.sp` BSIM4 cards under `pdks/<pdk>/oa/models/spectre/`. Each `.scs` wrapper includes its sibling `.sp` via relative path and defines `rpoly` and `mom` subcircuits.
+Each PDK ships 5 deterministic process corners (`tt.scs`, `ff.scs`, `ss.scs`, `sf.scs`, `fs.scs`), a statistical Monte Carlo deck (`mc.scs`), and a multi-section library wrapper (`toplevel.scs`) alongside sibling `.sp` BSIM4 cards under `pdks/<pdk>/oa/models/spectre/` (and mirrored under `pdks/<pdk>/ted/models/`).
 
-Include exactly one corner `.scs` per simulation (never mix corners in the same deck):
+Include exactly one corner `.scs` (or one `toplevel.scs` section) per simulation (never mix corners in the same deck):
 
 ```spectre
 simulator lang=spectre
 global 0
-include "/path/to/openpdk/pdks/mini/oa/models/spectre/tt.scs"
+include "/path/to/openpdk/pdks/mini/oa/models/spectre/toplevel.scs" section=tt
 
 Vdd (vdd 0) vsource dc=1.2
 Vin (in 0) vsource dc=0.6
@@ -142,11 +142,25 @@ R1 (out n1) rpoly w=1u l=4u m=1
 X1 (n1 0) mom l_um=4 nfinger=5 nlayer=1
 
 dcOp dc
+noi noise start=100 stop=1G dec=5 oprobe=Vdd
+```
+
+For Monte Carlo process and Pelgrom mismatch analysis, switch to `section=mc` (or `include ".../mc.scs"`):
+
+```spectre
+simulator lang=spectre
+include "/path/to/openpdk/pdks/mini/oa/models/spectre/toplevel.scs" section=mc
+...
+mc1 montecarlo numruns=100 variations=all seed=12345 {
+  dcOp dc
+}
 ```
 
 Model equations and conventions:
-- **MOS**: BSIM4 4.8.1 (`level=54 version=4.8.1`, nominal 27 °C), where `w` is total width (`wf = w / nf`) and `m` is parallel multiplier. Spectre only.
-- **Resistor `rpoly`**: `R = (Rsh * r_corner * l / w) / m` (for `mini`: `100 Ω/□` at `tt`, `0.9×` at `ff`, `1.1×` at `ss`).
+- **MOS**: BSIM4 4.8.1 (`level=54 version=4.8.1`, nominal 27 °C), where `w` is total width (`wf = w / nf`) and `m` is parallel multiplier. Includes unified flicker noise (`fnoimod=1`, `noia`/`noib`/`noic`, `em`, `ef`) and channel thermal noise (`tnoimod=0`, `ntnoi`). Spectre only.
+- **Skewed Corners (`sf`, `fs`)**: `sf` pairs SS NMOS with FF PMOS (and `fs` pairs FF NMOS with SS PMOS) at nominal sheet resistance.
+- **Monte Carlo (`mc`)**: Global Gaussian process variation (`dvth`, `du0/u0`, `dR/R`, `dC/C`) plus Pelgrom area-scaled local mismatch (`Avt / sqrt(W*L)`, `Abeta / sqrt(W*L)`, `Ar / sqrt(W*L)`, `Ac / sqrt(A_eff)`) wrapped via `inline subckt` so existing netlists and `M:gm`/`M:gds` saves work unmodified.
+- **Resistor `rpoly`**: `R = (Rsh * r_corner * l / w) / m` with `isnoisy=yes` for Johnson thermal noise `4kT/R` (for `mini`: `100 Ω/□` at `tt`/`sf`/`fs`, `0.9×` at `ff`, `1.1×` at `ss`).
 - **Capacitor `mom`**: `C = nlayer * (nfinger - 1) * (l_um - mom_fw) * edge_ff_um` (for `mini`: `mom_fw = 0.4 µm`, `edge_ff_um = 0.2 fF/µm` across all corners).
 
 ## 5. Running Calibre Rules (DRC / LVS / xRC)

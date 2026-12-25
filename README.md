@@ -21,13 +21,13 @@ openpdk/
 
 | PDK | Supply | Min Gate Length (`PO.W`) | Layers / Metals / Devices / Corners / DRC | Bundled QA | Delivery Format | Documentation |
 | --- | ---: | ---: | --- | ---: | --- | --- |
-| `mini` | 1.2 V | 0.18 µm | 17 / 4M / 8 / 3 / 44 | 482 cases | `oa/` + `ted/` (MIT, source ZIP supported) | [Guide](pdks/mini/README.md) · [MD Manual](pdks/mini/PDK.md) · [PDF Manual](pdks/mini/PDK.pdf) |
-| `mock180` | 1.8 V | 0.18 µm | 17 / 4M / 8 / 3 / 44 | 481 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock180/README.md) · [MD Manual](pdks/mock180/PDK.md) · [PDF Manual](pdks/mock180/PDK.pdf) |
-| `mock130` | 1.2 V | 0.13 µm | 17 / 4M / 8 / 3 / 44 | 481 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock130/README.md) · [MD Manual](pdks/mock130/PDK.md) · [PDF Manual](pdks/mock130/PDK.pdf) |
-| `mock90` | 1.2 V | 0.09 µm | 17 / 4M / 8 / 3 / 44 | 481 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock90/README.md) · [MD Manual](pdks/mock90/PDK.md) · [PDF Manual](pdks/mock90/PDK.pdf) |
-| `mock65` | 1.2 V | 0.06 µm | 17 / 4M / 8 / 3 / 44 | 481 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock65/README.md) · [MD Manual](pdks/mock65/PDK.md) · [PDF Manual](pdks/mock65/PDK.pdf) |
-| `mock40` | 1.1 V | 0.04 µm | 17 / 4M / 8 / 3 / 44 | 481 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock40/README.md) · [MD Manual](pdks/mock40/PDK.md) · [PDF Manual](pdks/mock40/PDK.pdf) |
-| `mock28` | 0.9 V | 0.028 µm | 17 / 4M / 8 / 3 / 44 | 481 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock28/README.md) · [MD Manual](pdks/mock28/PDK.md) · [PDF Manual](pdks/mock28/PDK.pdf) |
+| `mini` | 1.2 V | 0.18 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 546 cases | `oa/` + `ted/` (MIT, source ZIP supported) | [Guide](pdks/mini/README.md) · [MD Manual](pdks/mini/PDK.md) · [PDF Manual](pdks/mini/PDK.pdf) |
+| `mock180` | 1.8 V | 0.18 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock180/README.md) · [MD Manual](pdks/mock180/PDK.md) · [PDF Manual](pdks/mock180/PDK.pdf) |
+| `mock130` | 1.2 V | 0.13 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock130/README.md) · [MD Manual](pdks/mock130/PDK.md) · [PDF Manual](pdks/mock130/PDK.pdf) |
+| `mock90` | 1.2 V | 0.09 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock90/README.md) · [MD Manual](pdks/mock90/PDK.md) · [PDF Manual](pdks/mock90/PDK.pdf) |
+| `mock65` | 1.2 V | 0.06 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock65/README.md) · [MD Manual](pdks/mock65/PDK.md) · [PDF Manual](pdks/mock65/PDK.pdf) |
+| `mock40` | 1.1 V | 0.04 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock40/README.md) · [MD Manual](pdks/mock40/PDK.md) · [PDF Manual](pdks/mock40/PDK.pdf) |
+| `mock28` | 0.9 V | 0.028 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock28/README.md) · [MD Manual](pdks/mock28/PDK.md) · [PDF Manual](pdks/mock28/PDK.pdf) |
 
 > None of the `mock*` synthetic libraries are included in `mini`'s MIT source distribution ZIP. See [Planar CMOS Benchmarks](docs/planar-benchmarks.md) and [mock180 Notes](pdks/mock180/README.md) for benchmark comparisons.
 
@@ -58,7 +58,7 @@ python3 -m sdk paths mini           # Show local run, build, and acceptance stat
 
 ### 1.2 Run Bundled QA and End-to-End Circuit Examples
 
-Every bundled PDK ships a [qa/](pdks/mini/qa/README.md) acceptance suite. For `mini`, 17 layers, 4 routing metals, 8 devices, 3 corners, 44 DRC rules, and the TED TPDK expand into 15 modules and 482 checks (`mock*` nodes have 481 checks, omitting the `mini`-only MIT source ZIP check):
+Every bundled PDK ships a [qa/](pdks/mini/qa/README.md) acceptance suite. For `mini`, 17 layers, 4 routing metals, 8 devices, 5 process corners (`tt`/`ff`/`ss`/`sf`/`fs`), BSIM4/resistor noise, Monte Carlo process & Pelgrom mismatch, 44 DRC rules, and the TED TPDK expand into 15 modules and 546 checks (`mock*` nodes have 545 checks, omitting the `mini`-only MIT source ZIP check):
 
 ```bash
 python3 pdks/mini/qa/run.py --list  # EDA-free: list the full test plan

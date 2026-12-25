@@ -248,8 +248,8 @@
     }
   },
   "corners": {
-    "goal": "Fast and slow corners across all devices comparing propagation delay and resistance",
-    "source": "Independent synthetic fast/slow corners and effective gate-overlap capacitance, non-statistical",
+    "goal": "Fast, slow, and skewed (FF/SS/SF/FS) corners across all devices comparing drive strength, propagation delay, and resistance",
+    "source": "Independent synthetic FF/SS and cross-polarity SF/FS corners with effective gate-overlap capacitance",
     "corners": {
       "ff": {
         "dv": -0.02518,
@@ -348,6 +348,130 @@
           },
           "p": {
             "offset": -0.01322,
+            "params": {
+              "u0": 128.03,
+              "vsat": 63000.0,
+              "rdsw": 120.0,
+              "voff": -0.12006,
+              "nfactor": 1.8113,
+              "eta0": 0.1,
+              "dsub": 1.0,
+              "pclm": 0.91487,
+              "pdiblc2": 0.0016402,
+              "lvth0": 0,
+              "delta": 0.01,
+              "lint_nm": 10.0,
+              "ua_nm": 1.0,
+              "ub_e18": 0.5,
+              "pvag": 0.0
+            },
+            "spectre": {
+              "ion_uA": {
+                "svt": 85.677,
+                "lvt": 104.1627,
+                "hvt": 68.7454
+              }
+            }
+          }
+        }
+      },
+      "sf": {
+        "dv": 0.0,
+        "r": 1,
+        "vdd": 1.2,
+        "cg_p": 260,
+        "bsim4": {
+          "n": {
+            "offset": 0.03326,
+            "params": {
+              "u0": 402.88,
+              "vsat": 63000.0,
+              "rdsw": 120.0,
+              "voff": -0.14177,
+              "nfactor": 1.8113,
+              "eta0": 0.1,
+              "dsub": 1.0,
+              "pclm": 0.80819,
+              "pdiblc2": 0.0016069,
+              "lvth0": 0,
+              "delta": 0.01,
+              "lint_nm": 10.0,
+              "ua_nm": 1.0,
+              "ub_e18": 0.5,
+              "pvag": 0.0
+            },
+            "spectre": {
+              "ion_uA": {
+                "svt": 188.1835,
+                "lvt": 222.8225,
+                "hvt": 155.2515
+              }
+            }
+          },
+          "p": {
+            "offset": -0.04227,
+            "params": {
+              "u0": 168.9,
+              "vsat": 130000.0,
+              "rdsw": 120.0,
+              "voff": -0.11312,
+              "nfactor": 1.8306,
+              "eta0": 0.1,
+              "dsub": 1.0,
+              "pclm": 1.0785,
+              "pdiblc2": 0.0024147,
+              "lvth0": 0,
+              "delta": 0.01,
+              "lint_nm": 10.0,
+              "ua_nm": 1.0,
+              "ub_e18": 0.5,
+              "pvag": 0.0
+            },
+            "spectre": {
+              "ion_uA": {
+                "svt": 139.8883,
+                "lvt": 168.5816,
+                "hvt": 113.6473
+              }
+            }
+          }
+        }
+      },
+      "fs": {
+        "dv": 0.0,
+        "r": 1,
+        "vdd": 1.2,
+        "cg_p": 260,
+        "bsim4": {
+          "n": {
+            "offset": -0.02518,
+            "params": {
+              "u0": 501.69,
+              "vsat": 130000.0,
+              "rdsw": 120.0,
+              "voff": -0.1522,
+              "nfactor": 1.8358,
+              "eta0": 0.1,
+              "dsub": 1.0,
+              "pclm": 1.1903,
+              "pdiblc2": 0.0024906,
+              "lvth0": 0,
+              "delta": 0.01,
+              "lint_nm": 10.0,
+              "ua_nm": 1.0,
+              "ub_e18": 0.5,
+              "pvag": 0.0
+            },
+            "spectre": {
+              "ion_uA": {
+                "svt": 325.8324,
+                "lvt": 384.6195,
+                "hvt": 270.4027
+              }
+            }
+          },
+          "p": {
+            "offset": 0.02004,
             "params": {
               "u0": 128.03,
               "vsat": 63000.0,
@@ -675,6 +799,50 @@
     "source": "Original symbols and wiring using local Cadence basic pins and native netlisters",
     "schematic": {
       "enabled": true
+    }
+  },
+  "noise": {
+    "goal": "Add BSIM4 unified flicker (1/f) and channel thermal noise plus poly-resistor Johnson thermal noise",
+    "source": "Synthetic planar-CMOS BSIM4 4.8.1 noise parameters (fnoimod=1, tnoimod=0) and Spectre resistor thermal noise",
+    "noise": {
+      "fnoimod": 1,
+      "tnoimod": 0,
+      "ntnoi": 1.0,
+      "em": 41000000.0,
+      "ef": 1.0,
+      "n": {
+        "noia": 2e+40,
+        "noib": 1e+25,
+        "noic": 200000000.0
+      },
+      "p": {
+        "noia": 6e+39,
+        "noib": 3e+24,
+        "noic": 60000000.0
+      },
+      "resistor_thermal": true
+    }
+  },
+  "montecarlo": {
+    "goal": "Add Spectre Monte Carlo global process and Pelgrom area-scaled local mismatch statistics",
+    "source": "Synthetic Gaussian global process 1-sigma spreads and oxide-scaled Pelgrom mismatch coefficients",
+    "montecarlo": {
+      "process": {
+        "dvth_n_V": 0.015,
+        "dvth_p_V": 0.015,
+        "du0_n_rel": 0.03,
+        "du0_p_rel": 0.03,
+        "dr_rel": 0.033,
+        "dc_rel": 0.03
+      },
+      "mismatch": {
+        "avt_n_mV_um": 5.0,
+        "avt_p_mV_um": 5.5,
+        "abeta_n_pct_um": 1.2,
+        "abeta_p_pct_um": 1.4,
+        "ar_pct_um": 1.5,
+        "ac_pct_um": 0.8
+      }
     }
   }
 }

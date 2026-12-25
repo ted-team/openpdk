@@ -38,7 +38,7 @@ class SDKTests(unittest.TestCase):
             self.call("add", "demo", f)
             self.call("build", "demo")
         self.assertEqual(load(self.req), load(self.source))
-        self.assertEqual(len(list((cli.state(self.pdk) / "builds").iterdir())), 7)
+        self.assertEqual(len(list((cli.state(self.pdk) / "builds").iterdir())), 9)
 
     def test_unknown_layer_and_duplicate(self):
         for rule in [{"BAD": ["width", "XX", 1]}, {"OD.W": ["width", "OD", 1]}]:
@@ -269,7 +269,7 @@ class SDKTests(unittest.TestCase):
     def test_layer_extension(self):
         for src in sorted(self.source.glob("*.json"))[1:]:
             self.call("add", "demo", src)
-        new = self.root / "90-marker.json"
+        new = self.root / "95-marker.json"
         new.write_text(
             json.dumps(
                 dict(

@@ -14,7 +14,7 @@ Open `characterization/summary.json` inside the run directory. The first level i
 | `characterization/rpoly/resistance_resistance_ohm.svg` | Resistance across lengths at fixed width |
 | `characterization/mom/cap_l4_cap_fF.svg` | Capacitance versus total finger count at 4 µm finger length |
 
-For default `mini`, each of the 6 MOSFET variants measures 2 × 49 points, `rpoly` measures 5 points, and `mom` measures 12 points — 1,815 points across three corners, producing 48 CSVs and 22 SVGs. To reproduce a single device/corner locally, `cd` into its subdirectory inside the local run directory and run `spectre test.scs -format psfascii`. Raw stimuli, model copies, and simulator logs remain local for debugging. Always judge pass/fail from the command exit code and report; partial curve files may already have been written on failure.
+For default `mini`, each of the 6 MOSFET variants measures 2 × 49 points, `rpoly` measures 5 points, and `mom` measures 12 points across all 5 process corners (`tt`, `ff`, `ss`, `sf`, `fs`) — 3,025 points total, producing 80 CSVs and 22 SVGs. To reproduce a single device/corner locally, `cd` into its subdirectory inside the local run directory and run `spectre test.scs -format psfascii`. Raw stimuli, model copies, and simulator logs remain local for debugging. Always judge pass/fail from the command exit code and report; partial curve files may already have been written on failure.
 
 ## Pass Criteria
 
@@ -28,7 +28,7 @@ The gate verifies non-negativity of current, `gm`, and `gds` (tolerance `-1e-10`
 
 **MOM**: 1 MHz, 1 V AC across finger lengths `2, 4, 6 µm` and total finger counts `2, 4, 5, 8`. Capacitance is extracted from the imaginary branch current divided by angular frequency and stimulus voltage, and checked against `(m − 1)(l − 0.4) * edge_ff_um` (scaled by `mom_fw` per node). All corners share the same coefficient, so corner curves coincide.
 
-**Tolerances**: Relative tolerance for `Ion` and passive measurements is `1e-5`. Point-count mismatches, non-finite values, out-of-tolerance errors, or missing simulator data abort the run. Temperature sweeps, mismatch, noise, C–V, and silicon correlation are outside the scope of this benchmark.
+**Tolerances**: Relative tolerance for `Ion` and passive measurements is `1e-5`. Point-count mismatches, non-finite values, out-of-tolerance errors, or missing simulator data abort the run. BSIM4/resistor noise and Monte Carlo process/Pelgrom mismatch are verified separately by `qa/model/noise.scs` and `qa/model/mc.scs` (`sdk.qa.spectre`). Temperature sweeps, C–V, and silicon correlation are outside the scope of this benchmark.
 
 ## Standalone Implementation Verification
 

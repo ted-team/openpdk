@@ -65,7 +65,7 @@ E2E_GALLERY = [
 QA_VISUALS = [
     ("overview", "overview.svg", "End-to-end QA verification architecture and per-domain case coverage overview", None),
     ("technology", "technology.svg", "OA library reopen, standard via stack, guardring MPP templates, and CDF callbacks", "oa_pcell"),
-    ("model", "model.svg", "Device models and TT/FF/SS electrical anchors (MOS Ion, rpoly, and stacked MOM)", "model"),
+    ("model", "model.svg", "Device models, 5-corner anchors (TT/FF/SS/SF/FS), BSIM4/resistor noise, and Monte Carlo QA", "model"),
     ("drc", "drc.svg", "Calibre DRC 3-point boundary probes, four foundry blind-spot controls, and operator coverage", "drc_stream"),
     ("lvs", "lvs.svg", "VIRTUAL CONNECT-free physical-substrate Calibre LVS topology and negative/isolation controls", "lvs_netlist"),
     ("pex", "pex.svg", "Vtie-free physical-bulk Calibre xRC parasitic deltas and mirror12 three-fault detection", "pex_design"),
@@ -1259,6 +1259,11 @@ def document(pdk, spec, texts, *, live=False):
                     image=f"manual/{key}.svg" if kind in ("pcell", "drc", "symbol") else None,
                 )
             )
+        if section == "corner":
+            if spec.get("noise"):
+                sec["noise"] = spec["noise"]
+            if spec.get("montecarlo"):
+                sec["montecarlo"] = spec["montecarlo"]
         if section == "layer" and spec.get("technology"):
             sec["tech"] = tech_info(spec)
             sec["display_packets"] = len(display.from_spec(spec, pdk.name)["entries"])
@@ -1329,6 +1334,50 @@ def render(pdk, spec, texts):
             out.append(item["meta"])
             if item["image"]:
                 out.append(f"![{item['name']} structure and dimensions]({item['image']})")
+        if sec.get("noise"):
+            nz = sec["noise"]
+            out.append("### Device Noise Models (BSIM4 1/f + Thermal & Resistor Johnson Noise)")
+            out.append(
+                f"BSIM4 unified flicker noise (`fnoimod={nz['fnoimod']}`, `ef={nz['ef']:g}`, `em={nz['em']:g}`) "
+                f"and charge-based channel thermal noise (`tnoimod={nz['tnoimod']}`, `ntnoi={nz['ntnoi']:g}`) "
+                "are embedded in every corner `.sp` deck and `mc.sp`. "
+                + ("Poly resistors include `isnoisy=yes` for Johnson thermal noise `4kT/R`." if nz.get("resistor_thermal") else "")
+            )
+            out.append(
+                "| Polarity | `fnoimod` | `tnoimod` | `noia` | `noib` | `noic` | `em` | `ef` | `ntnoi` |\n"
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n"
+                + "\n".join(
+                    f"| {pol.upper()}MOS | {nz['fnoimod']} | {nz['tnoimod']} | `{nz[pol]['noia']:g}` | `{nz[pol]['noib']:g}` | `{nz[pol]['noic']:g}` | `{nz['em']:g}` | {nz['ef']:g} | {nz['ntnoi']:g} |"
+                    for pol in ("n", "p")
+                )
+            )
+        if sec.get("montecarlo"):
+            mc = sec["montecarlo"]
+            pr, ms = mc["process"], mc["mismatch"]
+            out.append("### Statistical Monte Carlo Models (Process + Pelgrom Mismatch)")
+            out.append(
+                f"Statistical simulation is provided by `oa/models/spectre/mc.scs` (and `section=mc` in `toplevel.scs`). "
+                "Each MOSFET uses an `inline subckt` wrapping the TT BSIM4 core model (`<dev>_mc_core`) so existing schematic netlists and operating-point saves (`M1:gm`, `M1:gds`) work unchanged. "
+                "Local mismatch follows Pelgrom area scaling: `sigma(dVth) = Avt / sqrt(W*L)` and `sigma(dBeta/Beta) = Abeta / sqrt(W*L)` (area in µm²)."
+            )
+            out.append(
+                "| Variation Scope | Parameter | NMOS / R | PMOS / C | Unit |\n"
+                "| --- | --- | ---: | ---: | --- |\n"
+                f"| Global Process (1σ) | Threshold shift `dvth` | {pr['dvth_n_V']*1e3:g} | {pr['dvth_p_V']*1e3:g} | mV |\n"
+                f"| Global Process (1σ) | Mobility shift `du0/u0` | {pr['du0_n_rel']*100:g} | {pr['du0_p_rel']*100:g} | % |\n"
+                f"| Global Process (1σ) | Passive `dR/R`, `dC/C` | {pr['dr_rel']*100:g} | {pr['dc_rel']*100:g} | % |\n"
+                f"| Local Mismatch (1σ) | Pelgrom `Avt` | {ms['avt_n_mV_um']:g} | {ms['avt_p_mV_um']:g} | mV·µm |\n"
+                f"| Local Mismatch (1σ) | Pelgrom `Abeta` | {ms['abeta_n_pct_um']:g} | {ms['abeta_p_pct_um']:g} | %·µm |\n"
+                f"| Local Mismatch (1σ) | Passive `Ar`, `Ac` | {ms['ar_pct_um']:g} | {ms['ac_pct_um']:g} | %·µm |"
+            )
+            out.append(
+                "```spectre\n"
+                f'include "oa/models/spectre/toplevel.scs" section=mc\n'
+                "mc_run montecarlo numruns=100 variations=all seed=12345 {\n"
+                "  dcop dc\n"
+                "}\n"
+                "```"
+            )
         if sec.get("tech"):
             out.extend(tech_tables(spec))
         if sec.get("e2e_gallery"):

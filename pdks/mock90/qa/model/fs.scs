@@ -1,0 +1,22 @@
+simulator lang=spectre
+include "../../oa/models/spectre/fs.scs"
+simulatorOptions options temp=27 tnom=27
+V_nch (v_nch 0) vsource dc=1.2
+M_nch (v_nch v_nch 0 0) nch w=1u l=0.09u nf=1 m=1
+V_pch (v_pch 0) vsource dc=-1.2
+M_pch (v_pch v_pch 0 0) pch w=1u l=0.09u nf=1 m=1
+V_nch_lvt (v_nch_lvt 0) vsource dc=1.2
+M_nch_lvt (v_nch_lvt v_nch_lvt 0 0) nch_lvt w=1u l=0.09u nf=1 m=1
+V_pch_lvt (v_pch_lvt 0) vsource dc=-1.2
+M_pch_lvt (v_pch_lvt v_pch_lvt 0 0) pch_lvt w=1u l=0.09u nf=1 m=1
+V_nch_hvt (v_nch_hvt 0) vsource dc=1.2
+M_nch_hvt (v_nch_hvt v_nch_hvt 0 0) nch_hvt w=1u l=0.09u nf=1 m=1
+V_pch_hvt (v_pch_hvt 0) vsource dc=-1.2
+M_pch_hvt (v_pch_hvt v_pch_hvt 0 0) pch_hvt w=1u l=0.09u nf=1 m=1
+V_rpoly (v_rpoly 0) vsource dc=1 mag=1
+X_rpoly (v_rpoly 0) rpoly w=1u l=4u m=1
+V_mom (v_mom 0) vsource dc=1 mag=1
+X_mom (v_mom 0) mom l_um=4 nfinger=4 nlayer=1
+save V_nch:p V_pch:p V_nch_lvt:p V_pch_lvt:p V_nch_hvt:p V_pch_hvt:p V_rpoly:p V_mom:p
+bias dc
+freq ac start=1M stop=2M lin=2

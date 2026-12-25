@@ -1,0 +1,14 @@
+simulator lang=spectre
+include "../../oa/models/spectre/tt.scs"
+simulatorOptions options temp=27 tnom=27
+V_nch (vn 0) vsource dc=1.1
+M_nch (vn vn 0 0) nch w=1u l=0.04u nf=1 m=1
+V_pch (vp 0) vsource dc=-1.1
+M_pch (vp vp 0 0) pch w=1u l=0.04u nf=1 m=1
+V_rpoly (vr 0) vsource dc=0
+X_rpoly (vr 0) rpoly w=1u l=4u m=1
+save M_nch:gm M_pch:gm
+dcop dc
+noi_n noise start=100 stop=1G dec=1 oprobe=V_nch
+noi_p noise start=100 stop=1G dec=1 oprobe=V_pch
+noi_r noise start=1k stop=1M dec=1 oprobe=V_rpoly

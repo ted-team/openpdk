@@ -381,12 +381,13 @@ def passive(lib, cell, name, params, target=None):
 
 def models(path, spec, corner, c, mos_deck):
     m = geom.metrics(spec)
+    noisy_r = " isnoisy=yes" if spec.get("noise", {}).get("resistor_thermal") else ""
     (path / f"{corner}.sp").write_text(mos_deck)
     text = f'simulator lang=spectre\ninclude "{corner}.sp"\n'
     for dev, d in spec["resistors"].items():
         text += f"""subckt {dev} (a b)
 parameters w=1u l=4u
-Rpoly (a b) resistor r=({d['sheet']*c['r']:g}*l/w)
+Rpoly (a b) resistor r=({d['sheet']*c['r']:g}*l/w){noisy_r}
 ends {dev}
 """
     for dev, d in spec["capacitors"].items():
@@ -396,6 +397,126 @@ Cmom (a b) capacitor c=nlayer*(nfinger-1)*(l_um-{m['mom_fw']:g})*{d['edge_ff_um'
 ends {dev}
 """
     (path / f"{corner}.scs").write_text(text)
+
+
+def mc_models(path, spec):
+    """Emit Spectre Monte Carlo process + Pelgrom mismatch decks (mc.sp and mc.scs)."""
+    from .spec import mos_card
+
+    mc = spec["montecarlo"]
+    proc, mis = mc["process"], mc["mismatch"]
+    tt = spec["corners"]["tt"]
+    noise = spec.get("noise") or None
+    m = geom.metrics(spec)
+    noisy_r = " isnoisy=yes" if spec.get("noise", {}).get("resistor_thermal") else ""
+
+    sp = "* Synthetic Monte Carlo core BSIM4 models (TT nominal)\n"
+    for vt, d in spec["mos"].items():
+        for pol in "np":
+            sp += mos_card(model(pol, vt) + "_mc_core", pol, d, tt, noise) + "\n"
+    (path / "mc.sp").write_text(sp)
+
+    lines = [
+        "simulator lang=spectre",
+        'include "mc.sp"',
+        (
+            "parameters mc_dvth_n_g=0 mc_dvth_p_g=0 mc_du0_n_g=0 mc_du0_p_g=0 "
+            "mc_dr_g=0 mc_dc_g=0 "
+            "mc_dvth_n_m=0 mc_dvth_p_m=0 mc_du0_n_m=0 mc_du0_p_m=0 "
+            "mc_dr_m=0 mc_dc_m=0"
+        ),
+        "statistics {",
+        "  process {",
+        f"    vary mc_dvth_n_g dist=gauss std={proc['dvth_n_V']:g}",
+        f"    vary mc_dvth_p_g dist=gauss std={proc['dvth_p_V']:g}",
+        f"    vary mc_du0_n_g  dist=gauss std={proc['du0_n_rel']:g}",
+        f"    vary mc_du0_p_g  dist=gauss std={proc['du0_p_rel']:g}",
+        f"    vary mc_dr_g     dist=gauss std={proc['dr_rel']:g}",
+        f"    vary mc_dc_g     dist=gauss std={proc['dc_rel']:g}",
+        "  }",
+        "  mismatch {",
+        "    vary mc_dvth_n_m dist=gauss std=1",
+        "    vary mc_dvth_p_m dist=gauss std=1",
+        "    vary mc_du0_n_m  dist=gauss std=1",
+        "    vary mc_du0_p_m  dist=gauss std=1",
+        "    vary mc_dr_m     dist=gauss std=1",
+        "    vary mc_dc_m     dist=gauss std=1",
+        "  }",
+        "}",
+    ]
+    po_def = geom.format_um(m["po_w"]) if m["po_w"] < 0.15 else "0.2u"
+    for vt in spec["mos"]:
+        for pol in "np":
+            name = model(pol, vt)
+            avt_v = mis[f"avt_{pol}_mV_um"] * 1e-3
+            abeta = mis[f"abeta_{pol}_pct_um"] * 1e-2
+            lines.extend(
+                [
+                    f"inline subckt {name} (d g s b)",
+                    f"parameters w=1u l={po_def} nf=1",
+                    "parameters area_um2=max(w*l*1e12, 1e-4)",
+                    (
+                        f"{name} (d g s b) {name}_mc_core w=w l=l nf=nf "
+                        f"delvto=(mc_dvth_{pol}_g + ({avt_v:g}/sqrt(area_um2))*mc_dvth_{pol}_m) "
+                        f"mulu0=max(0.2, 1 + mc_du0_{pol}_g + ({abeta:g}/sqrt(area_um2))*mc_du0_{pol}_m)"
+                    ),
+                    f"ends {name}",
+                ]
+            )
+    ar = mis["ar_pct_um"] * 1e-2
+    for dev, d in spec["resistors"].items():
+        rsh = d["sheet"] * tt["r"]
+        lines.extend(
+            [
+                f"subckt {dev} (a b)",
+                "parameters w=1u l=4u",
+                "parameters area_um2=max(w*l*1e12, 1e-4)",
+                (
+                    f"Rpoly (a b) resistor "
+                    f"r=max(1, ({rsh:g}*l/w)*(1 + mc_dr_g + ({ar:g}/sqrt(area_um2))*mc_dr_m)){noisy_r}"
+                ),
+                f"ends {dev}",
+            ]
+        )
+    ac = mis["ac_pct_um"] * 1e-2
+    for dev, d in spec["capacitors"].items():
+        lines.extend(
+            [
+                f"subckt {dev} (a b)",
+                "parameters l_um=4 nfinger=4 nlayer=1",
+                "parameters area_eff=max(nlayer*(nfinger-1)*l_um, 1e-4)",
+                (
+                    f"Cmom (a b) capacitor "
+                    f"c=max(1e-18, nlayer*(nfinger-1)*(l_um-{m['mom_fw']:g})*{d['edge_ff_um']}e-15"
+                    f"*(1 + mc_dc_g + ({ac:g}/sqrt(area_eff))*mc_dc_m))"
+                ),
+                f"ends {dev}",
+            ]
+        )
+    (path / "mc.scs").write_text("\n".join(lines) + "\n")
+
+
+def toplevel_scs(spec, lib):
+    """Build multi-corner (and optional Monte Carlo) Spectre library wrapper."""
+    lines = [f"// OpenPDK Spectre multi-corner library for {lib}", f"library {lib}"]
+    for cname in spec["corners"]:
+        lines.extend(
+            [
+                f"section {cname}",
+                f'include "{cname}.scs"',
+                f"endsection {cname}",
+            ]
+        )
+    if spec.get("montecarlo"):
+        lines.extend(
+            [
+                "section mc",
+                'include "mc.scs"',
+                "endsection mc",
+            ]
+        )
+    lines.append(f"endlibrary {lib}")
+    return "\n".join(lines) + "\n"
 
 
 def scripts(path, spec, lib):

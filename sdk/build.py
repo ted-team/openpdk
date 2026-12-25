@@ -403,11 +403,15 @@ def generate(spec, lib, path, *, kit=False):
     if kit:
         il = il.replace('"tech.tf"', '"techfile"')
     (out / ("skill/build.il" if kit else "build.il")).write_text(il.replace(LIB, lib))
+    noise = spec.get("noise") or None
     for corner, c in spec["corners"].items():
         deck = "* Synthetic test models only\n"
         for vt, d in spec["mos"].items():
             for pol in "np":
-                deck += mos_card(model(pol, vt), pol, d, c) + "\n"
+                deck += mos_card(model(pol, vt), pol, d, c, noise) + "\n"
         schematic.models(out, spec, corner, c, deck)
+    if spec.get("montecarlo"):
+        schematic.mc_models(out, spec)
+    (out / "toplevel.scs").write_text(schematic.toplevel_scs(spec, lib))
     if kit:
         delivery.finish(path, spec, lib)

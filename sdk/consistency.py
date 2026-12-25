@@ -68,11 +68,13 @@ def definitions(spec):
 def _model(dev, name, c, spice, scs, spec):
     m = geom.metrics(spec)
     kind, d = dev["kind"], dev["model"]
+    noise = spec.get("noise") or None
+    noisy_r = " isnoisy=yes" if (noise and noise.get("resistor_thermal")) else ""
     if kind in ("n", "p"):
-        native = mos_card(name, kind, d, c)
+        native = mos_card(name, kind, d, c, noise)
     elif kind == "r":
         r = f"{d['sheet'] * c['r']:g}"
-        native = f"subckt {name} (a b)\nparameters w=1u l=4u\nRpoly (a b) resistor r=({r}*l/w)\nends {name}"
+        native = f"subckt {name} (a b)\nparameters w=1u l=4u\nRpoly (a b) resistor r=({r}*l/w){noisy_r}\nends {name}"
     else:
         cap = f"nlayer*(nfinger-1)*(l_um-{m['mom_fw']:g})*{d['edge_ff_um']}e-15"
         native = f"subckt {name} (a b)\nparameters l_um=4 nfinger=4 nlayer=1\nCmom (a b) capacitor c={cap}\nends {name}"
@@ -268,4 +270,27 @@ def inspect(spec, lib, folder):
         for name, dev in devices.items():
             valid = linked and _model(dev, name, c, spice, scs, spec)
             report(name, "model." + corner, valid, corner + " corner model definition and Spectre include")
+    top_ok = read("toplevel.scs") == schematic.toplevel_scs(spec, lib)
+    report("@pdk", "model.toplevel", top_ok, "multi-corner Spectre toplevel.scs library sections")
+    if spec.get("montecarlo"):
+        mc_sp, mc_scs = read("mc.sp"), read("mc.scs")
+        noise = spec.get("noise") or None
+        tt = spec["corners"]["tt"]
+        mc_ok = (
+            'include "mc.sp"' in mc_scs.splitlines()
+            and "statistics {" in mc_scs
+            and "process {" in mc_scs
+            and "mismatch {" in mc_scs
+        )
+        for name, dev in devices.items():
+            if dev["kind"] in ("n", "p"):
+                core = mos_card(name + "_mc_core", dev["kind"], dev["model"], tt, noise)
+                mc_ok &= (
+                    "\n" + core + "\n" in "\n" + mc_sp + "\n"
+                    and f"inline subckt {name} (d g s b)" in mc_scs
+                    and f"{name}_mc_core" in mc_scs
+                )
+            else:
+                mc_ok &= f"subckt {name} (a b)" in mc_scs
+        report("@pdk", "model.mc", mc_ok, "Monte Carlo statistics block, Pelgrom inline subckts, and core models")
     return rows

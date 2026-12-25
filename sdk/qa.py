@@ -5,6 +5,7 @@ import json
 import math
 import re
 import shutil
+import statistics
 import subprocess
 from pathlib import Path
 
@@ -53,11 +54,265 @@ def reference(dev, corner, spec=None):
     return "fF", 3 * (4.0 - fw) * data["edge_ff_um"]
 
 
+def noise_bench(spec):
+    vdd = supply(spec)
+    length = spec["rules"]["PO.W"][-1]
+    lines = [
+        "simulator lang=spectre",
+        'include "../../oa/models/spectre/tt.scs"',
+        "simulatorOptions options temp=27 tnom=27",
+        f"V_nch (vn 0) vsource dc={vdd:g}",
+        f"M_nch (vn vn 0 0) nch w=1u l={length:g}u nf=1 m=1",
+        f"V_pch (vp 0) vsource dc={-vdd:g}",
+        f"M_pch (vp vp 0 0) pch w=1u l={length:g}u nf=1 m=1",
+    ]
+    if "rpoly" in spec["resistors"]:
+        lines.extend(
+            [
+                "V_rpoly (vr 0) vsource dc=0",
+                "X_rpoly (vr 0) rpoly w=1u l=4u m=1",
+            ]
+        )
+    lines.extend(
+        [
+            "save M_nch:gm M_pch:gm",
+            "dcop dc",
+            "noi_n noise start=100 stop=1G dec=1 oprobe=V_nch",
+            "noi_p noise start=100 stop=1G dec=1 oprobe=V_pch",
+        ]
+    )
+    if "rpoly" in spec["resistors"]:
+        lines.append("noi_r noise start=1k stop=1M dec=1 oprobe=V_rpoly")
+    return "\n".join(lines) + "\n"
+
+
+def mc_bench(spec):
+    vdd = supply(spec)
+    length = spec["rules"]["PO.W"][-1]
+    l_big = round(4.0 * length, 6)
+    lines = [
+        "simulator lang=spectre",
+        'include "../../oa/models/spectre/mc.scs"',
+        "simulatorOptions options temp=27 tnom=27",
+        f"V_n1s (n1s 0) vsource dc={vdd:g}",
+        f"V_n2s (n2s 0) vsource dc={vdd:g}",
+        f"M_n1s (n1s n1s 0 0) nch w=1u l={length:g}u nf=1",
+        f"M_n2s (n2s n2s 0 0) nch w=1u l={length:g}u nf=1",
+        f"V_n1l (n1l 0) vsource dc={vdd:g}",
+        f"V_n2l (n2l 0) vsource dc={vdd:g}",
+        f"M_n1l (n1l n1l 0 0) nch w=4u l={l_big:g}u nf=1",
+        f"M_n2l (n2l n2l 0 0) nch w=4u l={l_big:g}u nf=1",
+        f"V_p1s (p1s 0) vsource dc={-vdd:g}",
+        f"V_p2s (p2s 0) vsource dc={-vdd:g}",
+        f"M_p1s (p1s p1s 0 0) pch w=1u l={length:g}u nf=1",
+        f"M_p2s (p2s p2s 0 0) pch w=1u l={length:g}u nf=1",
+    ]
+    sigs = ["V_n1s:p", "V_n2s:p", "V_n1l:p", "V_n2l:p", "V_p1s:p", "V_p2s:p"]
+    if "rpoly" in spec["resistors"]:
+        lines.extend(
+            [
+                "V_r1 (r1 0) vsource dc=1",
+                "V_r2 (r2 0) vsource dc=1",
+                "X_r1 (r1 0) rpoly w=1u l=4u",
+                "X_r2 (r2 0) rpoly w=1u l=4u",
+            ]
+        )
+        sigs.extend(["V_r1:p", "V_r2:p"])
+    lines.extend(
+        [
+            "save " + " ".join(sigs),
+            "nom dc",
+            "mc_proc montecarlo numruns=20 variations=process seed=12345 savefamilyplots=yes {",
+            "  dcop_p dc",
+            "}",
+            "mc_mis montecarlo numruns=30 variations=mismatch seed=12345 savefamilyplots=yes {",
+            "  dcop_m dc",
+            "}",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
+def _parse_dc_currents(text, names):
+    out = {}
+    for name in names:
+        m = re.search(rf'^"{re.escape(name)}" "I" (\S+)', text, re.M)
+        check(m, f"missing DC current {name}")
+        out[name] = -float(m[1])
+    return out
+
+
+def _parse_noise_curve(text):
+    body = text.partition("\nVALUE\n")[2]
+    freqs = [float(x) for x in re.findall(r'^"freq" (\S+)', body, re.M)]
+    outs = [float(x) for x in re.findall(r'^"out" (\S+)', body, re.M)]
+    check(freqs and len(freqs) == len(outs), "invalid Spectre noise curve")
+    return {round(f, 3): o for f, o in zip(freqs, outs)}
+
+
+def _check_noise(folder, spec):
+    raw = folder / "noise.raw"
+    log = folder / "noise.log"
+    with log.open("w") as out:
+        subprocess.run(
+            ["spectre", "noise.scs", "-format", "psfascii", "-raw", raw.name],
+            cwd=folder,
+            stdout=out,
+            stderr=subprocess.STDOUT,
+            timeout=120,
+            check=True,
+        )
+    dc = (raw / "dcop.dc").read_text()
+    kT4 = 4.0 * 1.380649e-23 * 300.15
+    ef = spec["noise"]["ef"]
+    res = {}
+    for dev, fname in (("nch", "noi_n.noise"), ("pch", "noi_p.noise")):
+        mgm = re.search(rf'^"M_{dev}:gm" "S" (\S+)', dc, re.M)
+        check(mgm, f"missing gm for {dev}")
+        gm = float(mgm[1])
+        curve = _parse_noise_curve((raw / fname).read_text())
+        n100, n10k, n1g = curve[100.0], curve[10000.0], curve[1e9]
+        slope_ratio = (n100 / n10k) ** 2
+        expected_ratio = 100.0 ** ef
+        gamma = (n1g ** 2) / (kT4 * gm)
+        ok = (
+            gm > 0
+            and n100 > n10k > n1g > 0
+            and math.isclose(slope_ratio, expected_ratio, rel_tol=0.18)
+            and 0.4 <= gamma <= 4.0
+        )
+        check(
+            ok,
+            f"noise {dev} failed: n100={n100:.3e} n10k={n10k:.3e} n1G={n1g:.3e} slope={slope_ratio:.2f} gamma={gamma:.2f}",
+        )
+        res[dev] = dict(
+            ok=True,
+            gm_S=gm,
+            in_100Hz_A_rtHz=n100,
+            in_10kHz_A_rtHz=n10k,
+            in_1GHz_A_rtHz=n1g,
+            vn_1kHz_V_rtHz=curve[1000.0] / gm,
+            flicker_slope_ratio=slope_ratio,
+            thermal_gamma=gamma,
+        )
+    if "rpoly" in spec["resistors"]:
+        r_ohm = 4.0 * spec["resistors"]["rpoly"]["sheet"] * spec["corners"]["tt"]["r"]
+        expected_in = math.sqrt(kT4 / r_ohm)
+        curve = _parse_noise_curve((raw / "noi_r.noise").read_text())
+        n1k, n1m = curve[1000.0], curve[1e6]
+        ok = (
+            math.isclose(n1k, expected_in, rel_tol=0.01)
+            and math.isclose(n1m, expected_in, rel_tol=0.01)
+        )
+        check(ok, f"rpoly noise failed: got {n1k:.4e}/{n1m:.4e}, expected {expected_in:.4e}")
+        res["rpoly"] = dict(
+            ok=True,
+            expected_A_rtHz=expected_in,
+            actual_1kHz_A_rtHz=n1k,
+            actual_1MHz_A_rtHz=n1m,
+        )
+    return res
+
+
+def _check_mc(folder, spec, defs):
+    raw = folder / "mc.raw"
+    log = folder / "mc.log"
+    with log.open("w") as out:
+        subprocess.run(
+            ["spectre", "mc.scs", "-format", "psfascii", "-raw", raw.name],
+            cwd=folder,
+            stdout=out,
+            stderr=subprocess.STDOUT,
+            timeout=180,
+            check=True,
+        )
+    has_r = "rpoly" in spec["resistors"]
+    sigs = ["V_n1s:p", "V_n2s:p", "V_n1l:p", "V_n2l:p", "V_p1s:p", "V_p2s:p"]
+    if has_r:
+        sigs.extend(["V_r1:p", "V_r2:p"])
+    nom = _parse_dc_currents((raw / "nom.dc").read_text(), sigs)
+    tt = spec["corners"]["tt"]
+    _, exp_n = reference(defs["nch"], tt, spec)
+    _, exp_p = reference(defs["pch"], tt, spec)
+    nominal_ok = (
+        math.isclose(nom["V_n1s:p"], exp_n, rel_tol=1e-5, abs_tol=3e-12)
+        and math.isclose(nom["V_n2s:p"], exp_n, rel_tol=1e-5, abs_tol=3e-12)
+        and math.isclose(nom["V_p1s:p"], exp_p, rel_tol=1e-5, abs_tol=3e-12)
+        and math.isclose(nom["V_p2s:p"], exp_p, rel_tol=1e-5, abs_tol=3e-12)
+    )
+    if has_r:
+        _, exp_r = reference(defs["rpoly"], tt, spec)
+        nominal_ok &= (
+            math.isclose(1.0 / nom["V_r1:p"], exp_r, rel_tol=1e-5)
+            and math.isclose(1.0 / nom["V_r2:p"], exp_r, rel_tol=1e-5)
+        )
+    check(nominal_ok, "Monte Carlo nominal run does not match TT reference")
+
+    proc_files = sorted(raw.glob("mc_proc-*_dcop_p.dc"))
+    mis_files = sorted(raw.glob("mc_mis-*_dcop_m.dc"))
+    check(len(proc_files) == 20 and len(mis_files) == 30, "incomplete Monte Carlo runs")
+    proc_rows = [_parse_dc_currents(f.read_text(), sigs) for f in proc_files]
+    mis_rows = [_parse_dc_currents(f.read_text(), sigs) for f in mis_files]
+
+    # Process-only: matched pairs track identically, global current spreads across runs
+    max_pair_err_n = max(abs(r["V_n1s:p"] - r["V_n2s:p"]) for r in proc_rows)
+    max_pair_err_p = max(abs(r["V_p1s:p"] - r["V_p2s:p"]) for r in proc_rows)
+    n_proc_cv = statistics.stdev(abs(r["V_n1s:p"]) for r in proc_rows) / abs(exp_n)
+    p_proc_cv = statistics.stdev(abs(r["V_p1s:p"]) for r in proc_rows) / abs(exp_p)
+    process_ok = (
+        max_pair_err_n < 1e-12
+        and max_pair_err_p < 1e-12
+        and n_proc_cv > 0.005
+        and p_proc_cv > 0.005
+    )
+    r_proc_cv = None
+    if has_r:
+        r1s = [1.0 / r["V_r1:p"] for r in proc_rows]
+        r2s = [1.0 / r["V_r2:p"] for r in proc_rows]
+        r_proc_cv = statistics.stdev(r1s) / exp_r
+        process_ok &= max(abs(a - b) for a, b in zip(r1s, r2s)) / exp_r < 1e-9 and r_proc_cv > 0.005
+    check(process_ok, f"Monte Carlo process check failed: cv=({n_proc_cv:.4f},{p_proc_cv:.4f})")
+
+    # Mismatch-only: independent per-instance spread + Pelgrom 1/sqrt(WL) area scaling
+    n_s_mis = statistics.stdev((r["V_n1s:p"] - r["V_n2s:p"]) / abs(exp_n) for r in mis_rows)
+    n_l_mis = statistics.stdev(
+        (r["V_n1l:p"] - r["V_n2l:p"]) / abs(nom["V_n1l:p"]) for r in mis_rows
+    )
+    p_s_mis = statistics.stdev((r["V_p1s:p"] - r["V_p2s:p"]) / abs(exp_p) for r in mis_rows)
+    mismatch_ok = n_s_mis > 0.002 and p_s_mis > 0.002
+    r_mis_std = None
+    if has_r:
+        r_mis_std = statistics.stdev((1.0 / r["V_r1:p"] - 1.0 / r["V_r2:p"]) / exp_r for r in mis_rows)
+        mismatch_ok &= r_mis_std > 0.001
+    pelgrom_ratio = n_l_mis / n_s_mis if n_s_mis > 0 else math.inf
+    pelgrom_ok = n_l_mis > 0 and pelgrom_ratio < 0.65
+    check(mismatch_ok, f"Monte Carlo mismatch check failed: n={n_s_mis:.4f} p={p_s_mis:.4f}")
+    check(pelgrom_ok, f"Monte Carlo Pelgrom check failed: large/small={pelgrom_ratio:.3f}")
+
+    return dict(
+        nominal_ok=True,
+        process_ok=True,
+        mismatch_ok=True,
+        pelgrom_ok=True,
+        process_runs=len(proc_rows),
+        mismatch_runs=len(mis_rows),
+        n_proc_cv=n_proc_cv,
+        p_proc_cv=p_proc_cv,
+        r_proc_cv=r_proc_cv,
+        n_small_mis_rel=n_s_mis,
+        n_large_mis_rel=n_l_mis,
+        p_small_mis_rel=p_s_mis,
+        r_mis_rel=r_mis_std,
+        pelgrom_ratio=pelgrom_ratio,
+    )
+
+
 def spectre(pdk, spec, work):
     """Simulate the actual shipped .scs and .sp pair, without writing beside them."""
     shutil.copytree(pdk / "oa/models/spectre", work / "oa/models/spectre")
     folder = work / "qa/model"
     shutil.copytree(pdk / "qa/model", folder)
+    defs = consistency.definitions(spec)
     results = {}
     for corner, params in spec["corners"].items():
         raw = folder / (corner + ".raw")
@@ -74,7 +329,7 @@ def spectre(pdk, spec, work):
         dc = (raw / "bias.dc").read_text()
         ac = (raw / "freq.ac").read_text()
         result = {}
-        for name, dev in consistency.definitions(spec).items():
+        for name, dev in defs.items():
             label = f"{name}/{corner}"
             unit, expected = reference(dev, params, spec)
             if unit == "fF":
@@ -95,6 +350,26 @@ def spectre(pdk, spec, work):
             )
             result[name] = dict(expected=expected, actual=actual, unit=unit)
         results[corner] = result
+    if {"tt", "ff", "ss"} <= set(spec["corners"]):
+        n_ff, n_tt, n_ss = (results[c]["nch"]["actual"] for c in ("ff", "tt", "ss"))
+        p_ff, p_tt, p_ss = (abs(results[c]["pch"]["actual"]) for c in ("ff", "tt", "ss"))
+        order_ok = n_ff > n_tt > n_ss and p_ff > p_tt > p_ss
+        if "sf" in results:
+            order_ok &= (
+                math.isclose(results["sf"]["nch"]["actual"], n_ss, rel_tol=1e-5)
+                and math.isclose(abs(results["sf"]["pch"]["actual"]), p_ff, rel_tol=1e-5)
+            )
+        if "fs" in results:
+            order_ok &= (
+                math.isclose(results["fs"]["nch"]["actual"], n_ff, rel_tol=1e-5)
+                and math.isclose(abs(results["fs"]["pch"]["actual"]), p_ss, rel_tol=1e-5)
+            )
+        check(order_ok, "cross-corner Ion ordering failed")
+        results["_corners_order"] = True
+    if spec.get("noise"):
+        results["_noise"] = _check_noise(folder, spec)
+    if spec.get("montecarlo"):
+        results["_mc"] = _check_mc(folder, spec, defs)
     return results
 
 
@@ -207,6 +482,62 @@ def manifest(spec, lib, report=None):
                     m.get("actual", math.inf), expected, rel_tol=1e-5, abs_tol=3e-12
                 ),
             )
+    if {"tt", "ff", "ss", "sf", "fs"} <= set(spec["corners"]):
+        add(
+            "model",
+            "corners.order",
+            "tt/ff/ss/sf/fs Spectre Ion",
+            "FF > TT > SS; SF=(SS_n,FF_p); FS=(FF_n,SS_p)",
+            pre.get("spectre", {}).get("_corners_order") is True,
+        )
+    if spec.get("noise"):
+        nres = pre.get("spectre", {}).get("_noise", {})
+        for dev in ("nch", "pch"):
+            add(
+                "model",
+                f"noise.{dev}",
+                "model/noise.scs (100 Hz - 1 GHz)",
+                "1/f slope matches ef (±18%), thermal floor 0.4 <= gamma <= 4.0",
+                isinstance(nres.get(dev), dict) and nres[dev].get("ok") is True,
+            )
+        if "rpoly" in spec["resistors"]:
+            add(
+                "model",
+                "noise.rpoly",
+                "model/noise.scs (1 kHz - 1 MHz)",
+                "flat Johnson thermal noise sqrt(4kT/R) ±1%",
+                isinstance(nres.get("rpoly"), dict) and nres["rpoly"].get("ok") is True,
+            )
+    if spec.get("montecarlo"):
+        mcres = pre.get("spectre", {}).get("_mc", {})
+        add(
+            "model",
+            "mc.nominal",
+            "model/mc.scs nominal DC",
+            "matches TT Ion and rpoly anchors (rel=1e-5)",
+            mcres.get("nominal_ok") is True,
+        )
+        add(
+            "model",
+            "mc.process",
+            "model/mc.scs process (20 runs)",
+            "matched pair delta < 1 pA; global CV > 0.5%",
+            mcres.get("process_ok") is True,
+        )
+        add(
+            "model",
+            "mc.mismatch",
+            "model/mc.scs mismatch (30 runs)",
+            "independent device mismatch spread > 0.2% (MOS) / > 0.1% (rpoly)",
+            mcres.get("mismatch_ok") is True,
+        )
+        add(
+            "model",
+            "mc.pelgrom",
+            "model/mc.scs 16x area scaling",
+            "large-area relative mismatch < 0.65x small-area",
+            mcres.get("pelgrom_ok") is True,
+        )
     tech = spec["technology"]
     for row in display.from_spec(spec, lib)["entries"]:
         key = row["layer"] + "." + row["purpose"]
@@ -695,6 +1026,10 @@ def sources(spec, lib):
     files["technology/read.il"] = native_skill(spec, lib)
     for c in spec["corners"]:
         files["model/" + c + ".scs"] = bench(spec, c)
+    if spec.get("noise"):
+        files["model/noise.scs"] = noise_bench(spec)
+    if spec.get("montecarlo"):
+        files["model/mc.scs"] = mc_bench(spec)
     files[
         "run.py"
     ] = f'''"""Run this PDK's QA with a matching SDK checkout or source installation."""
@@ -724,13 +1059,13 @@ This directory ships with the device library. Each module's `cases.csv` specifie
 Run `python3 run.py --list` here to view the test plan, or `python3 run.py` to execute the full acceptance gate. In a relocated standalone delivery tree, run `python3 run.py --sdk /path/to/openpdk` pointing to the matching SDK checkout. The entrypoint audits bundled QA files and kit sources first, verifies local models and any pre-compiled OA database on relocated copies, and then executes the full SDK gate. Source-only archives without pre-compiled OA rebuild from an empty directory.
 
 - `pcell/array.il` instantiates default, joint-modified, and single-axis-modified groups and runs edit, save, and restore checks. `technology/read.il` checks pins, CDF, `termOrder`, display packets, grid, routing metals, and standard vias.
-- `model/*.scs` checks per-corner MOS `Ion`, resistor, and MOM anchors; Spectre additionally runs DC, AC, and dimension sweeps.
+- `model/*.scs` checks per-corner MOS `Ion`, resistor, and MOM anchors across all declared corners (`tt`/`ff`/`ss`/`sf`/`fs`), BSIM4 1/f + thermal and resistor Johnson noise (`model/noise.scs`), and Monte Carlo process/Pelgrom mismatch statistics (`model/mc.scs`); Spectre additionally runs DC, AC, and dimension sweeps.
 - `drc/probes.il` shares boundary geometries with Calibre at 25 µm pitch matching `drc/cases.csv`. `lvs` covers passing cells, wrong-parameter controls, missing substrate tap, and SDK connectivity faults. `pex` compares plain and `V1`/`M2`-spur inverters against area capacitance and physical bulk DC paths.
 - `design/fixtures.il` builds inverter and passive schematics/layouts in an isolated QA library. `netlist`, `design`, `symbol`, `cdf`, `stream`, `display`, and `delivery` cover views, netlists, cross-library designs, layer maps, documentation, and rebuilds. Test circuits, GDS, CDL, and simulation inputs are generated by the SDK at runtime.
 
 Requires Virtuoso, `vlink`, Spectre, OCEAN, SI, Stream, KLayout, Calibre DRC/LVS/xRC, and valid licenses. Results are written to `qa-results.json` in the local work directory. After passing, you can launch Virtuoso from `work/reopen` to inspect `{lib}_qa/acceptance_array`, `drc_below`, `drc_equal`, and `drc_above`. Any tool failure, omission, or numeric discrepancy blocks passing.
 
-Scope is limited to the devices, corners, size samples, and tool versions declared in this release. Model checks run at 27 °C. Substrate and N-well use physical contacts (`M1_SUB`/`M1_NW`) with no virtual supply connections; xRC uses a simplified area-capacitance and sheet-resistance interconnect model. Arbitrary parameter combinations, temperature sweeps, statistical mismatch, and manufacturing signoff are out of scope.
+Scope is limited to the devices, corners, size samples, and tool versions declared in this release. Model checks run at 27 °C, covering deterministic corners, BSIM4/resistor noise, and synthetic Gaussian process/Pelgrom mismatch Monte Carlo statistics. Substrate and N-well use physical contacts (`M1_SUB`/`M1_NW`) with no virtual supply connections; xRC uses a simplified area-capacitance and sheet-resistance interconnect model. Arbitrary parameter combinations, temperature sweeps, and silicon manufacturing signoff are out of scope.
 """
     if lib == "mini" or local_mock(lib):
         files[
@@ -773,6 +1108,14 @@ def validate(pdk, spec, lib, *, detached=False):
             (
                 f"oa/models/spectre/{c}.scs",
                 f"oa/models/spectre/{c}.sp",
+            )
+        )
+    expected.add("oa/models/spectre/toplevel.scs")
+    if spec.get("montecarlo"):
+        expected.update(
+            (
+                "oa/models/spectre/mc.scs",
+                "oa/models/spectre/mc.sp",
             )
         )
     has_ted = (pdk / "ted").is_dir()

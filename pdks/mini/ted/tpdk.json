@@ -2,8 +2,8 @@
     "alias": "mini",
     "origin": "openpdk_sdk",
     "schema_version": 1,
-    "source_file_count": 75,
-    "source_manifest_digest": "91218bad6a1461adeb61360b7818ea85a96cfde685d5dda1d2e0e6d394a01932",
+    "source_file_count": 81,
+    "source_manifest_digest": "fe28b6f90f97738a258b11cb648d1ec01eed46f29107044ea7d08fb377ab2b29",
     "tpdk_id": "mini",
     "version": null
 }

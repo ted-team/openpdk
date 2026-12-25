@@ -34,11 +34,11 @@ def supply(spec):
     return spec["corners"]["tt"].get("vdd", 1.2)
 
 
-def mos_values(pol, device, c):
+def mos_values(pol, device, c, noise=None):
     sign = 1 if pol == "n" else -1
     v = device["vto"] + c["dv"]
     p = c["bsim4"][pol]
-    return dict(
+    out = dict(
         level=54,
         cg_p=c["cg_p"],
         vth0_V=sign * (v + p["offset"]),
@@ -46,12 +46,25 @@ def mos_values(pol, device, c):
         **{key: c[key] for key in ("toxe_nm", "dlc_nm") if key in c},
         **p["params"],
     )
+    if noise:
+        np_ = noise[pol]
+        out.update(
+            fnoimod=noise["fnoimod"],
+            tnoimod=noise["tnoimod"],
+            noia=np_["noia"],
+            noib=np_["noib"],
+            noic=np_["noic"],
+            em=noise["em"],
+            ef=noise["ef"],
+            ntnoi=noise["ntnoi"],
+        )
+    return out
 
 
-def mos_card(name, pol, d, c):
-    m = mos_values(pol, d, c)
+def mos_card(name, pol, d, c, noise=None):
+    m = mos_values(pol, d, c, noise)
     line = f".model {name} {pol}mos level={m['level']}"
-    return (
+    card = (
         line
         + f" version=4.8.1 toxe={c.get('toxe_nm',4.2):g}n tnom=27 vth0={m['vth0_V']:g}"
         + f" u0={m['u0']:g} vsat={m['vsat']:g} ua={m['ua_nm']*1e-9:g} ub={m['ub_e18']*1e-18:g}"
@@ -60,6 +73,77 @@ def mos_card(name, pol, d, c):
         + f" k1=0.5 k2=-0.02 dvt0=0 dvt0w=0 k3=0 w0=2u lvth0={m['lvth0']:g} delta={m['delta']:g}"
         + f" lpe0=0 xj=0.1u cgso={m['cg_p']:g}p cgdo={m['cg_p']:g}p"
         + (f" cf=0 dlc={c['dlc_nm']:g}n" if "dlc_nm" in c else "")
+    )
+    if noise:
+        card += (
+            f" fnoimod={m['fnoimod']} tnoimod={m['tnoimod']}"
+            f" noia={m['noia']:g} noib={m['noib']:g} noic={m['noic']:g}"
+            f" em={m['em']:g} ef={m['ef']:g} ntnoi={m['ntnoi']:g}"
+        )
+    return card
+
+
+def validate_noise(noise):
+    req = {"fnoimod", "tnoimod", "ntnoi", "em", "ef", "n", "p", "resistor_thermal"}
+    check(set(noise) == req, "invalid noise fields")
+    check(
+        type(noise["fnoimod"]) is int
+        and noise["fnoimod"] in (0, 1)
+        and type(noise["tnoimod"]) is int
+        and noise["tnoimod"] in (0, 1, 2)
+        and isinstance(noise["resistor_thermal"], bool),
+        "invalid noise mode flags",
+    )
+    check(
+        number(noise["ntnoi"]) > 0
+        and number(noise["em"]) > 0
+        and 0 < number(noise["ef"]) <= 2.0,
+        "invalid noise scalar range",
+    )
+    for pol in ("n", "p"):
+        p = noise[pol]
+        check(
+            isinstance(p, dict)
+            and set(p) == {"noia", "noib", "noic"}
+            and number(p["noia"]) > 0
+            and number(p["noib"]) >= 0
+            and number(p["noic"]) >= 0,
+            f"invalid noise.{pol} parameters",
+        )
+
+
+def validate_montecarlo(mc):
+    check(set(mc) == {"process", "mismatch"}, "montecarlo requires process and mismatch")
+    proc, mis = mc["process"], mc["mismatch"]
+    check(isinstance(proc, dict) and isinstance(mis, dict), "montecarlo blocks must be dicts")
+    p_keys = {"dvth_n_V", "dvth_p_V", "du0_n_rel", "du0_p_rel", "dr_rel", "dc_rel"}
+    m_keys = {
+        "avt_n_mV_um",
+        "avt_p_mV_um",
+        "abeta_n_pct_um",
+        "abeta_p_pct_um",
+        "ar_pct_um",
+        "ac_pct_um",
+    }
+    check(set(proc) == p_keys, "invalid montecarlo.process keys")
+    check(set(mis) == m_keys, "invalid montecarlo.mismatch keys")
+    check(
+        0 < number(proc["dvth_n_V"]) < 0.2
+        and 0 < number(proc["dvth_p_V"]) < 0.2
+        and 0 <= number(proc["du0_n_rel"]) < 0.5
+        and 0 <= number(proc["du0_p_rel"]) < 0.5
+        and 0 <= number(proc["dr_rel"]) < 0.5
+        and 0 <= number(proc["dc_rel"]) < 0.5,
+        "invalid montecarlo.process range",
+    )
+    check(
+        0 < number(mis["avt_n_mV_um"]) < 50
+        and 0 < number(mis["avt_p_mV_um"]) < 50
+        and 0 <= number(mis["abeta_n_pct_um"]) < 20
+        and 0 <= number(mis["abeta_p_pct_um"]) < 20
+        and 0 <= number(mis["ar_pct_um"]) < 20
+        and 0 <= number(mis["ac_pct_um"]) < 20,
+        "invalid montecarlo.mismatch range",
     )
 
 
@@ -114,6 +198,8 @@ def load(folder):
         testbench={},
         schematic={},
         technology={},
+        noise={},
+        montecarlo={},
         layers=[],
         rules={},
         corners={},
@@ -288,6 +374,10 @@ def load(folder):
             key,
         )
         check(expected_len != 4 or r[1] != r[2], key)
+    if spec["noise"]:
+        validate_noise(spec["noise"])
+    if spec["montecarlo"]:
+        validate_montecarlo(spec["montecarlo"])
     if spec["schematic"]:
         check(
             list(spec["schematic"]) == ["enabled"]

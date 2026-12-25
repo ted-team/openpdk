@@ -269,15 +269,19 @@ def catalog(spec, kind, corner=None):
                         item.update(recognition=recognition, scope="fixture")
                     else:
                         values = {}
+                        noise = spec.get("noise") or None
                         for cname, c in spec["corners"].items():
                             if corner and corner != cname:
                                 continue
                             if group == "mos":
                                 from .spec import mos_values
 
-                                values[cname] = mos_values(name[0], d, c)
+                                values[cname] = mos_values(name[0], d, c, noise)
                             elif group == "resistors":
-                                values[cname] = dict(rsh_ohm=d["sheet"] * c["r"])
+                                row_r = dict(rsh_ohm=d["sheet"] * c["r"])
+                                if noise and noise.get("resistor_thermal"):
+                                    row_r["isnoisy"] = True
+                                values[cname] = row_r
                             else:
                                 from . import geom
 
@@ -289,6 +293,26 @@ def catalog(spec, kind, corner=None):
                                     spice={"l": "l_um", "m": "nfinger", "nlayer": "nlayer"},
                                 )
                         item.update(corners=values)
+                        if spec.get("montecarlo"):
+                            mc = spec["montecarlo"]
+                            if group == "mos":
+                                pol = name[0]
+                                item["montecarlo"] = dict(
+                                    process_dvth_V=mc["process"][f"dvth_{pol}_V"],
+                                    process_du0_rel=mc["process"][f"du0_{pol}_rel"],
+                                    mismatch_avt_mV_um=mc["mismatch"][f"avt_{pol}_mV_um"],
+                                    mismatch_abeta_pct_um=mc["mismatch"][f"abeta_{pol}_pct_um"],
+                                )
+                            elif group == "resistors":
+                                item["montecarlo"] = dict(
+                                    process_dr_rel=mc["process"]["dr_rel"],
+                                    mismatch_ar_pct_um=mc["mismatch"]["ar_pct_um"],
+                                )
+                            else:
+                                item["montecarlo"] = dict(
+                                    process_dc_rel=mc["process"]["dc_rel"],
+                                    mismatch_ac_pct_um=mc["mismatch"]["ac_pct_um"],
+                                )
                     yield name, src, item
 
 

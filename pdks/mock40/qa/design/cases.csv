@@ -2,36 +2,60 @@ case,stimulus,expected
 design/inv_svt.tt,Spectre,timing or passive value
 design/inv_svt.ff,Spectre,timing or passive value
 design/inv_svt.ss,Spectre,timing or passive value
+design/inv_svt.sf,Spectre,timing or passive value
+design/inv_svt.fs,Spectre,timing or passive value
 design/inv_lvt.tt,Spectre,timing or passive value
 design/inv_lvt.ff,Spectre,timing or passive value
 design/inv_lvt.ss,Spectre,timing or passive value
+design/inv_lvt.sf,Spectre,timing or passive value
+design/inv_lvt.fs,Spectre,timing or passive value
 design/inv_hvt.tt,Spectre,timing or passive value
 design/inv_hvt.ff,Spectre,timing or passive value
 design/inv_hvt.ss,Spectre,timing or passive value
+design/inv_hvt.sf,Spectre,timing or passive value
+design/inv_hvt.fs,Spectre,timing or passive value
 design/test_rpoly_2.tt,Spectre,timing or passive value
 design/test_rpoly_2.ff,Spectre,timing or passive value
 design/test_rpoly_2.ss,Spectre,timing or passive value
+design/test_rpoly_2.sf,Spectre,timing or passive value
+design/test_rpoly_2.fs,Spectre,timing or passive value
 design/test_rpoly_4.tt,Spectre,timing or passive value
 design/test_rpoly_4.ff,Spectre,timing or passive value
 design/test_rpoly_4.ss,Spectre,timing or passive value
+design/test_rpoly_4.sf,Spectre,timing or passive value
+design/test_rpoly_4.fs,Spectre,timing or passive value
 design/test_mom_l2_m4.tt,Spectre,timing or passive value
 design/test_mom_l2_m4.ff,Spectre,timing or passive value
 design/test_mom_l2_m4.ss,Spectre,timing or passive value
+design/test_mom_l2_m4.sf,Spectre,timing or passive value
+design/test_mom_l2_m4.fs,Spectre,timing or passive value
 design/test_mom_l4_m4.tt,Spectre,timing or passive value
 design/test_mom_l4_m4.ff,Spectre,timing or passive value
 design/test_mom_l4_m4.ss,Spectre,timing or passive value
+design/test_mom_l4_m4.sf,Spectre,timing or passive value
+design/test_mom_l4_m4.fs,Spectre,timing or passive value
 design/test_mom_l4_m2.tt,Spectre,timing or passive value
 design/test_mom_l4_m2.ff,Spectre,timing or passive value
 design/test_mom_l4_m2.ss,Spectre,timing or passive value
+design/test_mom_l4_m2.sf,Spectre,timing or passive value
+design/test_mom_l4_m2.fs,Spectre,timing or passive value
 design/test_mom_l4_m5.tt,Spectre,timing or passive value
 design/test_mom_l4_m5.ff,Spectre,timing or passive value
 design/test_mom_l4_m5.ss,Spectre,timing or passive value
+design/test_mom_l4_m5.sf,Spectre,timing or passive value
+design/test_mom_l4_m5.fs,Spectre,timing or passive value
 design/test_mom_l4_m8.tt,Spectre,timing or passive value
 design/test_mom_l4_m8.ff,Spectre,timing or passive value
 design/test_mom_l4_m8.ss,Spectre,timing or passive value
+design/test_mom_l4_m8.sf,Spectre,timing or passive value
+design/test_mom_l4_m8.fs,Spectre,timing or passive value
 design/test_mom_l4_m4_b1t3.tt,Spectre,timing or passive value
 design/test_mom_l4_m4_b1t3.ff,Spectre,timing or passive value
 design/test_mom_l4_m4_b1t3.ss,Spectre,timing or passive value
+design/test_mom_l4_m4_b1t3.sf,Spectre,timing or passive value
+design/test_mom_l4_m4_b1t3.fs,Spectre,timing or passive value
 design/mirror.tt,mirror12,pre + post
 design/mirror.ff,mirror12,pre + post
 design/mirror.ss,mirror12,pre + post
+design/mirror.sf,mirror12,pre + post
+design/mirror.fs,mirror12,pre + post

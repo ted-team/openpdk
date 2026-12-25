@@ -2,8 +2,8 @@
     "alias": "mock65",
     "origin": "openpdk_sdk",
     "schema_version": 1,
-    "source_file_count": 75,
-    "source_manifest_digest": "9ccd32148cb0bdd33b89d8be859c9299e72b28d3061dcf5d5b5d7620d6e3b037",
+    "source_file_count": 81,
+    "source_manifest_digest": "0ab791350485c709fa6dcc6a185da78b17e7b428fe6a9925b681dc7cfea3c64c",
     "tpdk_id": "mock65",
     "version": null
 }

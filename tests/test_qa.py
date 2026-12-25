@@ -105,6 +105,54 @@ class QaTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "inventory mismatch"):
                 qa.validate(p, self.spec, "mini")
 
+    def test_five_corners_noise_and_mc_manifest_and_validators(self):
+        import copy
+
+        s = self.spec
+        self.assertEqual(set(s["corners"]), {"tt", "ff", "ss", "sf", "fs"})
+        self.assertTrue(s["noise"])
+        self.assertTrue(s["montecarlo"])
+        rows = qa.manifest(s, "mini")
+        for key in (
+            "model/corners.order",
+            "model/noise.nch",
+            "model/noise.pch",
+            "model/noise.rpoly",
+            "model/mc.nominal",
+            "model/mc.process",
+            "model/mc.mismatch",
+            "model/mc.pelgrom",
+        ):
+            self.assertIn(key, rows)
+        files = qa.sources(s, "mini")
+        self.assertIn("model/sf.scs", files)
+        self.assertIn("model/fs.scs", files)
+        self.assertIn("model/noise.scs", files)
+        self.assertIn("model/mc.scs", files)
+        # Negative validation checks on noise & montecarlo schemas
+        bad_noise = copy.deepcopy(s["noise"])
+        bad_noise["n"]["noia"] = -1.0
+        with self.assertRaisesRegex(ValueError, "invalid noise"):
+            spec.validate_noise(bad_noise)
+        bad_mc = copy.deepcopy(s["montecarlo"])
+        bad_mc["mismatch"]["avt_n_mV_um"] = 0.0
+        with self.assertRaisesRegex(ValueError, "invalid montecarlo"):
+            spec.validate_montecarlo(bad_mc)
+
+    @unittest.skipUnless(shutil.which("spectre"), "spectre unavailable")
+    def test_spectre_corners_noise_and_mc_live(self):
+        with tempfile.TemporaryDirectory() as d:
+            res = qa.spectre(self.pdk, self.spec, Path(d))
+        self.assertTrue(res["_corners_order"])
+        self.assertTrue(res["_noise"]["nch"]["ok"])
+        self.assertTrue(res["_noise"]["pch"]["ok"])
+        self.assertTrue(res["_noise"]["rpoly"]["ok"])
+        self.assertTrue(res["_mc"]["nominal_ok"])
+        self.assertTrue(res["_mc"]["process_ok"])
+        self.assertTrue(res["_mc"]["mismatch_ok"])
+        self.assertTrue(res["_mc"]["pelgrom_ok"])
+        self.assertLess(res["_mc"]["pelgrom_ratio"], 0.65)
+
 
 class RingTests(unittest.TestCase):
     def test_waveform(self):

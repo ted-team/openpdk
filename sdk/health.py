@@ -178,6 +178,30 @@ def runtime(spec, devices, report, lib=None):
         status = "untested" if not report else "pass" if ok else "fail"
         rows.append(row(scope, key, status, detail, "gate"))
 
+    if spec.get("noise"):
+        nres = report.get("preflight", {}).get("spectre", {}).get("_noise", {})
+        noise_ok = bool(nres) and all(
+            isinstance(nres.get(k), dict) and nres[k].get("ok") is True
+            for k in ("nch", "pch", *(["rpoly"] if "rpoly" in spec["resistors"] else []))
+        )
+        observed(
+            "@pdk",
+            "model.noise",
+            noise_ok,
+            "BSIM4 flicker/thermal noise and resistor Johnson noise Spectre verification",
+        )
+    if spec.get("montecarlo"):
+        mcres = report.get("preflight", {}).get("spectre", {}).get("_mc", {})
+        mc_ok = bool(mcres) and all(
+            mcres.get(k) is True
+            for k in ("nominal_ok", "process_ok", "mismatch_ok", "pelgrom_ok")
+        )
+        observed(
+            "@pdk",
+            "model.mc",
+            mc_ok,
+            "Spectre Monte Carlo nominal parity, global process spread, local mismatch, and Pelgrom area scaling",
+        )
     if spec["technology"] and spec["schematic"]:
         from . import qa
 

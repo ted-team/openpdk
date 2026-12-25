@@ -2,8 +2,8 @@
     "alias": "mock90",
     "origin": "openpdk_sdk",
     "schema_version": 1,
-    "source_file_count": 75,
-    "source_manifest_digest": "33ef4739df35b01bd07da9b00241817dc01b2bb1a2ed58d96b4e6f85a1bbdcda",
+    "source_file_count": 81,
+    "source_manifest_digest": "0e64f1fb89c3265988a698bf2cd984d3189476d058d38d38a385313880094b62",
     "tpdk_id": "mock90",
     "version": null
 }
