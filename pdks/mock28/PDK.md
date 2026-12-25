@@ -1125,7 +1125,7 @@ Check local acceptance status with `python3 -m sdk audit mock28 --missing`.
 
 ## 10. Quality Assurance (QA) and Measured Results
 
-This PDK bundles **545** automatically derived QA acceptance cases across **7 engineering verification domains**. View the offline plan via `python3 pdks/mock28/qa/run.py --list`, or run full hardware acceptance via `tools/accept-pdk.sh mock28`. Current status: static contract and manual audit passed (run `python3 pdks/mock28/qa/run.py` or `python3 -m sdk qa mock28 --missing` to verify live hardware results).
+This PDK bundles **556** automatically derived QA acceptance cases across **8 engineering verification domains**. View the offline plan via `python3 pdks/mock28/qa/run.py --list`, or run full hardware acceptance via `tools/accept-pdk.sh mock28`. Current status: static contract and manual audit passed (run `python3 pdks/mock28/qa/run.py` or `python3 -m sdk qa mock28 --missing` to verify live hardware results).
 
 ![End-to-end QA verification architecture and per-domain case coverage overview](manual/qa/overview.svg)
 
@@ -1139,6 +1139,7 @@ This PDK bundles **545** automatically derived QA acceptance cases across **7 en
 | **Physical-Bulk Calibre LVS and Netlists** | Reads native port labels (`datatype 2`) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement and `VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all 11 circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM); verifies wrong dimensions, deleted `PTAP` contacts, and short/open/bulk faults are rejected. | `lvs`, `netlist` | 29 | **Static PASS · Pending Local Gate** — 11 circuits LVS CORRECT (no virtual conn) + param/no-tap/connectivity controls |
 | **Calibre xRC Extraction and Pre/Post Sim** | Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters, verifying total extracted capacitance within 1% of merged GDS metal area, resistive DC paths for every MOSFET bulk, and strict RC increase when adding a `V1`/`M2` spur; runs all-corner fixture and cross-library `mirror12` pre/post simulations. | `pex`, `design` | 64 | **Static PASS · Pending Local Gate** — Zero-Vtie physical-bulk xRC (area C ≤ 1%) + TT/FF/SS/SF/FS mirror12 pre/post |
 | **TED TPDK Digest Audit and Runtime Verify** | Recomputes the canonical SHA-256 tree digest across all `ted/` configs, rules, guardrings, layers, cells, models, and Calibre outputs against `ted/tpdk.json`; when a local TED runtime is present, mounts the TPDK and runs GDS export, host KLayout audit, Calibre DRC/LVS, OA PCell, and Spectre verification. | `ted` | 1 | **Static PASS · Pending Local Gate** — Offline SHA-256 tree digest + OA-TED parity audit |
+| **Empyrean ePDK (Aether / ALPS / Argus / RCE)** | Audits `epdk/epdk.json` SHA-256 digests and OA parity, then verifies the full Empyrean toolchain: Aether (`tech.db`, 7 std vias, `NTAP_RING`/`PTAP_RING`, Tcl callbacks, standalone `.pcpcell_<lib>.zip` + `gdsOut`, `emy2netlist` Spectre/HSPICE/CDL), ALPS (5-corner HSPICE/Spectre quantitative anchors + Ring5), Argus (44-rule 3-point DRC + 7 integrity controls + physical-bulk LVS + negative controls), and RCExplorer (2.5D DSPF parasitic extraction + `V1`/`M2` spur RC delta + 3-corner ALPS pre/post delay). | `epdk` | 11 | **Static PASS · Pending Local Gate** — Aether + ALPS + Argus + RCExplorer (RCE) 2.5D DSPF & post-layout QA |
 | **End-to-End Circuits (OTA5 & Ring5)** | Verifies `ota5` (shared-diffusion ABBA mirror, 2D common-centroid diff pair, compact guardrings, side M3 power rails) and `ring5` (shared-diffusion 5-stage inverter array with top/bottom NTAP/PTAP tap rails) with dual-backend layout (TED primary / OA fallback), full Calibre DRC, physical-bulk LVS, `Vtie`-free xRC, TT/FF/SS pre/post simulation, and fault controls. | `e2e/ota5t`, `e2e/ring5` | 18 | **Static PASS · Pending Local Gate** — OTA5 (1 pF pre/post + 5 controls) + Ring5 (5/20 fF 3-corner check) |
 
 ### QA Domain Verification Diagrams
@@ -1178,6 +1179,12 @@ Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters, verifying tota
 Recomputes the canonical SHA-256 tree digest across all `ted/` configs, rules, guardrings, layers, cells, models, and Calibre outputs against `ted/tpdk.json`; when a local TED runtime is present, mounts the TPDK and runs GDS export, host KLayout audit, Calibre DRC/LVS, OA PCell, and Spectre verification.
 
 ![OA↔TED single-source parity audit and 6 live TED runtime verification checks](manual/qa/ted.svg)
+
+#### Empyrean ePDK (Aether / ALPS / Argus / RCE) (11 cases · Static PASS · Pending Local Gate)
+
+Audits `epdk/epdk.json` SHA-256 digests and OA parity, then verifies the full Empyrean toolchain: Aether (`tech.db`, 7 std vias, `NTAP_RING`/`PTAP_RING`, Tcl callbacks, standalone `.pcpcell_<lib>.zip` + `gdsOut`, `emy2netlist` Spectre/HSPICE/CDL), ALPS (5-corner HSPICE/Spectre quantitative anchors + Ring5), Argus (44-rule 3-point DRC + 7 integrity controls + physical-bulk LVS + negative controls), and RCExplorer (2.5D DSPF parasitic extraction + `V1`/`M2` spur RC delta + 3-corner ALPS pre/post delay).
+
+![Empyrean Aether / ALPS / Argus / RCExplorer (RCE) ePDK verification pipeline](manual/qa/epdk.svg)
 
 ### End-to-End Circuit Quantitative Results
 

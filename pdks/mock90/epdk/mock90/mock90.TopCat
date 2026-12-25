@@ -1,0 +1,4 @@
+TDMCHECKPOINT="1.0"
+mock90/mosfets.Cat type="category"
+mock90/resistors.Cat type="category"
+mock90/capacitors.Cat type="category"

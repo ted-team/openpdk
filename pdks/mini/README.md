@@ -22,6 +22,7 @@ Rebuilds use the per-corner `bsim4` and `cg_p` fields in `pdk.json`. `benchmarks
 - Each `.scs` file under [oa/models/spectre](oa/models/spectre/) requires its sibling `.sp` file. Supports 5 process corners (`tt`, `ff`, `ss`, `sf`, `fs`), BSIM4 1/f + thermal noise and resistor Johnson noise (`isnoisy=yes`), and statistical Monte Carlo process + Pelgrom mismatch (`mc.scs` / `toplevel.scs section=mc`).
 - [oa/Calibre/drc/mini.drc](oa/Calibre/drc/mini.drc), [oa/Calibre/lvs/mini.lvs](oa/Calibre/lvs/mini.lvs), and [oa/Calibre/rcx/mini.pex](oa/Calibre/rcx/mini.pex) are executable SVRF decks. The LVS directory also provides `devices.cdl` for MOM primitive ports.
 - [ted/](ted/) ships the complete SDK-generated TED TPDK ([mini.yaml](ted/mini.yaml), [tpdk.json](ted/tpdk.json), `layers/`, `cells/`, `models/`, `calibre/`, `foundry/`), skipping manual adaptation; run `python3 -m sdk ted mini --check` for offline audits or `python3 -m sdk ted mini --verify` for full live TED verification (GDS/DRC/LVS/OA PCell/Spectre).
+- [epdk/](epdk/) ships the Empyrean Aether ePDK converted directly from `oa/` via `tools/oa2epdk.py` / `python3 -m sdk epdk mini` ([lib.defs](epdk/lib.defs), [techfile.tf](epdk/techfile.tf), [epdk.json](epdk/epdk.json), `pcell/`, `tcl/callbacks.tcl`, `cdf/`, `models/{spectre,hspice}/`, `Argus/{DRC,LVS}/`, `RCE/{mini.etf,mini.map,rce.cmd,table.opt,mini.table}`, and compiled Aether OA/PCM binaries under `epdk/mini/`). Run `python3 -m sdk epdk mini --check` for offline audits, or `python3 pdks/mini/qa/run.py --empyrean` / `python3 -m sdk qa mini --empyrean` for full live Empyrean QA (`Aether`, `ALPS`, `Argus`, and `RCExplorer` 2.5D DSPF extraction + post-layout ALPS). The source ZIP includes portable ePDK text sources only (`epdk/mini/` OA/PCM binaries and `epdk/RCE/mini.table` are compiled locally via `python3 -m sdk epdk mini`).
 - [Design Manual (Markdown)](PDK.md), [Single-Source PDF Manual](PDK.pdf), `manual/` SVGs, and `manual/e2e/` real screenshots (OTA5 and Ring5 Virtuoso schematics/layouts and Spectre waveforms) document models, devices, 44 DRC rules, and verification scope. Run `python3 -m sdk serve mini` for interactive browsing, `python3 -m sdk doc mini --pdf` to rebuild the PDF from the same source, and `python3 -m sdk capture mini` to re-capture screenshots. Preserve `pdk` comment markers in `PDK.md` so the SDK can unpack each passage losslessly.
 - [qa/](qa/README.md) ships with both the runtime kit and source ZIP. Run `python3 pdks/mini/qa/run.py --list` to view cases, omit `--list` to execute the gate, or run `python3 -m sdk qa mini --missing` to audit gaps. Inside a relocated delivery kit, run `python3 run.py --sdk /path/to/openpdk` from `qa/`.
 - [provenance.json](provenance.json) records the license and input digests. See the root `LICENSE`.
@@ -34,7 +35,17 @@ Launch Virtuoso from a separate design directory. Append the line below to your 
 INCLUDE /path/to/openpdk/pdks/mini/oa/cds.lib
 ```
 
-When opening `mini` cells, `oa/mini/libInit.il` automatically loads `oa/display.drf` and `oa/skill/callbacks.il` (`opdkMosCB`, `opdkResCB`, `opdkMomCB`). In layout, use **Create → Via** for `M1_OD`/`M1_PO`/`M1_NW`/`M1_SUB`/`VIA12`/`VIA23`/`VIA34` and **Create → Multipart Path** for `NTAP_RING`/`PTAP_RING` guardrings. Run `python3 -m sdk deliver mini --oa` to export a standalone delivery tree containing `oa/`, `ted/`, and `qa/`.
+When opening `mini` cells, `oa/mini/libInit.il` automatically loads `oa/display.drf` and `oa/skill/callbacks.il` (`opdkMosCB`, `opdkResCB`, `opdkMomCB`). In layout, use **Create → Via** for `M1_OD`/`M1_PO`/`M1_NW`/`M1_SUB`/`VIA12`/`VIA23`/`VIA34` and **Create → Multipart Path** for `NTAP_RING`/`PTAP_RING` guardrings. Run `python3 -m sdk deliver mini --oa` to export a standalone delivery tree containing `oa/`, `ted/`, `epdk/`, and `qa/`.
+
+## Direct Empyrean Aether Integration
+
+Launch Empyrean Aether from a separate design directory and add the line below to your workspace `lib.defs`:
+
+```text
+INCLUDE /path/to/openpdk/pdks/mini/epdk/lib.defs
+```
+
+Opening `mini` runs `epdk/mini/emyLibInit.tcl`, automatically loading `tcl/callbacks.tcl`, Spectre and HSPICE ALPS model libraries (`models/spectre/toplevel.scs`, `models/hspice/mini.lib`), and bundled PCM PCells (`.pcpcell_mini.zip`). To re-convert or re-compile from `oa/`, run `python3 tools/oa2epdk.py --pdk mini --verify` (or `python3 -m sdk epdk mini --verify`).
 
 ## Calibre Rules
 

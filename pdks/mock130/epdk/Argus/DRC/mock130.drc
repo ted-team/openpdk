@@ -1,0 +1,192 @@
+// Synthetic OpenPDK Argus DRC deck (converted from oa/Calibre/drc). Dimensions in um.
+layout_input ( path "layout.gds" )
+layout_input ( top_cell "TOP" )
+layout_input ( format gds )
+precision ( 1000 )
+resolution ( db 5 )
+drc_result ( db "drc.rep" text_format )
+drc_summary ( "drc.sum" )
+drc_max_result ( all )
+
+layer_map ( 1 datatype 0 1000 )
+layer ( g_OD 1000 )
+layer_map ( 2 datatype 0 1001 )
+layer ( g_PO 1001 )
+layer_map ( 3 datatype 0 1002 )
+layer ( g_CT 1002 )
+layer_map ( 10 datatype 0 1003 )
+layer ( g_M1 1003 )
+layer_map ( 5 datatype 0 1004 )
+layer ( g_NW 1004 )
+layer_map ( 6 datatype 0 1005 )
+layer ( g_NP 1005 )
+layer_map ( 7 datatype 0 1006 )
+layer ( g_PP 1006 )
+layer_map ( 20 datatype 1 1007 )
+layer ( g_RES 1007 )
+layer_map ( 21 datatype 1 1008 )
+layer ( g_LVT 1008 )
+layer_map ( 22 datatype 1 1009 )
+layer ( g_HVT 1009 )
+layer_map ( 12 datatype 0 1010 )
+layer ( g_M2 1010 )
+layer_map ( 23 datatype 1 1011 )
+layer ( g_MOM 1011 )
+layer_map ( 11 datatype 0 1012 )
+layer ( g_V1 1012 )
+layer_map ( 14 datatype 0 1013 )
+layer ( g_M3 1013 )
+layer_map ( 13 datatype 0 1014 )
+layer ( g_V2 1014 )
+layer_map ( 16 datatype 0 1015 )
+layer ( g_M4 1015 )
+layer_map ( 15 datatype 0 1016 )
+layer ( g_V3 1016 )
+gate = geom_and ( g_OD g_PO )
+po_not_od = geom_not ( g_PO g_OD )
+od_not_po = geom_not ( g_OD g_PO )
+po_od_coinc = geom_edge_to_rect ( edge_coincident ( inside g_PO g_OD ) inside 0.001 extend 0.001 )
+ct_od = geom_interact ( g_CT g_OD )
+ct_po = geom_interact ( g_CT g_PO )
+od_in_nw = geom_and ( g_OD g_NW )
+od_out_nw = geom_not ( g_OD g_NW )
+od_in_np = geom_and ( g_OD g_NP )
+od_in_pp = geom_and ( g_OD g_PP )
+RULE OD.W {
+  width ( g_OD < 0.16 adjacent < 90 point_touch region )
+}
+RULE OD.S {
+  space ( g_OD < 0.22 adjacent < 90 point_touch region )
+}
+RULE PO.W {
+  width ( g_PO < 0.13 adjacent < 90 point_touch region )
+}
+RULE PO.S {
+  space ( g_PO < 0.18 adjacent < 90 point_touch region )
+}
+RULE PO.EXT.OD {
+  extension ( gate g_PO < 0.16 opposite region )
+  geom_not ( po_od_coinc geom_interact ( po_od_coinc po_not_od ) )
+}
+RULE OD.EXT.PO {
+  extension ( gate g_OD < 0.3 opposite region )
+  geom_not ( po_od_coinc geom_interact ( po_od_coinc od_not_po ) )
+}
+RULE OD.S.PO {
+  space ( g_OD g_PO < 0.08 adjacent < 90 point_touch region )
+}
+RULE CT.W {
+  ~geom_rectangle ( g_CT == 0.16 by == 0.16 )
+}
+RULE CT.S {
+  space ( g_CT < 0.18 adjacent < 90 point_touch region )
+}
+RULE PO.S.CT {
+  space ( g_PO ct_od < 0.12 adjacent < 90 point_touch region )
+  geom_and ( ct_od g_PO )
+}
+RULE M1.W {
+  width ( g_M1 < 0.18 adjacent < 90 point_touch region )
+}
+RULE M1.S {
+  space ( g_M1 < 0.18 adjacent < 90 point_touch region )
+}
+RULE NW.W {
+  width ( g_NW < 0.64 adjacent < 90 point_touch region )
+}
+RULE NW.S {
+  space ( g_NW < 0.64 adjacent < 90 point_touch region )
+}
+RULE NW.S.OD {
+  space ( g_NW od_out_nw < 0.3 adjacent < 90 point_touch region )
+}
+RULE NP.W {
+  width ( g_NP < 0.32 adjacent < 90 point_touch region )
+}
+RULE PP.W {
+  width ( g_PP < 0.32 adjacent < 90 point_touch region )
+}
+RULE NP.DISJOINT.PP {
+  geom_and ( g_NP g_PP )
+  geom_and ( g_LVT g_HVT )
+}
+RULE RES.W {
+  width ( g_RES < 0.3 adjacent < 90 point_touch region )
+}
+RULE RES.S.CT {
+  space ( g_RES g_CT < 0.16 adjacent < 90 point_touch region )
+}
+RULE M1.ENC.CT {
+  geom_not ( geom_size ( g_CT by 0.05 ) g_M1 )
+}
+RULE OD.ENC.CT {
+  geom_not ( geom_size ( ct_od by 0.06 ) g_OD )
+  geom_not ( g_CT geom_or ( g_OD g_PO ) )
+}
+RULE PO.ENC.CT {
+  geom_not ( geom_size ( ct_po by 0.06 ) g_PO )
+}
+RULE NW.ENC.OD {
+  geom_not ( geom_size ( od_in_nw by 0.3 ) g_NW )
+}
+RULE NP.ENC.OD {
+  geom_not ( geom_size ( od_in_np by 0.14 ) g_NP )
+  geom_not ( g_OD geom_or ( g_NP g_PP ) )
+}
+RULE PP.ENC.OD {
+  geom_not ( geom_size ( od_in_pp by 0.14 ) g_PP )
+}
+RULE M2.W {
+  width ( g_M2 < 0.2 adjacent < 90 point_touch region )
+}
+RULE M2.S {
+  space ( g_M2 < 0.2 adjacent < 90 point_touch region )
+}
+RULE V1.W {
+  ~geom_rectangle ( g_V1 == 0.2 by == 0.2 )
+}
+RULE V1.S {
+  space ( g_V1 < 0.22 adjacent < 90 point_touch region )
+}
+RULE M1.ENC.V1 {
+  geom_not ( geom_size ( g_V1 by 0.05 ) g_M1 )
+}
+RULE M2.ENC.V1 {
+  geom_not ( geom_size ( g_V1 by 0.05 ) g_M2 )
+}
+RULE M3.W {
+  width ( g_M3 < 0.2 adjacent < 90 point_touch region )
+}
+RULE M3.S {
+  space ( g_M3 < 0.2 adjacent < 90 point_touch region )
+}
+RULE V2.W {
+  ~geom_rectangle ( g_V2 == 0.2 by == 0.2 )
+}
+RULE V2.S {
+  space ( g_V2 < 0.22 adjacent < 90 point_touch region )
+}
+RULE M2.ENC.V2 {
+  geom_not ( geom_size ( g_V2 by 0.05 ) g_M2 )
+}
+RULE M3.ENC.V2 {
+  geom_not ( geom_size ( g_V2 by 0.05 ) g_M3 )
+}
+RULE M4.W {
+  width ( g_M4 < 0.36 adjacent < 90 point_touch region )
+}
+RULE M4.S {
+  space ( g_M4 < 0.36 adjacent < 90 point_touch region )
+}
+RULE V3.W {
+  ~geom_rectangle ( g_V3 == 0.22 by == 0.22 )
+}
+RULE V3.S {
+  space ( g_V3 < 0.24 adjacent < 90 point_touch region )
+}
+RULE M3.ENC.V3 {
+  geom_not ( geom_size ( g_V3 by 0.05 ) g_M3 )
+}
+RULE M4.ENC.V3 {
+  geom_not ( geom_size ( g_V3 by 0.07 ) g_M4 )
+}

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 
-from . import consistency, delivery, manual, ota, technology, ted_pdk
+from . import consistency, delivery, epdk, manual, ota, technology, ted_pdk
 from .build import generate
 from .workspace import state
 from .rules import boundaries
@@ -29,6 +29,25 @@ def gate_inputs(root, pdk, *, portable=False):
                 hashes["oa/" + f.relative_to(library).as_posix()] = hashlib.sha256(
                     f.read_bytes()
                 ).hexdigest()
+        epdk_lib = delivery.epdk_dir(pdk) / pdk.name
+        if epdk_lib.is_dir():
+            for pattern in (
+                "tech.db",
+                ".oalib",
+                f".pcpcell_{pdk.name}.zip",
+                "*/data.dm",
+                "*/*/*.oa",
+                "*/*/master.tag",
+            ):
+                for f in epdk_lib.glob(pattern):
+                    hashes["epdk/" + f.relative_to(epdk_lib).as_posix()] = (
+                        hashlib.sha256(f.read_bytes()).hexdigest()
+                    )
+        rce_tbl = delivery.epdk_dir(pdk) / "RCE" / f"{pdk.name}.table"
+        if rce_tbl.is_file():
+            hashes[f"epdk/RCE/{pdk.name}.table"] = hashlib.sha256(
+                rce_tbl.read_bytes()
+            ).hexdigest()
         if (pdk / "pdk.json").exists() and (pdk / "PDK.pdf").is_file():
             hashes["example/PDK.pdf"] = hashlib.sha256(
                 (pdk / "PDK.pdf").read_bytes()
@@ -48,6 +67,7 @@ def gate_inputs(root, pdk, *, portable=False):
         ("tests", root / "tests", "test*.py"),
         ("manual", pdk / "manual", "**/*"),
         ("tools", root / "tools", "accept-pdk.sh"),
+        ("tools", root / "tools", "oa2epdk.py"),
     ):
         if pattern == "PDK.md" and not (pdk / "pdk.json").exists():
             continue
@@ -134,6 +154,23 @@ def static(pdk, spec, folder):
                 "ted.audit",
                 "fail" if ted_errs else "pass",
                 "; ".join(ted_errs) or "tpdk.json and complete TED TPDK tree",
+                "static",
+            )
+        )
+    if spec["technology"] and spec["schematic"] and (
+        delivery.epdk_dir(pdk).is_dir() or (pdk / "pdk.json").is_file()
+    ):
+        oa_root = delivery.oa_dir(pdk)
+        epdk_errs = epdk.audit(
+            delivery.epdk_dir(pdk), oa_dir=oa_root if oa_root.is_dir() else None
+        )
+        rows.append(
+            row(
+                "@epdk/aether",
+                "epdk.audit",
+                "fail" if epdk_errs else "pass",
+                "; ".join(epdk_errs)
+                or "epdk.json and complete Empyrean Aether ePDK tree",
                 "static",
             )
         )
@@ -409,6 +446,44 @@ def runtime(spec, devices, report, lib=None):
                     "ted.verify",
                     "untested",
                     "local TED runtime not detected during gate; TED hardware verification skipped",
+                    "gap",
+                )
+            )
+        epdk_v = report.get("preflight", {}).get("epdk_verify")
+        if not report:
+            observed(
+                "@epdk/aether",
+                "epdk.verify",
+                False,
+                "Empyrean Aether / ALPS / Argus / RCExplorer (RCE) hardware verification",
+            )
+        elif (
+            epdk_v is not None
+            and not (isinstance(epdk_v, dict) and epdk_v.get("status") == "skipped_no_runtime")
+        ):
+            epdk_ok = (
+                isinstance(epdk_v, dict)
+                and epdk_v.get("ok") is True
+                and "epdk-verify.json" in report.get("artifacts", {})
+                and bool(epdk_v.get("checks"))
+                and all(
+                    isinstance(v, dict) and v.get("ok") is True
+                    for v in epdk_v["checks"].values()
+                )
+            )
+            observed(
+                "@epdk/aether",
+                "epdk.verify",
+                epdk_ok,
+                "Empyrean Aether / ALPS / Argus / RCExplorer (RCE) hardware verification",
+            )
+        else:
+            rows.append(
+                row(
+                    "@epdk/aether",
+                    "epdk.verify",
+                    "untested",
+                    "local Empyrean Aether/ALPS/Argus/RCE runtime not detected during gate; ePDK verification skipped",
                     "gap",
                 )
             )

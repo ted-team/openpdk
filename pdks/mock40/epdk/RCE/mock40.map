@@ -1,0 +1,27 @@
+conductor_layers
+  g_M4           g_M4
+  g_M3           g_M3
+  g_M2           g_M2
+  g_M1           g_M1
+  terminal_po   terminal_po
+  seed_nch      terminal_po
+  seed_nch_hvt  terminal_po
+  seed_nch_lvt  terminal_po
+  seed_pch      terminal_po
+  seed_pch_hvt  terminal_po
+  seed_pch_lvt  terminal_po
+  seed_rpoly    terminal_po
+  nsd           nsd           SHEETR=0.0001
+  ntap          nsd           SHEETR=0.0001
+  psd           psd           SHEETR=0.0001
+  ptap          psd           SHEETR=0.0001
+  g_NW          SUBSTRATE     precedence = 2
+  psub          SUBSTRATE     precedence = 1
+
+via_layers
+  g_V3           g_V3
+  g_V2           g_V2
+  g_V1           g_V1
+  ct_po         ct_po
+  ct_nsd        ct_nsd
+  ct_psd        ct_psd

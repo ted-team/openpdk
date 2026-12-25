@@ -33,9 +33,23 @@ class QaTests(unittest.TestCase):
         self.assertEqual(
             {k.split("/")[0] for k in rows},
             set(
-                "model netlist design delivery symbol technology stream display cdf pcell drc lvs pex e2e ted".split()
+                "model netlist design delivery symbol technology stream display cdf pcell drc lvs pex e2e ted epdk".split()
             ),
         )
+        for ep_case in (
+            "epdk/audit",
+            "epdk/aether.tech",
+            "epdk/aether.pcells",
+            "epdk/aether.callbacks",
+            "epdk/aether.netlist",
+            "epdk/alps.models",
+            "epdk/alps.ring5",
+            "epdk/argus.drc",
+            "epdk/argus.lvs",
+            "epdk/rce.pex",
+            "epdk/rce.post_alps",
+        ):
+            self.assertIn(ep_case, rows)
         self.assertEqual(
             sum(k.startswith("pcell/") for k in rows),
             4 * len(list(schematic.devices(s))),

@@ -8,10 +8,10 @@ from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_STORED
 
 from .spec import check
-from . import ota
+from . import epdk, ota
 
 PROVENANCE = "pdks/mini/provenance.json"
-POLICY_HASH = "3f0420c19f434c24e49b1677bcbdd957aa5da89a8bfd86383fe8a3dc9b21dea8"
+POLICY_HASH = "adcafcb2e9e786fd6b00320d61c1fc884e66215671b62fb83bf39aa7db179d62"
 LICENSE_HASH = "0966ff16a5b6041f836772d94e2bc77eadbc5371cacc2e3f7f5022b6ab2f8c67"
 SCRIPT = "tools/accept-pdk.sh"
 INDEX = "SHA256SUMS"
@@ -55,7 +55,7 @@ def _verify(files):
 
 
 def _mode(name):
-    return 0o755 if name == SCRIPT else 0o644
+    return 0o755 if name in (SCRIPT, "tools/oa2epdk.py") else 0o644
 
 
 def _summary(raw, files):
@@ -81,6 +81,7 @@ def package(root, pdk, destination):
     for pattern in (
         "sdk/*.py",
         "tests/test*.py",
+        "tools/oa2epdk.py",
         "pdks/mini/requests/*.json",
         "pdks/mini/manual/**/*",
         "pdks/mini/oa/*",
@@ -89,12 +90,17 @@ def package(root, pdk, destination):
         "pdks/mini/oa/Calibre/**/*",
         "pdks/mini/oa/mini/*.il",
         "pdks/mini/ted/**/*",
+        "pdks/mini/epdk/**/*",
         "pdks/mini/qa/**/*",
     ):
         for path in root.glob(pattern):
             if (
                 path.is_relative_to(pdk)
                 and path.relative_to(pdk).as_posix() in ota.NATIVE
+            ):
+                continue
+            if path.is_relative_to(pdk / "epdk") and epdk.is_native_rel(
+                path.relative_to(pdk / "epdk").as_posix()
             ):
                 continue
             if not path.is_dir():

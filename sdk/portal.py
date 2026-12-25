@@ -242,9 +242,9 @@ def _svg_qa_overview(pdk, spec, qa_data):
     )
     domains = qa_data["domains"]
     max_n = max((d["total"] for d in domains), default=1)
-    palette = ["#0b6bcb", "#0891b2", "#2563eb", "#7c3aed", "#059669", "#d97706", "#0f766e"]
-    y0 = 158
-    row_h = 31
+    palette = ["#0b6bcb", "#0891b2", "#2563eb", "#7c3aed", "#059669", "#d97706", "#be123c", "#0f766e"]
+    y0 = 154
+    row_h = 28 if len(domains) >= 8 else 31
     bar_x = 310
     bar_max = 335
     for i, d in enumerate(domains):
@@ -1119,8 +1119,92 @@ def _svg_qa_e2e_ring5(pdk, spec, qa_data):
     return "\n".join(out) + "\n"
 
 
+def _svg_qa_epdk(pdk, spec, qa_data):
+    w, h = 960, 400
+    n_rules = len(spec["rules"])
+    n_corners = len(spec["corners"])
+    n_devs = len(spec["mos"]) * 2 + len(spec["resistors"]) + len(spec["capacitors"])
+    out = _svg_open(
+        "qa/epdk",
+        f"{pdk.name} Empyrean ePDK QA · Aether · ALPS · Argus · RCExplorer (RCE)",
+        w,
+        h,
+    )
+    cards = [
+        (
+            "1. Aether + PCM",
+            "#0b6bcb",
+            [
+                "techOpenTechLib (grid & 7 vias)",
+                "NTAP_RING / PTAP_RING guardrings",
+                f"Standalone .pcpcell_{pdk.name}.zip",
+                f"{n_devs} PCM PCells gdsOut == geom.py",
+                "Tcl callbacks (Mos/Res/Mom)",
+                "emy2netlist: Spectre/HSPICE/CDL",
+            ],
+        ),
+        (
+            "2. ALPS Simulation",
+            "#0891b2",
+            [
+                f"HSPICE .lib & Spectre .scs",
+                f"{n_devs} devices × {n_corners} corners",
+                "Anchors match rel ≤ 1e-4",
+                "FF > TT > SS & SF/FS skew",
+                "LVT > SVT > HVT ordering",
+                "Ring5 5/20 fF within ±5%",
+            ],
+        ),
+        (
+            "3. Argus DRC + LVS",
+            "#7c3aed",
+            [
+                f"{n_rules} DRC rules × below/equal/above",
+                "7 foundry-integrity neg controls",
+                "5 full circuits 0 DRC violations",
+                "Physical-bulk LVS PASS 1V1",
+                "Bad-W & missing PTAP rejected",
+                "Missing stacked MOM via rejected",
+            ],
+        ),
+        (
+            "4. RCExplorer (RCE)",
+            "#be123c",
+            [
+                "Argus -lvs -rcpvdb → pvdb2oa",
+                "2.5D BEM lookup table (.table)",
+                "empExtract distributed RC DSPF",
+                "Ground C + inter-net CC + R",
+                "V1/M2 spur ΔC > 0 & ΔR > 0",
+                "ALPS post > pre (FF < TT < SS)",
+            ],
+        ),
+    ]
+    cw = 218
+    for i, (title, col, bullets) in enumerate(cards):
+        x = 20 + i * (cw + 16)
+        out.append(
+            f'<rect x="{x}" y="58" width="{cw}" height="248" rx="8" fill="#ffffff" stroke="{col}" stroke-width="1.5"/>'
+            f'<rect x="{x}" y="58" width="{cw}" height="32" rx="8" fill="{col}"/>'
+            f'<text x="{x + 12}" y="79" class="lbl" fill="#ffffff" font-weight="700">{escape(title)}</text>'
+        )
+        for j, line in enumerate(bullets):
+            out.append(
+                f'<text x="{x + 12}" y="{112 + j * 30}" class="tiny">• {escape(line)}</text>'
+            )
+    out.append(
+        '<rect x="20" y="320" width="920" height="62" rx="8" fill="#f8fafc" stroke="#d9e2ef"/>'
+        f'<text x="36" y="344" class="h2">Standalone Empyrean QA Entrypoints (No Virtuoso or Calibre Required)</text>'
+        f'<text x="36" y="366" class="tiny mono">python3 pdks/{escape(pdk.name)}/qa/run.py --empyrean   ·   '
+        f'python3 -m sdk qa {escape(pdk.name)} --empyrean   ·   '
+        f'python3 pdks/{escape(pdk.name)}/qa/epdk/verify.py</text>'
+    )
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def render_qa_svgs(pdk, spec, qa_data=None):
-    """Generate all 9 deterministic, data-driven QA SVG visuals for a full PDK."""
+    """Generate all 10 deterministic, data-driven QA SVG visuals for a full PDK."""
     if qa_data is None:
         qa_data = manual.qa_summary(pdk, spec, live=False)
     return {
@@ -1131,6 +1215,7 @@ def render_qa_svgs(pdk, spec, qa_data=None):
         "lvs.svg": _svg_qa_lvs(pdk, spec, qa_data),
         "pex.svg": _svg_qa_pex(pdk, spec, qa_data),
         "ted.svg": _svg_qa_ted(pdk, spec, qa_data),
+        "epdk.svg": _svg_qa_epdk(pdk, spec, qa_data),
         "e2e_ota5.svg": _svg_qa_e2e_ota5(pdk, spec, qa_data),
         "e2e_ring5.svg": _svg_qa_e2e_ring5(pdk, spec, qa_data),
     }
@@ -1217,6 +1302,7 @@ def _render_qa_section(pdk_name, qa_data, asset_prefix=""):
         "lvs_netlist": "lvs",
         "pex_design": "pex",
         "ted": "ted",
+        "epdk": "epdk",
     }
     dom_cards = []
     for d in qa_data["domains"]:

@@ -1,12 +1,13 @@
-"""Multi-format PDK distribution layout: oa/ (Cadence OA), ted/ (TED TPDK), qa/."""
+"""Multi-format PDK distribution layout: oa/ (Cadence OA), ted/ (TED TPDK), epdk/ (Empyrean Aether), qa/."""
 
-from . import calibre, ota, qa, schematic, ted_pdk
+from . import calibre, epdk, ota, qa, schematic, ted_pdk
 
 OA_DIR = "oa"
 TED_DIR = "ted"
+EPDK_DIR = "epdk"
 ROOT_FILES = ("cds.lib", "display.drf", "techfile", "mapfile")
 OA_MODULES = ("models", "skill", "Calibre")
-MODULES = (OA_DIR, TED_DIR, "qa")
+MODULES = (OA_DIR, TED_DIR, EPDK_DIR, "qa")
 
 
 def oa_dir(pdk):
@@ -17,8 +18,12 @@ def ted_dir(pdk):
     return pdk / TED_DIR
 
 
+def epdk_dir(pdk):
+    return pdk / EPDK_DIR
+
+
 def inventory(pdk):
-    """Track portable runtime sources across oa/, ted/, and qa/. Compiled OA is rebuildable."""
+    """Track portable runtime sources across oa/, ted/, epdk/, and qa/. Compiled OA is rebuildable."""
     oa = oa_dir(pdk)
     files = [oa / f for f in ROOT_FILES] + [oa / pdk.name / "libInit.il"]
     for name in OA_MODULES:
@@ -26,6 +31,13 @@ def inventory(pdk):
     ted = ted_dir(pdk)
     if ted.is_dir():
         files.extend(ted.rglob("*"))
+    ep = epdk_dir(pdk)
+    if ep.is_dir():
+        files.extend(
+            f
+            for f in ep.rglob("*")
+            if f.is_file() and not epdk.is_native_rel(f.relative_to(ep).as_posix())
+        )
     files.extend((pdk / "qa").rglob("*"))
     return {
         f.relative_to(pdk).as_posix(): f
@@ -75,6 +87,7 @@ def finish(path, spec, lib):
     calibre.emit(oa, spec, lib)
     if spec["technology"] and spec["schematic"]:
         ted_pdk.emit(spec, lib, ted_dir(path), oa_rel="../oa")
+        epdk.convert(oa_dir(path), epdk_dir(path), compile_oa_db=False)
     qa.emit(path, spec, lib)
 
 

@@ -734,6 +734,86 @@ def manifest(spec, lib, report=None):
         "complete TED TPDK files and canonical digest",
         pre.get("ted_audit_ok") is True,
     )
+    ev = pre.get("epdk_verify")
+    ev_checks = ev.get("checks", {}) if isinstance(ev, dict) and ev.get("ok") is True else {}
+    add(
+        "epdk",
+        "audit",
+        "epdk/epdk.json + tree SHA-256",
+        "complete Empyrean ePDK portable sources matching oa/",
+        pre.get("epdk_audit_ok") is True,
+    )
+    add(
+        "epdk",
+        "aether.tech",
+        "aetherTclsh techOpenTechLib",
+        "grid, 7 std vias, NTAP_RING/PTAP_RING guardrings",
+        ev_checks.get("aether_tech", {}).get("ok") is True,
+    )
+    add(
+        "epdk",
+        "aether.pcells",
+        "standalone .pcpcell_<lib>.zip + gdsOut",
+        "all 8 PCM PCells exact geometry parity vs sdk/geom.py",
+        ev_checks.get("aether_pcells", {}).get("ok") is True,
+    )
+    add(
+        "epdk",
+        "aether.callbacks",
+        "aetherTclsh -evalCallback 1",
+        "opdkMosCB, opdkResCB, opdkMomCB",
+        ev_checks.get("aether_callbacks", {}).get("ok") is True,
+    )
+    add(
+        "epdk",
+        "aether.netlist",
+        "emy2netlist -t spectre/hspice/cdl",
+        "clean Spectre, HSPICE, and CDL netlists",
+        ev_checks.get("aether_netlist", {}).get("ok") is True,
+    )
+    add(
+        "epdk",
+        "alps.models",
+        "ALPS HSPICE & Spectre all-corner anchors",
+        "all devices x corners rel<=1e-4 + FF/TT/SS/SF/FS and Vt order",
+        ev_checks.get("alps_models", {}).get("ok") is True,
+    )
+    if spec.get("benchmarks"):
+        add(
+            "epdk",
+            "alps.ring5",
+            "ALPS Ring5 tt/ff/ss 5fF/20fF",
+            "frequency within +-5% of benchmarks + corner/load order",
+            ev_checks.get("alps_ring5", {}).get("ok") is True,
+        )
+    add(
+        "epdk",
+        "argus.drc",
+        "Argus DRC 3-point boundaries + 7 controls",
+        "44 rules x 3 phases + 7 integrity controls + 5 clean circuits",
+        ev_checks.get("argus_drc", {}).get("ok") is True,
+    )
+    add(
+        "epdk",
+        "argus.lvs",
+        "Argus LVS physical-bulk + negative controls",
+        "5 circuits PASS 1V1; bad-W, no-PTAP, no-MOM-via rejected",
+        ev_checks.get("argus_lvs", {}).get("ok") is True,
+    )
+    add(
+        "epdk",
+        "rce.pex",
+        "Argus -rcpvdb -> pvdb2oa -> RCExplorer empExtract",
+        "DSPF distributed RC + V1/M2 spur cap & res increase",
+        ev_checks.get("rce_pex", {}).get("ok") is True,
+    )
+    add(
+        "epdk",
+        "rce.post_alps",
+        "ALPS pre vs RCE DSPF post-layout (FF/TT/SS)",
+        "post > pre delay at all corners + FF < TT < SS",
+        ev_checks.get("rce_post_alps", {}).get("ok") is True,
+    )
     if lib == "mini" or local_mock(lib):
         ota.checks(add, spec, report.get("ota5t", {}))
         speed = report.get("ring5", {})
@@ -1030,6 +1110,35 @@ def sources(spec, lib):
         files["model/noise.scs"] = noise_bench(spec)
     if spec.get("montecarlo"):
         files["model/mc.scs"] = mc_bench(spec)
+    files["epdk/verify.py"] = f'''"""Run Empyrean Aether / ALPS / Argus / RCExplorer (RCE) QA for {lib}."""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+pdk = Path(__file__).resolve().parents[2]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--sdk", type=Path, default=pdk.parent.parent)
+parser.add_argument("--work", type=Path, help="Keep intermediate Aether/ALPS/Argus/RCE run directory")
+parser.add_argument("--output", type=Path, help="Write JSON results to file")
+parser.add_argument("--json", action="store_true", help="Print JSON summary")
+args = parser.parse_args()
+root = args.sdk.resolve()
+if not (root / "sdk/__main__.py").is_file():
+    parser.error("use --sdk to select the matching OpenPDK SDK project root")
+sys.path.insert(0, str(root))
+from sdk import epdk_qa, spec as sp
+
+spec_obj = sp.load(pdk / "requests")
+result = epdk_qa.run(pdk, spec_obj, "{lib}", work=args.work)
+if args.output:
+    args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+if args.json:
+    print(json.dumps(result, indent=2, ensure_ascii=False))
+else:
+    summary = ", ".join(f"{{k}}=PASS" for k, v in result["checks"].items() if v.get("ok"))
+    print(f"[PASS] {lib} Empyrean QA (Aether/ALPS/Argus/RCE): {{summary}}")
+'''
     files[
         "run.py"
     ] = f'''"""Run this PDK's QA with a matching SDK checkout or source installation."""
@@ -1041,13 +1150,20 @@ import sys
 pdk = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--sdk", type=Path, default=pdk.parent.parent)
-parser.add_argument("--list", action="store_true", help="list cases without using EDA tools")
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument("--list", action="store_true", help="list cases without using EDA tools")
+mode.add_argument("--empyrean", action="store_true", help="run standalone Empyrean Aether/ALPS/Argus/RCE QA")
 args = parser.parse_args()
 root = args.sdk.resolve()
 if not (root / "sdk/__main__.py").is_file():
     parser.error("use --sdk to select the matching OpenPDK SDK project root")
 cmd = [sys.executable, "-m", "sdk", "qa", "{lib}", "--bundle", str(pdk)]
-cmd.append("--list" if args.list else "--run")
+if args.list:
+    cmd.append("--list")
+elif args.empyrean:
+    cmd.append("--empyrean")
+else:
+    cmd.append("--run")
 raise SystemExit(subprocess.call(cmd, cwd=root))
 '''
     files[
@@ -1056,14 +1172,15 @@ raise SystemExit(subprocess.call(cmd, cwd=root))
 
 This directory ships with the device library. Each module's `cases.csv` specifies case IDs, stimuli, and pass criteria, derived automatically from the process specification ({len(manifest(spec,lib))} cases total). Test data and runner scripts are maintained together with the matching SDK. Do not load library-writing SKILL scripts into an active design workspace.
 
-Run `python3 run.py --list` here to view the test plan, or `python3 run.py` to execute the full acceptance gate. In a relocated standalone delivery tree, run `python3 run.py --sdk /path/to/openpdk` pointing to the matching SDK checkout. The entrypoint audits bundled QA files and kit sources first, verifies local models and any pre-compiled OA database on relocated copies, and then executes the full SDK gate. Source-only archives without pre-compiled OA rebuild from an empty directory.
+Run `python3 run.py --list` here to view the test plan, `python3 run.py --empyrean` (or `python3 epdk/verify.py`) to run the Empyrean Aether / ALPS / Argus / RCExplorer (RCE) QA suite, or `python3 run.py` to execute the full acceptance gate. In a relocated standalone delivery tree, run `python3 run.py --sdk /path/to/openpdk` pointing to the matching SDK checkout. The entrypoint audits bundled QA files and kit sources first, verifies local models and any pre-compiled OA database on relocated copies, and then executes the full SDK gate. Source-only archives without pre-compiled OA rebuild from an empty directory.
 
 - `pcell/array.il` instantiates default, joint-modified, and single-axis-modified groups and runs edit, save, and restore checks. `technology/read.il` checks pins, CDF, `termOrder`, display packets, grid, routing metals, and standard vias.
 - `model/*.scs` checks per-corner MOS `Ion`, resistor, and MOM anchors across all declared corners (`tt`/`ff`/`ss`/`sf`/`fs`), BSIM4 1/f + thermal and resistor Johnson noise (`model/noise.scs`), and Monte Carlo process/Pelgrom mismatch statistics (`model/mc.scs`); Spectre additionally runs DC, AC, and dimension sweeps.
 - `drc/probes.il` shares boundary geometries with Calibre at 25 µm pitch matching `drc/cases.csv`. `lvs` covers passing cells, wrong-parameter controls, missing substrate tap, and SDK connectivity faults. `pex` compares plain and `V1`/`M2`-spur inverters against area capacitance and physical bulk DC paths.
+- `epdk/verify.py` and `epdk/cases.csv` run the full Empyrean toolchain QA (`aetherTclsh`, standalone `.pcpcell_{lib}.zip` + `gdsOut`, `emy2netlist`, all-corner HSPICE/Spectre ALPS anchors + Ring5, 44-rule 3-point Argus DRC + 7 integrity controls, physical-bulk Argus LVS + negative controls, RCExplorer 2.5D DSPF extraction + `V1`/`M2` spur RC delta, and 3-corner ALPS pre/post-layout delay).
 - `design/fixtures.il` builds inverter and passive schematics/layouts in an isolated QA library. `netlist`, `design`, `symbol`, `cdf`, `stream`, `display`, and `delivery` cover views, netlists, cross-library designs, layer maps, documentation, and rebuilds. Test circuits, GDS, CDL, and simulation inputs are generated by the SDK at runtime.
 
-Requires Virtuoso, `vlink`, Spectre, OCEAN, SI, Stream, KLayout, Calibre DRC/LVS/xRC, and valid licenses. Results are written to `qa-results.json` in the local work directory. After passing, you can launch Virtuoso from `work/reopen` to inspect `{lib}_qa/acceptance_array`, `drc_below`, `drc_equal`, and `drc_above`. Any tool failure, omission, or numeric discrepancy blocks passing.
+Requires Virtuoso, `vlink`, Spectre, OCEAN, SI, Stream, KLayout, Calibre DRC/LVS/xRC (and Empyrean Aether / ALPS / Argus / RCExplorer for `epdk/` checks), and valid licenses. Results are written to `qa-results.json` in the local work directory. After passing, you can launch Virtuoso from `work/reopen` to inspect `{lib}_qa/acceptance_array`, `drc_below`, `drc_equal`, and `drc_above`. Any tool failure, omission, or numeric discrepancy blocks passing.
 
 Scope is limited to the devices, corners, size samples, and tool versions declared in this release. Model checks run at 27 °C, covering deterministic corners, BSIM4/resistor noise, and synthetic Gaussian process/Pelgrom mismatch Monte Carlo statistics. Substrate and N-well use physical contacts (`M1_SUB`/`M1_NW`) with no virtual supply connections; xRC uses a simplified area-capacitance and sheet-resistance interconnect model. Arbitrary parameter combinations, temperature sweeps, and silicon manufacturing signoff are out of scope.
 """
@@ -1083,7 +1200,7 @@ def emit(path, spec, lib):
 
 def validate(pdk, spec, lib, *, detached=False):
     """Reject unclassified files and incomplete suites before executing SKILL."""
-    from . import delivery, ted_pdk
+    from . import delivery, epdk, ted_pdk
 
     expected = {
         "oa/cds.lib",
@@ -1123,6 +1240,16 @@ def validate(pdk, spec, lib, *, detached=False):
         ted_errs = ted_pdk.audit(pdk / "ted", spec, lib)
         check(not ted_errs, "invalid TED directory: " + "; ".join(ted_errs))
         expected.update(f"ted/{rel}" for rel in ted_pdk.expected_files(spec, lib))
+    has_epdk = (pdk / "epdk").is_dir()
+    if has_epdk or not detached:
+        epdk_errs = epdk.audit(pdk / "epdk")
+        check(not epdk_errs, "invalid ePDK directory: " + "; ".join(epdk_errs))
+        mf = json.loads((pdk / "epdk/epdk.json").read_text(encoding="utf-8"))
+        expected.add("epdk/epdk.json")
+        expected.update(f"epdk/{rel}" for rel in mf["files"])
+        epdk_native = {f"epdk/{rel}" for rel in epdk.native_files(mf["devices"], lib)}
+    else:
+        epdk_native = set()
     for key, text in sources(spec, lib).items():
         file = pdk / "qa" / key
         check(
@@ -1139,6 +1266,8 @@ def validate(pdk, spec, lib, *, detached=False):
         expected.update(ota.NATIVE)
     if native & actual:
         expected.update(native)
+    if epdk_native & actual:
+        expected.update(epdk_native)
     if not detached:
         from . import manual
 
@@ -1161,6 +1290,9 @@ def validate(pdk, spec, lib, *, detached=False):
         actual == expected,
         "QA inventory mismatch: " + ", ".join(sorted(actual ^ expected)),
     )
+    if has_epdk or not detached:
+        epdk_sync = epdk.audit(pdk / "epdk", oa_dir=pdk / "oa")
+        check(not epdk_sync, "ePDK out of sync with oa: " + "; ".join(epdk_sync))
     for name in expected:
         file = pdk / name
         check(file.resolve() == pdk.resolve() / name, "unexpected link " + name)
@@ -1191,23 +1323,30 @@ def evaluate(spec, lib, report):
 def check_bundle(bundle, pdk, spec, run, *, oa_only=False):
     """A relocated kit must match the SDK definition before any replay."""
     import tempfile
-    from . import build, delivery, example, ted_pdk, workspace
+    from . import build, delivery, epdk, example, ted_pdk, workspace
 
     lib = pdk.name
     detached = not (bundle / "pdk.json").is_file()
     validate(bundle, spec, lib, detached=detached)
     has_ted = (bundle / "ted").is_dir()
+    has_epdk = (bundle / "epdk").is_dir()
     if spec["technology"] and spec["schematic"]:
         if not oa_only:
             check(has_ted, f"missing TED directory in bundle (pass --oa-only to allow OA-only): {bundle / 'ted'}")
+            check(has_epdk, f"missing ePDK directory in bundle (pass --oa-only to allow OA-only): {bundle / 'epdk'}")
         if has_ted:
             ted_errs = ted_pdk.audit(bundle / "ted", spec, lib)
             check(not ted_errs, "invalid TED directory in bundle: " + "; ".join(ted_errs))
+        if has_epdk:
+            epdk_errs = epdk.audit(bundle / "epdk", oa_dir=bundle / "oa")
+            check(not epdk_errs, "invalid ePDK directory in bundle: " + "; ".join(epdk_errs))
     work = Path(tempfile.mkdtemp(prefix="bundle-", dir=workspace.location(pdk, "runs")))
     expected = work / lib
     build.generate(spec, lib, expected, kit=True)
     for rel, file in delivery.inventory(expected).items():
         if oa_only and not has_ted and rel.startswith("ted/"):
+            continue
+        if oa_only and not has_epdk and rel.startswith("epdk/"):
             continue
         check(
             (bundle / rel).read_bytes() == file.read_bytes(), f"bundle differs: {rel}"
@@ -1221,6 +1360,47 @@ def check_bundle(bundle, pdk, spec, run, *, oa_only=False):
             )
             example.verify_native(bundle, spec, work / "reopen")
         print("bundle", work, flush=True)
+
+
+def empyrean_qa(pdk, spec, lib, *, bundle=None, as_json=False):
+    """Run the standalone Empyrean Aether / ALPS / Argus / RCE QA suite and evaluate epdk/* cases."""
+    import tempfile
+    from . import epdk, epdk_qa, workspace
+
+    target = bundle.resolve() if bundle else pdk.resolve()
+    ep_dir = target / "epdk"
+    oa_dir = target / "oa"
+    errs = epdk.audit(ep_dir, oa_dir=oa_dir if oa_dir.is_dir() else None, require_compiled=True)
+    check(not errs, "Empyrean ePDK audit failed: " + "; ".join(errs))
+
+    runs = workspace.location(pdk, "runs")
+    work = Path(tempfile.mkdtemp(prefix=f"epdk-qa-{lib}-", dir=runs))
+    result = epdk_qa.run(target, spec, lib, epdk_dir=ep_dir, work=work)
+    report = {"pdk": lib, "preflight": {"epdk_audit_ok": True, "epdk_verify": result}}
+    cases = {
+        k: v for k, v in manifest(spec, lib, report).items() if k.startswith("epdk/")
+    }
+    failed = [k for k, v in cases.items() if v["status"] != "pass"]
+    payload = {
+        "pdk": lib,
+        "work": str(work),
+        "status": "PASS" if not failed else "FAIL",
+        "passed": sum(1 for v in cases.values() if v["status"] == "pass"),
+        "total": len(cases),
+        "cases": cases,
+        "verification": result,
+    }
+    (work / "epdk-qa.json").write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    if as_json:
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+    else:
+        print(f"Empyrean QA ({lib}): {payload['status']} {payload['passed']}/{payload['total']} ({work})")
+        for k, v in cases.items():
+            print(f"{v['status']:8} {k:24} {v['expected']}")
+    check(not failed, "Empyrean QA failed: " + ", ".join(failed))
+    return payload
 
 
 def summary(pdk, spec, args, root, digest, write):

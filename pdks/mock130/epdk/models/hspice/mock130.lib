@@ -1,0 +1,61 @@
+* OpenPDK HSPICE/ALPS multi-corner library for mock130 (converted from oa/models/spectre)
+
+.lib tt
+.include "tt.sp"
+.subckt rpoly a b w=1u l=4u m=1
+Rpoly a b r='(100*l/w)/m'
+.ends rpoly
+.subckt mom a b l_um=4 nfinger=4 nlayer=1
+Cmom a b c='nlayer*(nfinger-1)*(l_um-0.36)*0.2e-15'
+.ends mom
+.endl tt
+
+.lib ff
+.include "ff.sp"
+.subckt rpoly a b w=1u l=4u m=1
+Rpoly a b r='(90*l/w)/m'
+.ends rpoly
+.subckt mom a b l_um=4 nfinger=4 nlayer=1
+Cmom a b c='nlayer*(nfinger-1)*(l_um-0.36)*0.2e-15'
+.ends mom
+.endl ff
+
+.lib ss
+.include "ss.sp"
+.subckt rpoly a b w=1u l=4u m=1
+Rpoly a b r='(110*l/w)/m'
+.ends rpoly
+.subckt mom a b l_um=4 nfinger=4 nlayer=1
+Cmom a b c='nlayer*(nfinger-1)*(l_um-0.36)*0.2e-15'
+.ends mom
+.endl ss
+
+.lib sf
+.include "sf.sp"
+.subckt rpoly a b w=1u l=4u m=1
+Rpoly a b r='(100*l/w)/m'
+.ends rpoly
+.subckt mom a b l_um=4 nfinger=4 nlayer=1
+Cmom a b c='nlayer*(nfinger-1)*(l_um-0.36)*0.2e-15'
+.ends mom
+.endl sf
+
+.lib fs
+.include "fs.sp"
+.subckt rpoly a b w=1u l=4u m=1
+Rpoly a b r='(100*l/w)/m'
+.ends rpoly
+.subckt mom a b l_um=4 nfinger=4 nlayer=1
+Cmom a b c='nlayer*(nfinger-1)*(l_um-0.36)*0.2e-15'
+.ends mom
+.endl fs
+
+.lib mc
+.include "tt.sp"
+.subckt rpoly a b w=1u l=4u m=1
+Rpoly a b r='(100*l/w)/m'
+.ends rpoly
+.subckt mom a b l_um=4 nfinger=4 nlayer=1
+Cmom a b c='nlayer*(nfinger-1)*(l_um-0.36)*0.2e-15'
+.ends mom
+.endl mc

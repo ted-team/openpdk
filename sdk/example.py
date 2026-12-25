@@ -95,7 +95,7 @@ def reproduce(pdk, with_oa):
 
 
 def deliver(pdk, with_oa):
-    """Export the usable library tree (oa/, ted/, qa/) separately from any EDA scratch files."""
+    """Export the usable library tree (oa/, ted/, epdk/, qa/) separately from any EDA scratch files."""
     spec = load(pdk / "requests")
     check(
         spec["technology"] and spec["schematic"],
@@ -125,6 +125,13 @@ def deliver(pdk, with_oa):
 
         ted_errs = ted_pdk.audit(target / delivery.TED_DIR, spec, pdk.name)
         check(not ted_errs, "TED delivery audit failed: " + "; ".join(ted_errs))
+    if (target / delivery.EPDK_DIR).is_dir():
+        from . import epdk
+
+        epdk_errs = epdk.audit(
+            target / delivery.EPDK_DIR, oa_dir=target / delivery.OA_DIR
+        )
+        check(not epdk_errs, "ePDK delivery audit failed: " + "; ".join(epdk_errs))
     if with_oa:
         verify_native(target, spec, work / "reopen")
     print(target)

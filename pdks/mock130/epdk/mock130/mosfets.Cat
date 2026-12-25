@@ -1,0 +1,7 @@
+TDMCHECKPOINT="1.0"
+mock130/nch type="cell"
+mock130/nch_hvt type="cell"
+mock130/nch_lvt type="cell"
+mock130/pch type="cell"
+mock130/pch_hvt type="cell"
+mock130/pch_lvt type="cell"

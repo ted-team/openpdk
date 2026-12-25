@@ -1,0 +1,12 @@
+case,stimulus,expected
+epdk/audit,epdk/epdk.json + tree SHA-256,complete Empyrean ePDK portable sources matching oa/
+epdk/aether.tech,aetherTclsh techOpenTechLib,"grid, 7 std vias, NTAP_RING/PTAP_RING guardrings"
+epdk/aether.pcells,standalone .pcpcell_<lib>.zip + gdsOut,all 8 PCM PCells exact geometry parity vs sdk/geom.py
+epdk/aether.callbacks,aetherTclsh -evalCallback 1,"opdkMosCB, opdkResCB, opdkMomCB"
+epdk/aether.netlist,emy2netlist -t spectre/hspice/cdl,"clean Spectre, HSPICE, and CDL netlists"
+epdk/alps.models,ALPS HSPICE & Spectre all-corner anchors,all devices x corners rel<=1e-4 + FF/TT/SS/SF/FS and Vt order
+epdk/alps.ring5,ALPS Ring5 tt/ff/ss 5fF/20fF,frequency within +-5% of benchmarks + corner/load order
+epdk/argus.drc,Argus DRC 3-point boundaries + 7 controls,44 rules x 3 phases + 7 integrity controls + 5 clean circuits
+epdk/argus.lvs,Argus LVS physical-bulk + negative controls,"5 circuits PASS 1V1; bad-W, no-PTAP, no-MOM-via rejected"
+epdk/rce.pex,Argus -rcpvdb -> pvdb2oa -> RCExplorer empExtract,DSPF distributed RC + V1/M2 spur cap & res increase
+epdk/rce.post_alps,ALPS pre vs RCE DSPF post-layout (FF/TT/SS),post > pre delay at all corners + FF < TT < SS

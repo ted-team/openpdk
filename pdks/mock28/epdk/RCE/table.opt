@@ -1,0 +1,7 @@
+# Empyrean RCExplorer 2.5D Table Generation Option File for mock28
+TableTask : true
+TECH_FILE : mock28.etf
+TABLE : mock28.table
+TABLE_THREAD_CNT : 16
+Overwrite : true
+OnlyForFs : false

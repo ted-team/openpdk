@@ -4,8 +4,8 @@
 
 OpenPDK is a toolchain (`sdk/`) and bundled library collection (`pdks/`) for **building, verifying, and delivering synthetic planar CMOS PDKs**. The project supports:
 
-1. **Using the bundled PDKs out of the box**: Provides the MIT-licensed educational example `mini` and six MIT-licensed synthetic nodes (`mock180` / `mock130` / `mock90` / `mock65` / `mock40` / `mock28`). Each PDK directory ships both a **Cadence OA kit (`oa/`)** and a **TED TPDK kit (`ted/`, generated directly by the SDK to bypass lengthy TED process adaptation while preserving full hardware verification)**, with room to add `aether/` and `westdb/` in the future. Out-of-the-box deliverables include OA device libraries, PCell/CDF/Symbol SKILL, BSIM4 4.8.1 Spectre models, Calibre DRC/LVS/xRC decks, TED TPDK artifacts, single-source Markdown/Web/PDF manuals, and bundled QA suites.
-2. **Developing custom PDKs with the SDK**: Ordered JSON requests drive automated generation of technology files, DRF, PCells, schematic symbols, stop views, Spectre models, Calibre SVRF decks, TED TPDKs (`sdk ted`), bundled QA suites, and single-source `PDK.md`/`PDK.pdf`/Web manuals, backed by offline consistency checks and full Virtuoso / TED / Spectre / Calibre / vlink acceptance gates.
+1. **Using the bundled PDKs out of the box**: Provides the MIT-licensed educational example `mini` and six MIT-licensed synthetic nodes (`mock180` / `mock130` / `mock90` / `mock65` / `mock40` / `mock28`). Each PDK directory ships a **Cadence OA kit (`oa/`)**, a **TED TPDK kit (`ted/`, generated directly by the SDK to bypass lengthy TED process adaptation while preserving full hardware verification)**, and an **Empyrean Aether ePDK kit (`epdk/`, converted from `oa/` via `tools/oa2epdk.py` / `sdk epdk` with compiled Aether OA/PCM/CDF views, Tcl callbacks, Spectre/HSPICE ALPS models, and Argus DRC/LVS decks)**. Out-of-the-box deliverables include OA/ePDK device libraries, PCell/CDF/Symbol sources, BSIM4 4.8.1 Spectre & HSPICE models, Calibre & Argus DRC/LVS/xRC decks, TED TPDK artifacts, single-source Markdown/Web/PDF manuals, and bundled QA suites.
+2. **Developing custom PDKs with the SDK**: Ordered JSON requests drive automated generation of technology files, DRF, PCells, schematic symbols, stop views, Spectre models, Calibre SVRF decks, TED TPDKs (`sdk ted`), Empyrean Aether ePDKs (`sdk epdk` / `tools/oa2epdk.py`), bundled QA suites, and single-source `PDK.md`/`PDK.pdf`/Web manuals, backed by offline consistency checks and full Virtuoso / TED / Empyrean / Spectre / Calibre / vlink acceptance gates.
 
 ## Repository Structure and Bundled PDKs
 
@@ -14,20 +14,20 @@ openpdk/
 ├── sdk/        # OpenPDK SDK core (Python 3.9+ stdlib only; CLI: python3 -m sdk)
 ├── pdks/       # Bundled PDKs: mini (MIT) and mock180/130/90/65/40/28 (MIT)
 ├── tests/      # Unit test suite (python3 -m unittest discover -s tests -v)
-├── tools/      # Acceptance gate entrypoint (accept-pdk.sh) and mini illustration scripts
+├── tools/      # Acceptance gate entrypoint (accept-pdk.sh), OA->ePDK converter (oa2epdk.py), and mini illustration scripts
 ├── docs/       # Usage, development, manual spec, characterization, connectivity, gate, distribution, and benchmark docs
 └── skills/     # Agent development skill guide (openpdk-dev)
 ```
 
 | PDK | Supply | Min Gate Length (`PO.W`) | Layers / Metals / Devices / Corners / DRC | Bundled QA | Delivery Format | Documentation |
 | --- | ---: | ---: | --- | ---: | --- | --- |
-| `mini` | 1.2 V | 0.18 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 546 cases | `oa/` + `ted/` (MIT, source ZIP supported) | [Guide](pdks/mini/README.md) · [MD Manual](pdks/mini/PDK.md) · [PDF Manual](pdks/mini/PDK.pdf) |
-| `mock180` | 1.8 V | 0.18 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock180/README.md) · [MD Manual](pdks/mock180/PDK.md) · [PDF Manual](pdks/mock180/PDK.pdf) |
-| `mock130` | 1.2 V | 0.13 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock130/README.md) · [MD Manual](pdks/mock130/PDK.md) · [PDF Manual](pdks/mock130/PDK.pdf) |
-| `mock90` | 1.2 V | 0.09 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock90/README.md) · [MD Manual](pdks/mock90/PDK.md) · [PDF Manual](pdks/mock90/PDK.pdf) |
-| `mock65` | 1.2 V | 0.06 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock65/README.md) · [MD Manual](pdks/mock65/PDK.md) · [PDF Manual](pdks/mock65/PDK.pdf) |
-| `mock40` | 1.1 V | 0.04 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock40/README.md) · [MD Manual](pdks/mock40/PDK.md) · [PDF Manual](pdks/mock40/PDK.pdf) |
-| `mock28` | 0.9 V | 0.028 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/` (MIT) | [Notes](pdks/mock28/README.md) · [MD Manual](pdks/mock28/PDK.md) · [PDF Manual](pdks/mock28/PDK.pdf) |
+| `mini` | 1.2 V | 0.18 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 557 cases | `oa/` + `ted/` + `epdk/` (MIT, source ZIP supported) | [Guide](pdks/mini/README.md) · [MD Manual](pdks/mini/PDK.md) · [PDF Manual](pdks/mini/PDK.pdf) |
+| `mock180` | 1.8 V | 0.18 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 556 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock180/README.md) · [MD Manual](pdks/mock180/PDK.md) · [PDF Manual](pdks/mock180/PDK.pdf) |
+| `mock130` | 1.2 V | 0.13 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 556 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock130/README.md) · [MD Manual](pdks/mock130/PDK.md) · [PDF Manual](pdks/mock130/PDK.pdf) |
+| `mock90` | 1.2 V | 0.09 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 556 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock90/README.md) · [MD Manual](pdks/mock90/PDK.md) · [PDF Manual](pdks/mock90/PDK.pdf) |
+| `mock65` | 1.2 V | 0.06 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 556 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock65/README.md) · [MD Manual](pdks/mock65/PDK.md) · [PDF Manual](pdks/mock65/PDK.pdf) |
+| `mock40` | 1.1 V | 0.04 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 556 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock40/README.md) · [MD Manual](pdks/mock40/PDK.md) · [PDF Manual](pdks/mock40/PDK.pdf) |
+| `mock28` | 0.9 V | 0.028 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 556 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock28/README.md) · [MD Manual](pdks/mock28/PDK.md) · [PDF Manual](pdks/mock28/PDK.pdf) |
 
 > None of the `mock*` synthetic libraries are included in `mini`'s MIT source distribution ZIP. See [Planar CMOS Benchmarks](docs/planar-benchmarks.md) and [mock180 Notes](pdks/mock180/README.md) for benchmark comparisons.
 
@@ -37,34 +37,46 @@ openpdk/
 
 For the complete tutorial (Virtuoso setup, device parameter units, Spectre simulation, Calibre rules, bundled QA, and OTA/ring-oscillator examples), see **[Using the PDKs](docs/using-pdk.md)**.
 
-### 1.1 Use Directly in Virtuoso / TED or Export a Standalone Runtime Kit
+### 1.1 Use Directly in Virtuoso / Empyrean Aether / TED or Export a Standalone Runtime Kit
 
-In a separate design workspace `cds.lib`, `INCLUDE` the absolute path to the target PDK's `oa/cds.lib` (shown with `mini`; replace `mini` with `mock180`, etc. for other nodes). Opening the library causes `oa/mini/libInit.il` to automatically load the sibling `oa/display.drf` and interactive callbacks `oa/skill/callbacks.il`:
+In a separate Virtuoso workspace `cds.lib`, `INCLUDE` the absolute path to the target PDK's `oa/cds.lib` (shown with `mini`; replace `mini` with `mock180`, etc. for other nodes). Opening the library causes `oa/mini/libInit.il` to automatically load the sibling `oa/display.drf` and interactive callbacks `oa/skill/callbacks.il`:
 
 ```text
 INCLUDE /path/to/openpdk/pdks/mini/oa/cds.lib
 ```
 
-You can also inspect [OA PCells](pdks/mini/oa/skill/pcell/), [CDF](pdks/mini/oa/skill/cdf/), [Symbols](pdks/mini/oa/skill/symbol/), [Models](pdks/mini/oa/models/), [Calibre Rules](pdks/mini/oa/Calibre/), and [TED TPDK](pdks/mini/ted/) directly. The SDK generates TED artifacts directly (skipping slow process adaptation) and supports both offline audits and full verification on a live TED runtime:
+In a separate Empyrean Aether workspace `lib.defs`, `INCLUDE` the target PDK's `epdk/lib.defs` (opening the library runs `epdk/mini/emyLibInit.tcl`, loading `tcl/callbacks.tcl`, Spectre/HSPICE ALPS model files, and bundled `.pcpcell_mini.zip` PCM PCells):
+
+```text
+INCLUDE /path/to/openpdk/pdks/mini/epdk/lib.defs
+```
+
+You can also inspect [OA PCells](pdks/mini/oa/skill/pcell/), [CDF](pdks/mini/oa/skill/cdf/), [Symbols](pdks/mini/oa/skill/symbol/), [Models](pdks/mini/oa/models/), [Calibre Rules](pdks/mini/oa/Calibre/), [TED TPDK](pdks/mini/ted/), and [Empyrean Aether ePDK](pdks/mini/epdk/) directly:
 
 ```bash
-python3 -m sdk ted mini --check     # EDA-free offline verification of ted/ inventory and tpdk.json SHA-256 digest
-python3 -m sdk ted mini --verify    # Live TED runtime verification (single MOS, inverters, LVT, OA PCell OTA5, Spectre)
-python3 -m sdk deliver mini --oa    # Export standalone oa/ + ted/ + qa/ delivery tree, compile OA, and reopen-verify (omit --oa for text sources only)
-python3 -m sdk reproduce mini       # Python 3.9+ only: unpack from pdk.json offline and byte-compare oa/, ted/, qa/, and manual
-python3 -m sdk reproduce mini --oa  # Also compile and verify the OA library in an isolated directory with Virtuoso
-python3 -m sdk paths mini           # Show local run, build, and acceptance state directory (~/.ted/openpdk/<workspace-id>/mini)
+python3 -m sdk ted mini --check       # EDA-free offline verification of ted/ inventory and tpdk.json SHA-256 digest
+python3 -m sdk ted mini --verify      # Live TED runtime verification (single MOS, inverters, LVT, OA PCell OTA5, Spectre)
+python3 -m sdk epdk mini --check      # EDA-free offline verification of epdk/ inventory and epdk.json SHA-256 digest
+python3 -m sdk epdk mini --verify     # Live Empyrean Aether/PCM/gdsOut/emy2netlist/ALPS/Argus verification
+python3 tools/oa2epdk.py --all        # Convert all bundled OpenPDK oa/ kits into epdk/ (add --verify for live Empyrean checks)
+python3 -m sdk deliver mini --oa      # Export standalone oa/ + ted/ + epdk/ + qa/ delivery tree, compile OA, and reopen-verify (omit --oa for text sources only)
+python3 -m sdk reproduce mini         # Python 3.9+ only: unpack from pdk.json offline and byte-compare oa/, ted/, epdk/, qa/, and manual
+python3 -m sdk reproduce mini --oa    # Also compile and verify the OA library in an isolated directory with Virtuoso
+python3 -m sdk paths mini             # Show local run, build, and acceptance state directory (~/.ted/openpdk/<workspace-id>/mini)
 ```
 
 ### 1.2 Run Bundled QA and End-to-End Circuit Examples
 
-Every bundled PDK ships a [qa/](pdks/mini/qa/README.md) acceptance suite. For `mini`, 17 layers, 4 routing metals, 8 devices, 5 process corners (`tt`/`ff`/`ss`/`sf`/`fs`), BSIM4/resistor noise, Monte Carlo process & Pelgrom mismatch, 44 DRC rules, and the TED TPDK expand into 15 modules and 546 checks (`mock*` nodes have 545 checks, omitting the `mini`-only MIT source ZIP check):
+Every bundled PDK ships a [qa/](pdks/mini/qa/README.md) acceptance suite. For `mini`, 17 layers, 4 routing metals, 8 devices, 5 process corners (`tt`/`ff`/`ss`/`sf`/`fs`), BSIM4/resistor noise, Monte Carlo process & Pelgrom mismatch, 44 DRC rules, the TED TPDK, and the Empyrean ePDK (`Aether`/`ALPS`/`Argus`/`RCExplorer`) expand into 16 modules and 557 checks (`mock*` nodes have 556 checks, omitting the `mini`-only MIT source ZIP check):
 
 ```bash
-python3 pdks/mini/qa/run.py --list  # EDA-free: list the full test plan
-python3 pdks/mini/qa/run.py         # Run the full acceptance gate and check all results
-python3 -m sdk qa mini --missing    # Strictly check current-revision acceptance records; exits non-zero if missing or stale
-python3 -m sdk qa mini --json       # Output per-case results as JSON
+python3 pdks/mini/qa/run.py --list      # EDA-free: list the full test plan
+python3 pdks/mini/qa/run.py --empyrean  # Run standalone Empyrean QA (Aether / ALPS / Argus / RCE + post-layout ALPS)
+python3 pdks/mini/qa/epdk/verify.py     # Direct Empyrean QA runner for the local PDK
+python3 pdks/mini/qa/run.py             # Run the full acceptance gate and check all results
+python3 -m sdk qa mini --empyrean       # Same Empyrean QA via SDK CLI
+python3 -m sdk qa mini --missing        # Strictly check current-revision acceptance records; exits non-zero if missing or stale
+python3 -m sdk qa mini --json           # Output per-case results as JSON
 ```
 
 For a relocated standalone delivery tree, point `--sdk` to a matching OpenPDK SDK root: `python3 qa/run.py --sdk /path/to/openpdk`.

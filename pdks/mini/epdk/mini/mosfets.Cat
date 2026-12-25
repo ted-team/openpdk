@@ -1,0 +1,7 @@
+TDMCHECKPOINT="1.0"
+mini/nch type="cell"
+mini/nch_hvt type="cell"
+mini/nch_lvt type="cell"
+mini/pch type="cell"
+mini/pch_hvt type="cell"
+mini/pch_lvt type="cell"

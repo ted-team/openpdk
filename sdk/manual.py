@@ -70,6 +70,7 @@ QA_VISUALS = [
     ("lvs", "lvs.svg", "VIRTUAL CONNECT-free physical-substrate Calibre LVS topology and negative/isolation controls", "lvs_netlist"),
     ("pex", "pex.svg", "Vtie-free physical-bulk Calibre xRC parasitic deltas and mirror12 three-fault detection", "pex_design"),
     ("ted", "ted.svg", "OA↔TED single-source parity audit and 6 live TED runtime verification checks", "ted"),
+    ("epdk", "epdk.svg", "Empyrean Aether / ALPS / Argus / RCExplorer (RCE) ePDK verification pipeline", "epdk"),
     ("e2e_ota5", "e2e_ota5.svg", "OTA5 five-transistor op-amp end-to-end quantitative results (pre/post gain & UGF, xRC, and 5 controls)", "e2e"),
     ("e2e_ring5", "e2e_ring5.svg", "Ring5 five-stage ring oscillator end-to-end quantitative results (frequency, stage delay, and waveform quality)", "e2e"),
 ]
@@ -886,6 +887,15 @@ def qa_summary(pdk, spec, *, live=False):
         if ted_live_ok:
             ted_digest = ted_pdk.tree_digest(pdk / "ted")[0][:12]
 
+    epdk_live_ok = None
+    if live and (pdk / "epdk").is_dir():
+        from . import epdk
+
+        epdk_errs = epdk.audit(
+            pdk / "epdk", oa_dir=(pdk / "oa") if (pdk / "oa").is_dir() else None
+        )
+        epdk_live_ok = not epdk_errs
+
     domain_defs = [
         (
             "oa_pcell",
@@ -954,6 +964,18 @@ def qa_summary(pdk, spec, *, live=False):
             else "Offline SHA-256 tree digest + OA-TED parity audit",
         ),
         (
+            "epdk",
+            "Empyrean ePDK (Aether / ALPS / Argus / RCE)",
+            ["epdk"],
+            (
+                "Audits `epdk/epdk.json` SHA-256 digests and OA parity, then verifies the full Empyrean toolchain: "
+                "Aether (`tech.db`, 7 std vias, `NTAP_RING`/`PTAP_RING`, Tcl callbacks, standalone `.pcpcell_<lib>.zip` + `gdsOut`, `emy2netlist` Spectre/HSPICE/CDL), "
+                f"ALPS (5-corner HSPICE/Spectre quantitative anchors + Ring5), Argus ({n_rules}-rule 3-point DRC + 7 integrity controls + physical-bulk LVS + negative controls), "
+                "and RCExplorer (2.5D DSPF parasitic extraction + `V1`/`M2` spur RC delta + 3-corner ALPS pre/post delay)."
+            ),
+            "Aether + ALPS + Argus + RCExplorer (RCE) 2.5D DSPF & post-layout QA",
+        ),
+        (
             "e2e",
             "End-to-End Circuits (OTA5 & Ring5)",
             ["e2e/ota5t", "e2e/ring5"],
@@ -992,9 +1014,17 @@ def qa_summary(pdk, spec, *, live=False):
                 ted_v = (matched_report or {}).get("preflight", {}).get("ted_verify")
                 if isinstance(ted_v, dict) and ted_v.get("ok"):
                     summary = f"Offline audit + live TED verify PASS ({len(ted_v.get('checks', {}))} checks)"
+            elif did == "epdk":
+                ep_v = (matched_report or {}).get("preflight", {}).get("epdk_verify")
+                if isinstance(ep_v, dict) and ep_v.get("ok"):
+                    summary = f"Offline audit + live Aether/ALPS/Argus/RCE PASS ({len(ep_v.get('checks', {}))} checks)"
         elif did == "ted" and ted_live_ok is True:
             status = "Static Audit PASS · Pending Gate"
         elif did == "ted" and ted_live_ok is False:
+            status = "Static Audit FAIL"
+        elif did == "epdk" and epdk_live_ok is True:
+            status = "Static Audit PASS · Pending Gate"
+        elif did == "epdk" and epdk_live_ok is False:
             status = "Static Audit FAIL"
         elif did == "e2e" and ota5_res and ota5_res["lvs"] == "CORRECT" and ota5_res["drc_clean"] == ota5_res["drc_total"]:
             status = "OTA5 Baseline PASS · Pending Gate"
@@ -1082,6 +1112,7 @@ def _qa_markdown(pdk, qa_data):
         "lvs_netlist": "lvs",
         "pex_design": "pex",
         "ted": "ted",
+        "epdk": "epdk",
     }
     dom_visual_blocks = []
     for d in qa_data["domains"]:

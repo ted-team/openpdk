@@ -1,0 +1,2 @@
+INCLUDE ${PANDA_HOME}/lib/lib.defs
+DEFINE mock65 ./mock65

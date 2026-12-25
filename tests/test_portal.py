@@ -455,7 +455,7 @@ class PortalAndManualTests(unittest.TestCase):
 
     def test_qa_chapter_and_svgs_all_pdks_and_fail_closed(self):
         expected_svgs = [fn for _, fn, _, _ in manual.QA_VISUALS]
-        self.assertEqual(len(expected_svgs), 9)
+        self.assertEqual(len(expected_svgs), 10)
         for name in ("mini", "mock180", "mock130", "mock90", "mock65", "mock40", "mock28"):
             pdk = cli.PDKS / name
             if not pdk.is_dir():
@@ -468,8 +468,8 @@ class PortalAndManualTests(unittest.TestCase):
                 qa_sec = next(s for s in doc["sections"] if s["id"] == "qa")
                 qa_data = qa_sec["qa"]
                 self.assertTrue(qa_data["full_suite"])
-                self.assertEqual(len(qa_data["domains"]), 7)
-                self.assertEqual(len(qa_data["visuals"]), 9)
+                self.assertEqual(len(qa_data["domains"]), 8)
+                self.assertEqual(len(qa_data["visuals"]), 10)
                 self.assertGreater(qa_data["total_cases"], 400)
                 md = manual.render(pdk, spec, texts)
                 html = portal.render_html(pdk, spec, texts)

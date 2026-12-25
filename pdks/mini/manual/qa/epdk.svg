@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" fill="#13253a" data-id="qa/epdk">
+<title>mini Empyrean ePDK QA · Aether · ALPS · Argus · RCExplorer (RCE)</title>
+<defs><style>text{font-family:"Inter","DejaVu Sans",system-ui,sans-serif;}.mono{font-family:"DejaVu Sans Mono",ui-monospace,monospace;}.h1{font-size:16px;font-weight:700;fill:#0f172a;}.h2{font-size:12.5px;font-weight:700;fill:#1e3a5f;}.sub{font-size:11.5px;fill:#475569;}.lbl{font-size:10.5px;fill:#334155;}.tiny{font-size:9.8px;fill:#475569;}.val{font-size:10.8px;font-weight:700;fill:#0f172a;}.inv{fill:#ffffff;}.ok{fill:#047460;font-weight:700;}.bad{fill:#b91c1c;font-weight:700;}</style></defs>
+<rect x="0" y="0" width="960" height="400" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+<rect x="0" y="0" width="960" height="44" rx="12" fill="#0f2947"/>
+<rect x="0" y="28" width="960" height="16" fill="#0f2947"/>
+<text x="20" y="28" font-size="14.5" font-weight="700" class="inv" style="fill:#ffffff">mini Empyrean ePDK QA · Aether · ALPS · Argus · RCExplorer (RCE)</text>
+<rect x="20" y="58" width="218" height="248" rx="8" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.5"/><rect x="20" y="58" width="218" height="32" rx="8" fill="#0b6bcb"/><text x="32" y="79" class="lbl" fill="#ffffff" font-weight="700">1. Aether + PCM</text>
+<text x="32" y="112" class="tiny">• techOpenTechLib (grid &amp; 7 vias)</text>
+<text x="32" y="142" class="tiny">• NTAP_RING / PTAP_RING guardrings</text>
+<text x="32" y="172" class="tiny">• Standalone .pcpcell_mini.zip</text>
+<text x="32" y="202" class="tiny">• 8 PCM PCells gdsOut == geom.py</text>
+<text x="32" y="232" class="tiny">• Tcl callbacks (Mos/Res/Mom)</text>
+<text x="32" y="262" class="tiny">• emy2netlist: Spectre/HSPICE/CDL</text>
+<rect x="254" y="58" width="218" height="248" rx="8" fill="#ffffff" stroke="#0891b2" stroke-width="1.5"/><rect x="254" y="58" width="218" height="32" rx="8" fill="#0891b2"/><text x="266" y="79" class="lbl" fill="#ffffff" font-weight="700">2. ALPS Simulation</text>
+<text x="266" y="112" class="tiny">• HSPICE .lib &amp; Spectre .scs</text>
+<text x="266" y="142" class="tiny">• 8 devices × 5 corners</text>
+<text x="266" y="172" class="tiny">• Anchors match rel ≤ 1e-4</text>
+<text x="266" y="202" class="tiny">• FF &gt; TT &gt; SS &amp; SF/FS skew</text>
+<text x="266" y="232" class="tiny">• LVT &gt; SVT &gt; HVT ordering</text>
+<text x="266" y="262" class="tiny">• Ring5 5/20 fF within ±5%</text>
+<rect x="488" y="58" width="218" height="248" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/><rect x="488" y="58" width="218" height="32" rx="8" fill="#7c3aed"/><text x="500" y="79" class="lbl" fill="#ffffff" font-weight="700">3. Argus DRC + LVS</text>
+<text x="500" y="112" class="tiny">• 44 DRC rules × below/equal/above</text>
+<text x="500" y="142" class="tiny">• 7 foundry-integrity neg controls</text>
+<text x="500" y="172" class="tiny">• 5 full circuits 0 DRC violations</text>
+<text x="500" y="202" class="tiny">• Physical-bulk LVS PASS 1V1</text>
+<text x="500" y="232" class="tiny">• Bad-W &amp; missing PTAP rejected</text>
+<text x="500" y="262" class="tiny">• Missing stacked MOM via rejected</text>
+<rect x="722" y="58" width="218" height="248" rx="8" fill="#ffffff" stroke="#be123c" stroke-width="1.5"/><rect x="722" y="58" width="218" height="32" rx="8" fill="#be123c"/><text x="734" y="79" class="lbl" fill="#ffffff" font-weight="700">4. RCExplorer (RCE)</text>
+<text x="734" y="112" class="tiny">• Argus -lvs -rcpvdb → pvdb2oa</text>
+<text x="734" y="142" class="tiny">• 2.5D BEM lookup table (.table)</text>
+<text x="734" y="172" class="tiny">• empExtract distributed RC DSPF</text>
+<text x="734" y="202" class="tiny">• Ground C + inter-net CC + R</text>
+<text x="734" y="232" class="tiny">• V1/M2 spur ΔC &gt; 0 &amp; ΔR &gt; 0</text>
+<text x="734" y="262" class="tiny">• ALPS post &gt; pre (FF &lt; TT &lt; SS)</text>
+<rect x="20" y="320" width="920" height="62" rx="8" fill="#f8fafc" stroke="#d9e2ef"/><text x="36" y="344" class="h2">Standalone Empyrean QA Entrypoints (No Virtuoso or Calibre Required)</text><text x="36" y="366" class="tiny mono">python3 pdks/mini/qa/run.py --empyrean   ·   python3 -m sdk qa mini --empyrean   ·   python3 pdks/mini/qa/epdk/verify.py</text>
+</svg>

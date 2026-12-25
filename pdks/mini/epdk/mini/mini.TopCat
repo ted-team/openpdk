@@ -1,0 +1,4 @@
+TDMCHECKPOINT="1.0"
+mini/mosfets.Cat type="category"
+mini/resistors.Cat type="category"
+mini/capacitors.Cat type="category"

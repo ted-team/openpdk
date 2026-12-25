@@ -1,0 +1,7 @@
+TDMCHECKPOINT="1.0"
+mock40/nch type="cell"
+mock40/nch_hvt type="cell"
+mock40/nch_lvt type="cell"
+mock40/pch type="cell"
+mock40/pch_hvt type="cell"
+mock40/pch_lvt type="cell"

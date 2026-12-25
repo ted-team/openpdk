@@ -37,6 +37,7 @@ def parse():
     actions = suite.add_mutually_exclusive_group()
     actions.add_argument("--list", action="store_true", help="List test plan only without EDA tools")
     actions.add_argument("--run", action="store_true", help="Run the full gate and verify all QA cases")
+    actions.add_argument("--empyrean", action="store_true", help="Run Empyrean Aether/ALPS/Argus/RCE QA verification")
     actions.add_argument("--missing", action="store_true", help="Show non-passing items only; fail if missing or stale")
     cal = sub.add_parser("calibre", help="Generate Calibre SVRF decks or verify an OA regression directory")
     cal.add_argument("pdk")
@@ -56,7 +57,7 @@ def parse():
     )
     for cmd, desc in dict(
         paths="Show local run, build, and verified state directory",
-        deliver="Export a standalone Cadence/TED/QA delivery tree (optionally compile OA)",
+        deliver="Export a standalone Cadence/TED/ePDK/QA delivery tree (optionally compile OA)",
         reproduce="Unpack a compact PDK example independently and byte-compare deliverables and manual",
         init="Initialize a new incremental PDK from the two-transistor SVT baseline",
         add="Import a new ascending-numbered JSON request",
@@ -140,6 +141,14 @@ def parse():
     ted_act = ted.add_mutually_exclusive_group()
     ted_act.add_argument("--check", action="store_true", help="Run offline structure and SHA-256 digest audit only")
     ted_act.add_argument("--verify", action="store_true", help="Mount live TED runtime and run GDS/DRC/LVS/OA PCell/Spectre checks")
+    ep = sub.add_parser("epdk", help="Convert oa/ to Empyrean Aether ePDK, audit offline, or run live Aether/ALPS/Argus verification")
+    ep.add_argument("pdk", help="Target PDK name, e.g. mini")
+    ep.add_argument("--out", type=Path, help="ePDK output directory (default: <pdk>/epdk)")
+    ep.add_argument("--no-compile", action="store_true", help="Emit portable ePDK text sources only (skip OA/PCM compilation)")
+    ep.add_argument("--json", action="store_true", help="Emit JSON output")
+    ep_act = ep.add_mutually_exclusive_group()
+    ep_act.add_argument("--check", action="store_true", help="Run offline structure and SHA-256 digest audit only")
+    ep_act.add_argument("--verify", action="store_true", help="Run live Empyrean Aether/PCM/gdsOut/emy2netlist/ALPS/Argus verification")
     q = sub.add_parser("query", help="Read-only module query", description="Choose a module; use `query <module> -h` for options and examples")
     kinds = q.add_subparsers(dest="module", required=True)
     for name, desc in MODULES.items():
@@ -162,7 +171,7 @@ def parse():
         argv = argv[1:] + ["-h"]
     if (
         not argv
-        or argv in (["query"], ["display"], ["calibre"], ["qa"], ["serve"], ["capture"], ["ted"])
+        or argv in (["query"], ["display"], ["calibre"], ["qa"], ["serve"], ["capture"], ["ted"], ["epdk"])
         or (len(argv) == 2 and argv[0] == "query" and argv[1] in MODULES)
     ):
         argv += ["-h"]

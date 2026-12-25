@@ -1,7 +1,7 @@
 """Local SDK. Requests are editable, passing releases are immutable snapshots."""
 import sys
 from .query import parse, query
-from . import example, health, manual, mom, ota, qa, ring, ted_pdk
+from . import epdk, example, health, manual, mom, ota, qa, ring, ted_pdk
 from .workspace import state, location
 import hashlib
 import json
@@ -125,6 +125,27 @@ def gate_preflight(pdk, spec, inputs, work):
     ted_src = (pdk / "ted") if (pdk / "ted").is_dir() else (target / "ted")
     results["ted_audit_ok"] = not ted_pdk.audit(ted_src, spec, pdk.name)
     check(results["ted_audit_ok"], "TED TPDK offline audit failed")
+    epdk_src = (pdk / "epdk") if (pdk / "epdk").is_dir() else (target / "epdk")
+    oa_src = (pdk / "oa") if (pdk / "oa").is_dir() else (target / "oa")
+    results["epdk_audit_ok"] = not epdk.audit(epdk_src, oa_dir=oa_src)
+    check(results["epdk_audit_ok"], "Empyrean ePDK offline audit failed")
+    from . import epdk_qa
+
+    if epdk_qa.find_runtime() and not epdk.audit(epdk_src, require_compiled=True):
+        print("QA epdk/verify", work / "epdk_verify", flush=True)
+        ev = epdk_qa.run(
+            pdk, spec, pdk.name, epdk_dir=epdk_src, work=work / "epdk_verify"
+        )
+        results["epdk_verify"] = ev
+        results["epdk_verify_status"] = ev["status"]
+        write(work / "epdk-verify.json", ev)
+    else:
+        results["epdk_verify"] = {
+            "status": "skipped_no_runtime",
+            "ok": None,
+            "reason": "local Empyrean Aether/ALPS/Argus/RCE runtime or compiled ePDK not detected",
+        }
+        results["epdk_verify_status"] = "skipped_no_runtime"
     if ted_pdk.find_ted_runtime():
         print("QA ted/verify", work / "ted_verify", flush=True)
         tv = ted_pdk.verify(
@@ -198,6 +219,8 @@ def test(pdk, spec, acceptance=False):
                 files.append(work / "source.zip")
             if (work / "ted-verify.json").exists():
                 files.append(work / "ted-verify.json")
+            if (work / "epdk-verify.json").exists():
+                files.append(work / "epdk-verify.json")
             if "ota5t" in report:
                 files.extend([work / "ota5t.json", work / "ring5.json"])
             report["artifacts"] = {
@@ -250,6 +273,7 @@ def test(pdk, spec, acceptance=False):
                 "preflight.json",
                 "qa-results.json",
                 "ted-verify.json",
+                "epdk-verify.json",
                 "ota5t.json",
                 "ring5.json",
             ):
@@ -315,6 +339,10 @@ def main():
             spec["technology"] and spec["schematic"],
             "qa requires Technology and Schematic",
         )
+        if args.empyrean:
+            return qa.empyrean_qa(
+                pdk, spec, pdk.name, bundle=args.bundle, as_json=args.json
+            )
         if args.bundle and args.bundle.resolve() != pdk.resolve():
             qa.check_bundle(
                 args.bundle.resolve(),
@@ -414,6 +442,8 @@ def main():
         from . import ted_pdk
 
         return ted_pdk.command(pdk, args)
+    if args.action == "epdk":
+        return epdk.command(pdk, args)
     if args.action == "query":
         return query(pdk, args)
     if args.action == "ensure":

@@ -202,3 +202,54 @@ class HealthTests(TestCase):
         (ted_row,) = [r for r in rows_skip if r["check"] == "ted.verify"]
         self.assertEqual((ted_row["status"], ted_row["category"]), ("untested", "gap"))
         self.assertIn("local TED runtime not detected", ted_row["detail"])
+
+    def test_runtime_surfaces_epdk_verify_status(self):
+        devs = health.consistency.definitions(self.spec)
+        # 1. No report -> untested gate row
+        rows_empty = health.runtime(self.spec, devs, {}, "mini")
+        (ep_row,) = [r for r in rows_empty if r["check"] == "epdk.verify"]
+        self.assertEqual((ep_row["status"], ep_row["category"]), ("untested", "gate"))
+
+        # 2. Report present without epdk_verify -> explicit gap
+        rows_gap = health.runtime(self.spec, devs, {"pdk": "mini", "preflight": {}}, "mini")
+        (ep_row,) = [r for r in rows_gap if r["check"] == "epdk.verify"]
+        self.assertEqual((ep_row["status"], ep_row["category"]), ("untested", "gap"))
+
+        # 3. Report with failing epdk_verify -> fail gate
+        rows_fail = health.runtime(
+            self.spec,
+            devs,
+            {"pdk": "mini", "preflight": {"epdk_verify": {"ok": False, "checks": {}}}, "artifacts": {}},
+            "mini",
+        )
+        (ep_row,) = [r for r in rows_fail if r["check"] == "epdk.verify"]
+        self.assertEqual((ep_row["status"], ep_row["category"]), ("fail", "gate"))
+
+        # 4. Report with passing epdk_verify and artifact -> pass gate
+        rows_pass = health.runtime(
+            self.spec,
+            devs,
+            {
+                "pdk": "mini",
+                "preflight": {"epdk_verify": {"ok": True, "checks": {"rce_pex": {"ok": True}}}},
+                "artifacts": {"epdk-verify.json": "abc"},
+            },
+            "mini",
+        )
+        (ep_row,) = [r for r in rows_pass if r["check"] == "epdk.verify"]
+        self.assertEqual((ep_row["status"], ep_row["category"]), ("pass", "gate"))
+
+        # 5. Explicit skipped_no_runtime -> untested gap
+        rows_skip = health.runtime(
+            self.spec,
+            devs,
+            {
+                "pdk": "mini",
+                "preflight": {"epdk_verify": {"status": "skipped_no_runtime", "ok": None}},
+                "artifacts": {},
+            },
+            "mini",
+        )
+        (ep_row,) = [r for r in rows_skip if r["check"] == "epdk.verify"]
+        self.assertEqual((ep_row["status"], ep_row["category"]), ("untested", "gap"))
+        self.assertIn("local Empyrean", ep_row["detail"])
