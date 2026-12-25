@@ -60,6 +60,9 @@ class QaTests(unittest.TestCase):
             for c in s["corners"]:
                 for engine in ("sweep", "spectre"):
                     self.assertIn(f"model/{name}.{c}.{engine}", rows)
+        for mos_dev in ("nch", "pch", "nch_lvt", "pch_lvt", "nch_hvt", "pch_hvt"):
+            self.assertIn(f"lvs/{mos_dev}.standalone", rows)
+            self.assertIn(f"pex/{mos_dev}.standalone", rows)
         for key in s["rules"]:
             for phase in ("below", "equal", "above", "stream"):
                 self.assertIn(f"drc/{key}.{phase}", rows)

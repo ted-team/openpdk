@@ -55,6 +55,11 @@ def parse():
         metavar="RUN",
         help="Run full Calibre verification against out.gds and CDL in an existing SDK run directory",
     )
+    cal.add_argument(
+        "--verify-mos",
+        action="store_true",
+        help="Run standalone 6-MOS OA PCell + mapfile strmout -> Calibre LVS/xRC -> Spectre verification",
+    )
     for cmd, desc in dict(
         paths="Show local run, build, and verified state directory",
         deliver="Export a standalone Cadence/TED/ePDK/QA delivery tree (optionally compile OA)",

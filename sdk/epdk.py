@@ -2013,8 +2013,8 @@ def _convert_svrf_lvs(svrf_text: str) -> str:
         'schematic_input ( top_cell "TOP" )',
         "schematic_input ( format spice )",
         'lvs_report ( db "lvs.rep" )',
-        'lvs_power ( "vdd" "VDD" )',
-        'lvs_ground ( "vss" "VSS" )',
+        'lvs_power ( "vdd" "VDD" "_vdd_" "_VDD_" )',
+        'lvs_ground ( "vss" "VSS" "_vss_" "_VSS_" )',
         "device_merge ( parallel_mos yes )",
         "device_merge ( series_mos no )",
         "",
@@ -2109,6 +2109,10 @@ def _convert_svrf_lvs(svrf_text: str) -> str:
         m_scn = re.match(r"^SCONNECT\s+(\S+)\s+(\S+)$", line)
         if m_scn:
             out.append(f"uniconnect ( {m_scn.group(1)} {m_scn.group(2)} )")
+            continue
+        m_att = re.match(r"^ATTACH\s+(\S+)\s+(\S+)$", line)
+        if m_att:
+            out.append(f"attach ( {m_att.group(1)} {m_att.group(2)} )")
             continue
         # Multi-line DEVICE ... [ ... ]
         if line.startswith("DEVICE "):

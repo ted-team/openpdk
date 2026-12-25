@@ -3,3 +3,9 @@ pex/pex.cap_ff,xRC inv_svt physical-tap M1,total C matches merged GDS area (rel=
 pex/pex.res_ohm,xRC inv_svt physical-tap M1,extracted R > 0 and physical bulk tie
 pex/pex_via.cap_ff,xRC inv_svt + V1/M2 spur,matches area (rel=0.01) and > plain
 pex/pex_via.res_ohm,xRC inv_svt + V1/M2 spur,extracted R > plain
+pex/nch.standalone,xRC 4-port standalone nch pex.sp + Spectre TT DC,4 extracted ports (D/G/S/_vss_) and post-layout Ion matches TT anchor (rel=2e-2)
+pex/pch.standalone,xRC 4-port standalone pch pex.sp + Spectre TT DC,4 extracted ports (D/G/S/_vdd_) and post-layout Ion matches TT anchor (rel=2e-2)
+pex/nch_lvt.standalone,xRC 4-port standalone nch_lvt pex.sp + Spectre TT DC,4 extracted ports (D/G/S/_vss_) and post-layout Ion matches TT anchor (rel=2e-2)
+pex/pch_lvt.standalone,xRC 4-port standalone pch_lvt pex.sp + Spectre TT DC,4 extracted ports (D/G/S/_vdd_) and post-layout Ion matches TT anchor (rel=2e-2)
+pex/nch_hvt.standalone,xRC 4-port standalone nch_hvt pex.sp + Spectre TT DC,4 extracted ports (D/G/S/_vss_) and post-layout Ion matches TT anchor (rel=2e-2)
+pex/pch_hvt.standalone,xRC 4-port standalone pch_hvt pex.sp + Spectre TT DC,4 extracted ports (D/G/S/_vdd_) and post-layout Ion matches TT anchor (rel=2e-2)

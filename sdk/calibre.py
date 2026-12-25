@@ -36,6 +36,20 @@ def header(spec, top, extraction, *, embed=False):
             rows.append(f"LAYER MAP {g} TEXTTYPE {d} {k}")
             rows.append(f"LAYER MAP {g} TEXTTYPE 1 {k}")
             rows.append(f"LAYER MAP {g} TEXTTYPE 2 {k}")
+    if extraction:
+        layers = set(spec["layers"])
+        for layer, name in (("PO", "g_PO_text"), ("NW", "g_NW_text")):
+            if layer in layers:
+                g, d = tech["display"][layer][:2]
+                k = next(free)
+                for tt in dict.fromkeys((d, 1, 2)):
+                    rows.append(f"LAYER MAP {g} TEXTTYPE {tt} {k}")
+                rows.append(f"LAYER {name} {k}")
+        bt = bulk_text(spec)
+        k_sub = next(free)
+        for tt in (0, 1, 2):
+            rows.append(f"LAYER MAP {bt} TEXTTYPE {tt} {k_sub}")
+        rows.append(f"LAYER g_SUB_text {k_sub}")
     return rows
 
 
@@ -170,17 +184,24 @@ def bulk_text(spec):
 
 def devices(spec):
     tech = spec["technology"]
+    layers = set(spec["layers"])
     m = geom.metrics(spec)
     routes = list(tech["routes"])
-    metals = " ".join("g_" + k for k in routes)
+    text_layers = ["g_" + k for k in routes]
+    if "PO" in layers:
+        text_layers.append("g_PO_text")
+    if "NW" in layers:
+        text_layers.append("g_NW_text")
+    text_layers.append("g_SUB_text")
+    text_spec = " ".join(text_layers)
     rows = [
-        'LVS POWER NAME "vdd"',
-        'LVS GROUND NAME "vss"',
+        'LVS POWER NAME "vdd" "_vdd_"',
+        'LVS GROUND NAME "vss" "_vss_"',
         "LVS RECOGNIZE GATES NONE",
         "LVS REDUCE PARALLEL MOS YES",
         "LVS REDUCE SERIES MOS NO",
-        f"TEXT LAYER {metals}",
-        f"PORT LAYER TEXT {metals}",
+        f"TEXT LAYER {text_spec}",
+        f"PORT LAYER TEXT {text_spec}",
         "die = EXTENT",
         "psub = die NOT g_NW",
         "gate = g_OD AND g_PO",
@@ -229,6 +250,14 @@ def devices(spec):
                 "CONNECT g_NW",
             ]
         )
+    rows.append(
+        f"// Attach gate poly (PO), N-well (NW), and P-substrate (GDS {bulk_text(spec)}) port text."
+    )
+    if "PO" in layers:
+        rows.append("ATTACH g_PO_text terminal_po")
+    if "NW" in layers:
+        rows.append("ATTACH g_NW_text g_NW")
+    rows.append("ATTACH g_SUB_text psub")
     vt_markers = [d["marker"] for d in spec["mos"].values() if d["marker"]]
     base = "gate"
     for mk in vt_markers:

@@ -117,7 +117,14 @@ class EpdkTests(unittest.TestCase):
                     self.assertNotIn(" AND ", deck)
                     self.assertNotIn(" OR ", deck)
                     self.assertNotIn("SIZE ", deck)
-                for ct_split in ("ct_nsd =", "ct_psd =", "ct_po ="):
+                for ct_split in (
+                    "ct_nsd =",
+                    "ct_psd =",
+                    "ct_po =",
+                    "attach ( g_PO_text terminal_po )",
+                    "attach ( g_NW_text g_NW )",
+                    "attach ( g_SUB_text psub )",
+                ):
                     self.assertIn(ct_split, lvs_txt)
                 for rce_rel in (
                     f"RCE/{name}.etf",

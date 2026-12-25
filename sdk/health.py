@@ -357,6 +357,8 @@ def runtime(spec, devices, report, lib=None):
             "rule boundary probes (below, equal, above)",
         )
     cal = report.get("calibre", {})
+    mos_names = [f"{pol}ch" + ("" if vt == "svt" else f"_{vt}") for vt in spec["mos"] for pol in ("n", "p")]
+    standalone_mos = cal.get("standalone_mos", {})
     observed(
         "@pdk",
         "calibre.drc",
@@ -374,8 +376,13 @@ def runtime(spec, devices, report, lib=None):
             cal.get("tap_rejected") is True
             if "NP" in spec["layers"] and "PP" in spec["layers"]
             else True
+        )
+        and all(
+            standalone_mos.get(d, {}).get("lvs_ok") is True
+            and standalone_mos.get(d, {}).get("ports") == [4, 4]
+            for d in mos_names
         ),
-        "Calibre physical-bulk LVS, parallel multi-finger merge, and parameter/missing-tap controls",
+        "Calibre physical-bulk LVS, standalone 4-port MOS PCells, parallel multi-finger merge, and parameter/missing-tap controls",
     )
     observed(
         "@pdk",
@@ -384,8 +391,13 @@ def runtime(spec, devices, report, lib=None):
             cal.get(case, {}).get(k, 0) > 0
             for case in ("pex", "pex_via")
             for k in ("cap_ff", "res_ohm")
+        )
+        and all(
+            standalone_mos.get(d, {}).get("pex_ok") is True
+            and standalone_mos.get(d, {}).get("spectre_ok") is True
+            for d in mos_names
         ),
-        "Calibre 3-stage xRC and RC delta verification",
+        "Calibre 3-stage xRC, RC delta, and standalone 4-port MOS post-layout Spectre verification",
     )
     graph = report.get("connectivity", {})
     mirror = report.get("mirror", {})

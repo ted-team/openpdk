@@ -360,12 +360,17 @@ def main():
         spec = load(folder)
         if args.verify:
             check(
-                args.kind == "all" and args.top == "TOP",
+                args.kind == "all" and args.top == "TOP" and not args.verify_mos,
                 "--verify uses the full fixture set and its own top names",
             )
             check(
                 json.loads((args.verify / "manifest.json").read_text()) == spec,
                 "run and PDK definition differ",
+            )
+        if args.verify_mos:
+            check(
+                args.kind == "all" and args.top == "TOP",
+                "--verify-mos uses the standalone MOS fixture set and its own top names",
             )
         if args.out:
             dest = args.out.resolve()
@@ -381,6 +386,13 @@ def main():
                 spec, pdk.name, args.verify, dest / "verification"
             )
             print(json.dumps(result, ensure_ascii=False))
+        elif args.verify_mos:
+            from . import calibre_check
+
+            result = calibre_check.verify_standalone_mos(
+                spec, pdk.name, dest / "standalone_mos", oa_dir=pdk / "oa"
+            )
+            print(json.dumps(result, indent=2, ensure_ascii=False))
         return
     if args.action == "deliver":
         return example.deliver(pdk, args.oa)

@@ -1010,7 +1010,7 @@ Minimum `M4` enclosure on all four sides of `V3` cuts, guaranteeing a single-via
 ### nch
 
 <!-- pdk:lvs/nch -->
-Recognized by `OD × PO` with `NP` outside `NW` and no Vt marker. Bulk connects physically via `PTAP` (`SCONNECT` to `psub`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices.
+Recognized by `OD × PO` with `NP` outside `NW` and no Vt marker. Bulk connects physically via `PTAP` (`SCONNECT` to `psub`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices. Terminal layers: `D`/`S` on `M1` (`10:0/1/2`), `G` on `PO` (`2:0/1/2` via `ATTACH g_PO_text terminal_po`); standalone 4-terminal devices accept `_vss_` on substrate text GDS `250:0/1/2` (`ATTACH g_SUB_text psub`) or an external `M1_SUB` tap on `M1`.
 <!-- /pdk -->
 
 OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, physical body taps (M1_NW/M1_SUB), and parallel multi-finger reduction.
@@ -1018,7 +1018,7 @@ OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, phy
 ### pch
 
 <!-- pdk:lvs/pch -->
-Recognized by `OD × PO` with `PP` inside `NW` and no Vt marker. Bulk connects physically via `NTAP` (`SCONNECT` to `NW`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices.
+Recognized by `OD × PO` with `PP` inside `NW` and no Vt marker. Bulk connects physically via `NTAP` (`SCONNECT` to `NW`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices. Terminal layers: `D`/`S` on `M1` (`10:0/1/2`), `G` on `PO` (`2:0/1/2` via `ATTACH g_PO_text terminal_po`); standalone 4-terminal devices accept `_vdd_` on `NW` (`5:0/1/2` via `ATTACH g_NW_text g_NW`) or an external `M1_NW` tap on `M1`.
 <!-- /pdk -->
 
 OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, physical body taps (M1_NW/M1_SUB), and parallel multi-finger reduction.
@@ -1026,7 +1026,7 @@ OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, phy
 ### rpoly
 
 <!-- pdk:lvs/rpoly -->
-Body recognized by `PO AND RES` with `PO NOT RES` terminals; `W` and `L` are extracted from body area and contact perimeter, requiring strict `RES`-to-`CT` separation.
+Body recognized by `PO AND RES` with `PO NOT RES` terminals; `W` and `L` are extracted from body area and contact perimeter, requiring strict `RES`-to-`CT` separation. PCell `A`/`B` terminal pins sit on `M1` (`10:0/1/2`).
 <!-- /pdk -->
 
 PO width, RES marker with CT clearance, multi-contact end arrays, separated M1 terminals, comparing W and L.
@@ -1034,7 +1034,7 @@ PO width, RES marker with CT clearance, multi-contact end arrays, separated M1 t
 ### nch_lvt
 
 <!-- pdk:lvs/nch_lvt -->
-Recognized by `OD × PO` with `NP` outside `NW` and an `LVT` marker over active. Bulk connects physically via `PTAP` (`SCONNECT` to `psub`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices.
+Recognized by `OD × PO` with `NP` outside `NW` and an `LVT` marker over active. Bulk connects physically via `PTAP` (`SCONNECT` to `psub`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices. Terminal layers: `D`/`S` on `M1` (`10:0/1/2`), `G` on `PO` (`2:0/1/2` via `ATTACH g_PO_text terminal_po`); standalone 4-terminal devices accept `_vss_` on substrate text GDS `250:0/1/2` (`ATTACH g_SUB_text psub`) or an external `M1_SUB` tap on `M1`.
 <!-- /pdk -->
 
 OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, physical body taps (M1_NW/M1_SUB), and parallel multi-finger reduction.
@@ -1042,7 +1042,7 @@ OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, phy
 ### pch_lvt
 
 <!-- pdk:lvs/pch_lvt -->
-Recognized by `OD × PO` with `PP` inside `NW` and an `LVT` marker over active. Bulk connects physically via `NTAP` (`SCONNECT` to `NW`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices.
+Recognized by `OD × PO` with `PP` inside `NW` and an `LVT` marker over active. Bulk connects physically via `NTAP` (`SCONNECT` to `NW`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices. Terminal layers: `D`/`S` on `M1` (`10:0/1/2`), `G` on `PO` (`2:0/1/2` via `ATTACH g_PO_text terminal_po`); standalone 4-terminal devices accept `_vdd_` on `NW` (`5:0/1/2` via `ATTACH g_NW_text g_NW`) or an external `M1_NW` tap on `M1`.
 <!-- /pdk -->
 
 OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, physical body taps (M1_NW/M1_SUB), and parallel multi-finger reduction.
@@ -1050,7 +1050,7 @@ OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, phy
 ### nch_hvt
 
 <!-- pdk:lvs/nch_hvt -->
-Recognized by `OD × PO` with `NP` outside `NW` and an `HVT` marker over active. Bulk connects physically via `PTAP` (`SCONNECT` to `psub`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices.
+Recognized by `OD × PO` with `NP` outside `NW` and an `HVT` marker over active. Bulk connects physically via `PTAP` (`SCONNECT` to `psub`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices. Terminal layers: `D`/`S` on `M1` (`10:0/1/2`), `G` on `PO` (`2:0/1/2` via `ATTACH g_PO_text terminal_po`); standalone 4-terminal devices accept `_vss_` on substrate text GDS `250:0/1/2` (`ATTACH g_SUB_text psub`) or an external `M1_SUB` tap on `M1`.
 <!-- /pdk -->
 
 OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, physical body taps (M1_NW/M1_SUB), and parallel multi-finger reduction.
@@ -1058,7 +1058,7 @@ OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, phy
 ### pch_hvt
 
 <!-- pdk:lvs/pch_hvt -->
-Recognized by `OD × PO` with `PP` inside `NW` and an `HVT` marker over active. Bulk connects physically via `NTAP` (`SCONNECT` to `NW`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices.
+Recognized by `OD × PO` with `PP` inside `NW` and an `HVT` marker over active. Bulk connects physically via `NTAP` (`SCONNECT` to `NW`) with no virtual supply connections; `LVS REDUCE PARALLEL MOS YES` merges multi-finger devices. Terminal layers: `D`/`S` on `M1` (`10:0/1/2`), `G` on `PO` (`2:0/1/2` via `ATTACH g_PO_text terminal_po`); standalone 4-terminal devices accept `_vdd_` on `NW` (`5:0/1/2` via `ATTACH g_NW_text g_NW`) or an external `M1_NW` tap on `M1`.
 <!-- /pdk -->
 
 OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, physical body taps (M1_NW/M1_SUB), and parallel multi-finger reduction.
@@ -1066,7 +1066,7 @@ OD x PO with NP/PP implants and NW polarity, Vt markers, CT/M1 connectivity, phy
 ### mom
 
 <!-- pdk:lvs/mom -->
-Extracts interdigitated metal fingers inside `MOM` to compute `NFINGER`, `L_UM`, and stack count `NLAYER`, using auxiliary probe layers so any single-layer or contiguous multi-layer metal subset matches CDL.
+Extracts interdigitated metal fingers inside `MOM` to compute `NFINGER`, `L_UM`, and stack count `NLAYER`, using auxiliary probe layers so any single-layer or contiguous multi-layer metal subset matches CDL. PCell `A`/`B` terminal pins sit on bottom bus metal `M<botLayer>` (default `botLayer=2` → `M2`, `12:0/1/2`).
 <!-- /pdk -->
 
 Single/multi-layer M1-M4 dual buses and interdigitated fingers, bus via arrays across stacked layers, MOM marker coverage, comparing finger length l, total fingers m, and stack count nlayer.
@@ -1125,7 +1125,7 @@ Check local acceptance status with `python3 -m sdk audit mock65 --missing`.
 
 ## 10. Quality Assurance (QA) and Measured Results
 
-This PDK bundles **556** automatically derived QA acceptance cases across **8 engineering verification domains**. View the offline plan via `python3 pdks/mock65/qa/run.py --list`, or run full hardware acceptance via `tools/accept-pdk.sh mock65`. Current status: static contract and manual audit passed (run `python3 pdks/mock65/qa/run.py` or `python3 -m sdk qa mock65 --missing` to verify live hardware results).
+This PDK bundles **568** automatically derived QA acceptance cases across **8 engineering verification domains**. View the offline plan via `python3 pdks/mock65/qa/run.py --list`, or run full hardware acceptance via `tools/accept-pdk.sh mock65`. Current status: static contract and manual audit passed (run `python3 pdks/mock65/qa/run.py` or `python3 -m sdk qa mock65 --missing` to verify live hardware results).
 
 ![End-to-end QA verification architecture and per-domain case coverage overview](manual/qa/overview.svg)
 
@@ -1136,8 +1136,8 @@ This PDK bundles **556** automatically derived QA acceptance cases across **8 en
 | **OA Reopen, PCells, and CDF/Symbols** | Reopens `INCLUDE oa/cds.lib` from an isolated workspace and verifies `libInit.il` auto-loading all 27 display packets, manufacturing grid (0.005 µm) and 4-layer routing constraints, 7 standard contact/tap/metal vias, all 4 views (`symbol`/`spectre`/`auCdl`/`auLvs`) and pin orders per device, CDF defaults and interactive callbacks (`opdkMosCB`/`opdkResCB`/`opdkMomCB`), plus 3-stage edit/restore across 32 axial PCell instances. | `technology`, `display`, `pcell`, `cdf`, `symbol`, `delivery` | 152 | **Static PASS · Pending Local Gate** — 27 packets · 7 std vias · 32 axial PCell edit/restore |
 | **Device Models and Corner Anchors** | Covers 27 °C Spectre sweep characterization (CSV/SVG) and standalone anchor regression across TT/FF/SS/SF/FS: checks transfer/output/gm/gds curves and `Ion` saturation anchors for 6 MOS variants; plus poly resistor sheet-resistance scaling and parallel multiplier and single/multi-layer MOM linear capacitance formula. | `model` | 88 | **Static PASS · Pending Local Gate** — 27 °C TT/FF/SS/SF/FS sweeps + standalone Spectre anchors (rel ≤ 1e-5) |
 | **Calibre DRC Probes and Stream Round-Trip** | Runs `below` / `equal` / `above` 3-point boundary probes across all 44 DRC rules (covering two-sided `exact_width`, `disjoint` overlap/abut/separate, and extension/blind-spot guards) plus 0-violation full-device/via `stream_check` layout; verifies 17-layer GDS round-trip via `strmout`/`strmin`/KLayout. | `drc`, `stream` | 193 | **Static PASS · Pending Local Gate** — 44 rules × 4 boundary phases + 17-layer GDS round-trip |
-| **Physical-Bulk Calibre LVS and Netlists** | Reads native port labels (`datatype 2`) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement and `VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all 11 circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM); verifies wrong dimensions, deleted `PTAP` contacts, and short/open/bulk faults are rejected. | `lvs`, `netlist` | 29 | **Static PASS · Pending Local Gate** — 11 circuits LVS CORRECT (no virtual conn) + param/no-tap/connectivity controls |
-| **Calibre xRC Extraction and Pre/Post Sim** | Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters, verifying total extracted capacitance within 1% of merged GDS metal area, resistive DC paths for every MOSFET bulk, and strict RC increase when adding a `V1`/`M2` spur; runs all-corner fixture and cross-library `mirror12` pre/post simulations. | `pex`, `design` | 64 | **Static PASS · Pending Local Gate** — Zero-Vtie physical-bulk xRC (area C ≤ 1%) + TT/FF/SS/SF/FS mirror12 pre/post |
+| **Physical-Bulk Calibre LVS and Netlists** | Reads native port labels (`PO`/`M1`–`M4` pin/label plus `NW`/`250` bulk text) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement, `VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all 11 circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM), and 4/4-port standalone OA MOS PCell LVS across all 6 MOS variants; verifies wrong dimensions, deleted `PTAP` contacts, and short/open/bulk faults are rejected. | `lvs`, `netlist` | 35 | **Static PASS · Pending Local Gate** — 11 circuits + 6 standalone MOS LVS CORRECT + param/no-tap/connectivity controls |
+| **Calibre xRC Extraction and Pre/Post Sim** | Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters and all standalone 4-port OA MOS PCells, verifying total extracted capacitance within 1% of merged GDS metal area, resistive DC paths for every MOSFET bulk, strict RC increase when adding a `V1`/`M2` spur, and standalone MOS post-layout Spectre `Ion` agreement; runs all-corner fixture and cross-library `mirror12` pre/post simulations. | `pex`, `design` | 70 | **Static PASS · Pending Local Gate** — Zero-Vtie xRC (inv + 6 standalone MOS) + TT/FF/SS/SF/FS mirror12 pre/post |
 | **TED TPDK Digest Audit and Runtime Verify** | Recomputes the canonical SHA-256 tree digest across all `ted/` configs, rules, guardrings, layers, cells, models, and Calibre outputs against `ted/tpdk.json`; when a local TED runtime is present, mounts the TPDK and runs GDS export, host KLayout audit, Calibre DRC/LVS, OA PCell, and Spectre verification. | `ted` | 1 | **Static PASS · Pending Local Gate** — Offline SHA-256 tree digest + OA-TED parity audit |
 | **Empyrean ePDK (Aether / ALPS / Argus / RCE)** | Audits `epdk/epdk.json` SHA-256 digests and OA parity, then verifies the full Empyrean toolchain: Aether (`tech.db`, 7 std vias, `NTAP_RING`/`PTAP_RING`, Tcl callbacks, standalone `.pcpcell_<lib>.zip` + `gdsOut`, `emy2netlist` Spectre/HSPICE/CDL), ALPS (5-corner HSPICE/Spectre quantitative anchors + Ring5), Argus (44-rule 3-point DRC + 7 integrity controls + physical-bulk LVS + negative controls), and RCExplorer (2.5D DSPF parasitic extraction + `V1`/`M2` spur RC delta + 3-corner ALPS pre/post delay). | `epdk` | 11 | **Static PASS · Pending Local Gate** — Aether + ALPS + Argus + RCExplorer (RCE) 2.5D DSPF & post-layout QA |
 | **End-to-End Circuits (OTA5 & Ring5)** | Verifies `ota5` (shared-diffusion ABBA mirror, 2D common-centroid diff pair, compact guardrings, side M3 power rails) and `ring5` (shared-diffusion 5-stage inverter array with top/bottom NTAP/PTAP tap rails) with dual-backend layout (TED primary / OA fallback), full Calibre DRC, physical-bulk LVS, `Vtie`-free xRC, TT/FF/SS pre/post simulation, and fault controls. | `e2e/ota5t`, `e2e/ring5` | 18 | **Static PASS · Pending Local Gate** — OTA5 (1 pF pre/post + 5 controls) + Ring5 (5/20 fF 3-corner check) |
@@ -1162,15 +1162,15 @@ Runs `below` / `equal` / `above` 3-point boundary probes across all 44 DRC rules
 
 ![Calibre DRC 3-point boundary probes, four foundry blind-spot controls, and operator coverage](manual/qa/drc.svg)
 
-#### Physical-Bulk Calibre LVS and Netlists (29 cases · Static PASS · Pending Local Gate)
+#### Physical-Bulk Calibre LVS and Netlists (35 cases · Static PASS · Pending Local Gate)
 
-Reads native port labels (`datatype 2`) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement and `VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all 11 circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM); verifies wrong dimensions, deleted `PTAP` contacts, and short/open/bulk faults are rejected.
+Reads native port labels (`PO`/`M1`–`M4` pin/label plus `NW`/`250` bulk text) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement, `VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all 11 circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM), and 4/4-port standalone OA MOS PCell LVS across all 6 MOS variants; verifies wrong dimensions, deleted `PTAP` contacts, and short/open/bulk faults are rejected.
 
 ![VIRTUAL CONNECT-free physical-substrate Calibre LVS topology and negative/isolation controls](manual/qa/lvs.svg)
 
-#### Calibre xRC Extraction and Pre/Post Sim (64 cases · Static PASS · Pending Local Gate)
+#### Calibre xRC Extraction and Pre/Post Sim (70 cases · Static PASS · Pending Local Gate)
 
-Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters, verifying total extracted capacitance within 1% of merged GDS metal area, resistive DC paths for every MOSFET bulk, and strict RC increase when adding a `V1`/`M2` spur; runs all-corner fixture and cross-library `mirror12` pre/post simulations.
+Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters and all standalone 4-port OA MOS PCells, verifying total extracted capacitance within 1% of merged GDS metal area, resistive DC paths for every MOSFET bulk, strict RC increase when adding a `V1`/`M2` spur, and standalone MOS post-layout Spectre `Ion` agreement; runs all-corner fixture and cross-library `mirror12` pre/post simulations.
 
 ![Vtie-free physical-bulk Calibre xRC parasitic deltas and mirror12 three-fault detection](manual/qa/pex.svg)
 

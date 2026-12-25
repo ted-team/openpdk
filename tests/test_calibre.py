@@ -53,6 +53,17 @@ class CalibreTests(unittest.TestCase):
             self.assertIn("CONNECT g_M3 g_M4 BY g_V3", text)
             self.assertIn("SCONNECT ntap g_NW", text)
             self.assertIn("SCONNECT ptap psub", text)
+            self.assertIn("ATTACH g_PO_text terminal_po", text)
+            self.assertIn("ATTACH g_NW_text g_NW", text)
+            self.assertIn("ATTACH g_SUB_text psub", text)
+            self.assertIn('LVS POWER NAME "vdd" "_vdd_"', text)
+            self.assertIn('LVS GROUND NAME "vss" "_vss_"', text)
+            self.assertIn("TEXT LAYER g_M1 g_M2 g_M3 g_M4 g_PO_text g_NW_text g_SUB_text", text)
+            self.assertIn("PORT LAYER TEXT g_M1 g_M2 g_M3 g_M4 g_PO_text g_NW_text g_SUB_text", text)
+            self.assertIn("LAYER MAP 2 TEXTTYPE 1", text)
+            self.assertIn("LAYER MAP 2 TEXTTYPE 2", text)
+            self.assertIn("LAYER MAP 5 TEXTTYPE 0", text)
+            self.assertIn(f"LAYER MAP {calibre.bulk_text(self.spec)} TEXTTYPE 0", text)
             self.assertIn("LVS REDUCE PARALLEL MOS YES", text)
             self.assertNotIn("\nVIRTUAL CONNECT", text)
             self.assertIn("TRACE PROPERTY mom NFINGER", text)
@@ -291,3 +302,26 @@ class CalibreTests(unittest.TestCase):
         # Fail-closed on unsupported suffix
         with self.assertRaises(ValueError):
             calibre_check.parse_caps_ff("c1 n1 VSS 1.2q\n", r"c\d+")
+
+    def test_standalone_mos_port_attachment_in_oa_and_ted_decks(self):
+        for p in sorted((ROOT / "pdks").glob("*/pdk.json")):
+            lib = p.parent.name
+            s = spec.load(p.parent / "requests")
+            bt = calibre.bulk_text(s)
+            for rel in (
+                p.parent / f"oa/Calibre/lvs/{lib}.lvs",
+                p.parent / f"oa/Calibre/rcx/{lib}.pex",
+                p.parent / f"ted/calibre/{lib}.lvs",
+                p.parent / f"ted/calibre/{lib}.pex",
+            ):
+                text = rel.read_text(encoding="utf-8")
+                self.assertIn("LAYER MAP 2 TEXTTYPE 1", text, rel)
+                self.assertIn("LAYER MAP 2 TEXTTYPE 2", text, rel)
+                self.assertIn("LAYER MAP 5 TEXTTYPE 0", text, rel)
+                self.assertIn(f"LAYER MAP {bt} TEXTTYPE 0", text, rel)
+                self.assertIn("ATTACH g_PO_text terminal_po", text, rel)
+                self.assertIn("ATTACH g_NW_text g_NW", text, rel)
+                self.assertIn("ATTACH g_SUB_text psub", text, rel)
+                self.assertIn('LVS POWER NAME "vdd" "_vdd_"', text, rel)
+                self.assertIn('LVS GROUND NAME "vss" "_vss_"', text, rel)
+                self.assertNotIn("\nVIRTUAL CONNECT", text, rel)

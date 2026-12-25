@@ -935,21 +935,23 @@ def qa_summary(pdk, spec, *, live=False):
             "Physical-Bulk Calibre LVS and Netlists",
             ["lvs", "netlist"],
             (
-                f"Reads native port labels (`datatype 2`) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement and "
-                f"`VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all {n_circuits} circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM); "
+                f"Reads native port labels (`PO`/`M1`–`M4` pin/label plus `NW`/`250` bulk text) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement, "
+                f"`VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all {n_circuits} circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM), "
+                f"and 4/4-port standalone OA MOS PCell LVS across all {n_mos} MOS variants; "
                 "verifies wrong dimensions, deleted `PTAP` contacts, and short/open/bulk faults are rejected."
             ),
-            f"{n_circuits} circuits LVS CORRECT (no virtual conn) + param/no-tap/connectivity controls",
+            f"{n_circuits} circuits + {n_mos} standalone MOS LVS CORRECT + param/no-tap/connectivity controls",
         ),
         (
             "pex_design",
             "Calibre xRC Extraction and Pre/Post Sim",
             ["pex", "design"],
             (
-                "Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters, verifying total extracted capacitance within 1% of merged GDS metal area, "
-                "resistive DC paths for every MOSFET bulk, and strict RC increase when adding a `V1`/`M2` spur; runs all-corner fixture and cross-library `mirror12` pre/post simulations."
+                "Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters and all standalone 4-port OA MOS PCells, verifying total extracted capacitance within 1% of merged GDS metal area, "
+                "resistive DC paths for every MOSFET bulk, strict RC increase when adding a `V1`/`M2` spur, and standalone MOS post-layout Spectre `Ion` agreement; "
+                "runs all-corner fixture and cross-library `mirror12` pre/post simulations."
             ),
-            f"Zero-Vtie physical-bulk xRC (area C ≤ 1%) + {corners_txt} mirror12 pre/post",
+            f"Zero-Vtie xRC (inv + {n_mos} standalone MOS) + {corners_txt} mirror12 pre/post",
         ),
         (
             "ted",

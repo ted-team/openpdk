@@ -14,6 +14,12 @@ lvs/inv_svt.bad,alter W or NFINGER,property mismatch
 lvs/test_rpoly_2.bad,alter W or NFINGER,property mismatch
 lvs/test_mom_l2_m4.bad,alter W or NFINGER,property mismatch
 lvs/inv_svt.notap,delete PTAP OD,missing body tap
+lvs/nch.standalone,"standalone OA PCell + mapfile GDS (M1 S/D, PO G, 250:0 _vss_) + 4-pin CDL","CORRECT, 4/4 ports (D/G/S/_vss_), 0 unattached labels"
+lvs/pch.standalone,"standalone OA PCell + mapfile GDS (M1 S/D, PO G, NW 5:0 _vdd_) + 4-pin CDL","CORRECT, 4/4 ports (D/G/S/_vdd_), 0 unattached labels"
+lvs/nch_lvt.standalone,"standalone OA PCell + mapfile GDS (M1 S/D, PO G, 250:0 _vss_) + 4-pin CDL","CORRECT, 4/4 ports (D/G/S/_vss_), 0 unattached labels"
+lvs/pch_lvt.standalone,"standalone OA PCell + mapfile GDS (M1 S/D, PO G, NW 5:0 _vdd_) + 4-pin CDL","CORRECT, 4/4 ports (D/G/S/_vdd_), 0 unattached labels"
+lvs/nch_hvt.standalone,"standalone OA PCell + mapfile GDS (M1 S/D, PO G, 250:0 _vss_) + 4-pin CDL","CORRECT, 4/4 ports (D/G/S/_vss_), 0 unattached labels"
+lvs/pch_hvt.standalone,"standalone OA PCell + mapfile GDS (M1 S/D, PO G, NW 5:0 _vdd_) + 4-pin CDL","CORRECT, 4/4 ports (D/G/S/_vdd_), 0 unattached labels"
 lvs/mirror.short,SDK connectivity,reject
 lvs/mirror.body_error,SDK connectivity,reject
 lvs/mirror.gate_open,SDK connectivity,reject

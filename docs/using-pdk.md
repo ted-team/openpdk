@@ -10,13 +10,13 @@ Under `pdks/`, this repository ships 7 synthetic planar CMOS PDKs based on BSIM4
 
 | PDK | Supply | Min Gate Length (`PO.W`) | Ring L | Mfg Grid | Layers / Devices / Corners / DRC | Bundled QA | Delivery & License | Entry Docs |
 | --- | ---: | ---: | ---: | ---: | --- | ---: | --- | --- |
-| `mini` | 1.2 V | 0.18 µm | 0.20 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 546 cases | `oa/` + `ted/`, MIT, source ZIP supported | [Guide](../pdks/mini/README.md) · [MD](../pdks/mini/PDK.md) · [PDF](../pdks/mini/PDK.pdf) |
-| `mock180` | 1.8 V | 0.18 µm | 0.20 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock180/README.md) · [MD](../pdks/mock180/PDK.md) · [PDF](../pdks/mock180/PDK.pdf) |
-| `mock130` | 1.2 V | 0.13 µm | 0.13 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock130/README.md) · [MD](../pdks/mock130/PDK.md) · [PDF](../pdks/mock130/PDK.pdf) |
-| `mock90` | 1.2 V | 0.09 µm | 0.10 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock90/README.md) · [MD](../pdks/mock90/PDK.md) · [PDF](../pdks/mock90/PDK.pdf) |
-| `mock65` | 1.2 V | 0.06 µm | 0.06 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock65/README.md) · [MD](../pdks/mock65/PDK.md) · [PDF](../pdks/mock65/PDK.pdf) |
-| `mock40` | 1.1 V | 0.04 µm | 0.04 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock40/README.md) · [MD](../pdks/mock40/PDK.md) · [PDF](../pdks/mock40/PDK.pdf) |
-| `mock28` | 0.9 V | 0.028 µm | 0.03 µm | 0.001 µm | 17 / 8 / 5 (+MC) / 44 | 545 cases | `oa/` + `ted/`, MIT | [Notes](../pdks/mock28/README.md) · [MD](../pdks/mock28/PDK.md) · [PDF](../pdks/mock28/PDK.pdf) |
+| `mini` | 1.2 V | 0.18 µm | 0.20 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 569 cases | `oa/` + `ted/` + `epdk/`, MIT, source ZIP supported | [Guide](../pdks/mini/README.md) · [MD](../pdks/mini/PDK.md) · [PDF](../pdks/mini/PDK.pdf) |
+| `mock180` | 1.8 V | 0.18 µm | 0.20 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 568 cases | `oa/` + `ted/` + `epdk/`, MIT | [Notes](../pdks/mock180/README.md) · [MD](../pdks/mock180/PDK.md) · [PDF](../pdks/mock180/PDK.pdf) |
+| `mock130` | 1.2 V | 0.13 µm | 0.13 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 568 cases | `oa/` + `ted/` + `epdk/`, MIT | [Notes](../pdks/mock130/README.md) · [MD](../pdks/mock130/PDK.md) · [PDF](../pdks/mock130/PDK.pdf) |
+| `mock90` | 1.2 V | 0.09 µm | 0.10 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 568 cases | `oa/` + `ted/` + `epdk/`, MIT | [Notes](../pdks/mock90/README.md) · [MD](../pdks/mock90/PDK.md) · [PDF](../pdks/mock90/PDK.pdf) |
+| `mock65` | 1.2 V | 0.06 µm | 0.06 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 568 cases | `oa/` + `ted/` + `epdk/`, MIT | [Notes](../pdks/mock65/README.md) · [MD](../pdks/mock65/PDK.md) · [PDF](../pdks/mock65/PDK.pdf) |
+| `mock40` | 1.1 V | 0.04 µm | 0.04 µm | 0.005 µm | 17 / 8 / 5 (+MC) / 44 | 568 cases | `oa/` + `ted/` + `epdk/`, MIT | [Notes](../pdks/mock40/README.md) · [MD](../pdks/mock40/PDK.md) · [PDF](../pdks/mock40/PDK.pdf) |
+| `mock28` | 0.9 V | 0.028 µm | 0.03 µm | 0.001 µm | 17 / 8 / 5 (+MC) / 44 | 568 cases | `oa/` + `ted/` + `epdk/`, MIT | [Notes](../pdks/mock28/README.md) · [MD](../pdks/mock28/PDK.md) · [PDF](../pdks/mock28/PDK.pdf) |
 
 > [!NOTE]
 > See [Planar CMOS Benchmarks](planar-benchmarks.md) and [mock180 Performance Benchmarks](../pdks/mock180/README.md#performance-benchmarks) for circuit-level comparisons on `mock*` nodes. `mini` has 1 additional QA item (`delivery/source`) covering MIT source ZIP packaging, installation, and standalone rebuild.
@@ -121,7 +121,20 @@ All 7 bundled nodes provide the following 8 devices, each with `layout`, `symbol
 Key usage notes:
 - **Unified parameters and CDF callbacks (Layout XL ready)**: Both schematic CDF and layout PCells use unit-suffixed strings (e.g., `"1u"`, `"0.2u"`; PCells remain compatible with µm floats). Editing `w`/`wf`/`l`/`nf`/`m` or `botLayer`/`topLayer` invokes `skill/callbacks.il` for grid snapping, minimum clamping, and width/finger/layer coupling.
 - **Automatic multi-contact arrays**: MOS PCells place the maximum centered S/D contact array permitted by finger width `wf = w / nf` and `CT.W`/`CT.S`/`OD.ENC.CT`; `rpoly` arrays end contacts across width `w`.
-- **Physical substrate and well contacts**: NMOS layouts have no fake `M1/pin` bulk terminal, while PMOS layouts include `NW`. Place `M1_SUB`/`M1_NW` standard vias or `PTAP_RING`/`NTAP_RING` guardrings at the top level for physical bulk connections.
+- **PCell terminal layers and `oa/mapfile` port-label mapping**: Existing `oa/mapfile` layer definitions (`PO pin 2 1`, `PO label 2 2`, `M1`–`M4` `pin`/`label` on datatypes `1`/`2`, `NW drawing 5 0`) remain unchanged; downstream layout tools and test wrappers must place port labels on each PCell's actual physical terminal layer:
+
+| PCell | Terminal | Physical Pin Layer (`drawing`) | Accepted GDS Port/Label Text Layers (`TEXTTYPE 0/1/2`) | Calibre LVS/xRC Attachment & Notes |
+| --- | --- | --- | --- | --- |
+| `nch` / `nch_lvt` / `nch_hvt` | `D`, `S` | `M1` (`10:0`) | `M1` (`10:0`, `10:1` `pin`, `10:2` `label`) | Directly on `g_M1` (S/D straps over `CT`) |
+| `nch` / `nch_lvt` / `nch_hvt` | `G` | `PO` (`2:0`) | `PO` (`2:0`, `2:1` `pin`, `2:2` `label`) | `ATTACH g_PO_text terminal_po` (single-device gate pin directly on poly; circuits may also bring `G` to `M1` via `M1_PO`) |
+| `nch` / `nch_lvt` / `nch_hvt` | `B` (`_vss_` / `vss`) | `psub` (no built-in `PTAP`) | **Option 1 (deck bulk text)**: GDS `250:0/1/2` on `psub`<br>**Option 2 (physical tap)**: external `M1_SUB` (`PTAP`) + `M1` (`10:0/1/2`) | Option 1: `ATTACH g_SUB_text psub` (for standalone single-device PCell LVS/xRC); Option 2: `SCONNECT ptap psub` (required for multi-transistor circuits & pure OA `strmout`) |
+| `pch` / `pch_lvt` / `pch_hvt` | `D`, `S` | `M1` (`10:0`) | `M1` (`10:0`, `10:1` `pin`, `10:2` `label`) | Directly on `g_M1` (S/D straps over `CT`) |
+| `pch` / `pch_lvt` / `pch_hvt` | `G` | `PO` (`2:0`) | `PO` (`2:0`, `2:1` `pin`, `2:2` `label`) | `ATTACH g_PO_text terminal_po` |
+| `pch` / `pch_lvt` / `pch_hvt` | `B` (`_vdd_` / `vdd`) | `NW` (`5:0`, built-in `B` pin) | **Option 1 (deck bulk text)**: `NW` (`5:0/1/2`) inside `NW`<br>**Option 2 (physical tap)**: external `M1_NW` (`NTAP`) + `M1` (`10:0/1/2`) | Option 1: `ATTACH g_NW_text g_NW` (`NW drawing 5 0` streams directly via `oa/mapfile`); Option 2: `SCONNECT ntap g_NW` (required for multi-transistor circuits) |
+| `rpoly` | `A`, `B` | `M1` (`10:0`) | `M1` (`10:0`, `10:1` `pin`, `10:2` `label`) | End contact M1 bars; `PO` end-heads also connect via `CT` |
+| `mom` | `A`, `B` | `M<botLayer>` (default `botLayer=2` → `M2` `12:0`) | `M<botLayer>` (e.g., `M2` `12:0/1/2`, or `M1` `10:0/1/2` when `botLayer=1`) | Pins sit on the bottom bus metal `botLayer` (all stacked metals `botLayer`..`topLayer` are shorted by bus vias) |
+
+- **Physical substrate and well contacts**: Multi-transistor circuits (`inv_*`, `mirror12`, `ring5`, `ota5`) must always connect bulks physically via top-level `M1_SUB`/`M1_NW` standard vias or `PTAP_RING`/`NTAP_RING` guardrings with supply labels on `M1`–`M4`. Standalone 4-terminal MOS PCell characterization/emulation (`d`, `g`, `s`, `_vss_`/`_vdd_`) can use either the deck-level bulk text convention (`NW` `5:0/1/2` for PMOS, GDS `250:0/1/2` for NMOS) or an external `M1_SUB`/`M1_NW` tap with `M1` bulk label.
 
 ## 4. Simulating with Spectre Models
 
@@ -197,9 +210,9 @@ calibre -xrc -fmt -rc "$RULES/rcx/mini.pex"
 ```
 
 Key conventions and boundaries:
-- **Native port labels and physical-substrate LVS**: Port labels placed on `M1`–`M4` `label` purpose in OA stream directly to GDS via `mapfile` (datatype 2) for Calibre LVS/xRC (no post-export text patching or fake `250/0` substrate text). LVS identifies `nsd`/`psd`/`ntap`/`ptap` via `NP`/`PP`, connects bulks physically via `SCONNECT ntap g_NW` and `SCONNECT ptap psub` (**no `VIRTUAL CONNECT`**), and enables `LVS REDUCE PARALLEL MOS YES` for multi-finger merging. Missing `PTAP`/`NTAP` fails LVS `INCORRECT`.
+- **Native port labels, `PO`/`NW`/`psub` attachment, and physical-substrate LVS**: Port labels placed on `M1`–`M4` (`drawing`/`pin`/`label` datatypes `0`/`1`/`2`) or `PO` (`2:0`/`2:1`/`2:2`, attached via `ATTACH g_PO_text terminal_po`) stream directly to GDS via `oa/mapfile` for Calibre LVS/xRC (and Empyrean Argus LVS). For standalone 4-terminal MOS PCell verification (`d g s _vss_` / `d g s _vdd_`), LVS/xRC declares `LVS POWER NAME "vdd" "_vdd_"` and `LVS GROUND NAME "vss" "_vss_"` and supports two deterministic bulk conventions: (1) direct deck bulk text via `ATTACH g_NW_text g_NW` (`NW` `5:0/1/2`, matching `pch`'s built-in `NW` pin and `oa/mapfile` `NW drawing 5 0`) and `ATTACH g_SUB_text psub` (GDS `250:0/1/2` on P-substrate for `nch`), or (2) physical `M1_SUB` (`PTAP`) / `M1_NW` (`NTAP`) vias with bulk labels on `M1` (`SCONNECT ptap psub` / `SCONNECT ntap g_NW`). **No `VIRTUAL CONNECT` is used**: multi-transistor circuits place supply labels only on `M1`–`M4`, so missing `PTAP`/`NTAP` contacts still fail LVS `INCORRECT`. Verify all 6 standalone OA MOS PCells end-to-end (OA PCell + `mapfile` `strmout` → 4/4-port Calibre LVS → 4-port xRC → Spectre post-layout DC) with `python3 -m sdk calibre <pdk> --verify-mos`.
 - **Never rely solely on process exit code**: Calibre can exit 0 even when violations or `INCORRECT` occur; always inspect `drc.summary`, `lvs.report`, and `pex.report`.
-- **Four-metal xRC and physical bulks**: xRC models `M1`–`M4` sheet resistance, area capacitance to ground (`VSS`), and area-scaled `V1`–`V3` via resistances (no coupling capacitance, contact resistance, or corner scaling). Layouts with physical `PTAP`/`NTAP` produce extracted netlists where every MOSFET bulk has a resistive DC path to `VSS`/`VDD`, ready for simulation without any `Vtie` patch.
+- **Four-metal xRC and physical bulks**: xRC models `M1`–`M4` sheet resistance, area capacitance to ground (`VSS`), and area-scaled `V1`–`V3` via resistances (no coupling capacitance, contact resistance, or corner scaling). Layouts with physical `PTAP`/`NTAP` produce extracted netlists where every MOSFET bulk has a resistive DC path to `VSS`/`VDD`, ready for simulation without any `Vtie` patch; standalone 4-terminal MOS PCell extractions emit all 4 ports (`D`, `G`, `S`, `_VSS_`/`_VDD_`) directly simulatable in Spectre.
 
 ## 6. Querying PDK Metadata, Display Resources, and Manuals
 
