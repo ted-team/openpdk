@@ -1,6 +1,6 @@
 """Generate rule-driven OA PCells, physical-tap test layouts, CDF callbacks, and corner decks."""
 import json
-from . import delivery, display, geom, mom, technology, schematic, gate
+from . import bjt, delivery, display, geom, mom, technology, schematic, gate
 from .spec import model, mos_card
 
 LIB = "@LIB@"
@@ -313,6 +313,21 @@ def layouts(spec, target=LIB):
                 _skill_labels(c_labels, spec),
                 target=target,
             )
+    for name in spec.get("bjt", {}):
+        for we, le in bjt.cases_for(spec, name):
+            _, _, binfo = bjt.layout(spec, name, we, le)
+            b_labels = [
+                ("c", "M1", binfo["label_c"][0], binfo["label_c"][1]),
+                ("b", "M1", binfo["label_b"][0], binfo["label_b"][1]),
+                ("e", "M1", binfo["label_e"][0], binfo["label_e"][1]),
+            ]
+            il += fixture(
+                f"test_{name}_{we:g}x{le:g}",
+                [(name, 0.0, dict(we=geom.format_um(we), le=geom.format_um(le)))],
+                "",
+                _skill_labels(b_labels, spec),
+                target=target,
+            )
     return il
 
 
@@ -382,6 +397,8 @@ def generate(spec, lib, path, *, kit=False):
         il += layout_emit(name, _rpoly_pcell(name, layers[d["marker"]], spec, layers))
     for name in spec["capacitors"]:
         il += layout_emit(name, mom.pcell(LIB, name, spec, layers))
+    for name in spec.get("bjt", {}):
+        il += layout_emit(name, bjt.pcell(LIB, name, spec, layers))
     if not kit:
         il += layouts(spec)
     if spec["technology"] and not kit:
@@ -409,6 +426,8 @@ def generate(spec, lib, path, *, kit=False):
         for vt, d in spec["mos"].items():
             for pol in "np":
                 deck += mos_card(model(pol, vt), pol, d, c, noise) + "\n"
+        for bname, bd in spec.get("bjt", {}).items():
+            deck += bjt.spice_card(bname + "_core", bd, corner, c, noise) + "\n"
         schematic.models(out, spec, corner, c, deck)
     if spec.get("montecarlo"):
         schematic.mc_models(out, spec)

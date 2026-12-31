@@ -17,6 +17,12 @@ V_rpoly (v_rpoly 0) vsource dc=1 mag=1
 X_rpoly (v_rpoly 0) rpoly w=1u l=4u m=1
 V_mom (v_mom 0) vsource dc=1 mag=1
 X_mom (v_mom 0) mom l_um=4 nfinger=4 nlayer=1
-save V_nch:p V_pch:p V_nch_lvt:p V_pch_lvt:p V_nch_hvt:p V_pch_hvt:p V_rpoly:p V_mom:p
+Vc_pnp (vc_pnp 0) vsource dc=-0.8
+Vb_pnp (vb_pnp 0) vsource dc=-0.7
+Q_pnp (vc_pnp vb_pnp 0) pnp we=2u le=2u m=1
+Vc_npn (vc_npn 0) vsource dc=0.8
+Vb_npn (vb_npn 0) vsource dc=0.7
+Q_npn (vc_npn vb_npn 0) npn we=2u le=2u m=1
+save V_nch:p V_pch:p V_nch_lvt:p V_pch_lvt:p V_nch_hvt:p V_pch_hvt:p V_rpoly:p V_mom:p Vc_pnp:p Vc_npn:p
 bias dc
 freq ac start=1M stop=2M lin=2

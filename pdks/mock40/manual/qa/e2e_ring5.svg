@@ -6,7 +6,7 @@
 <rect x="0" y="28" width="960" height="16" fill="#0f2947"/>
 <text x="20" y="28" font-size="14.5" font-weight="700" class="inv" style="fill:#ffffff">mock40 Ring5 5-Stage Ring Oscillator Results (Acceptance Targets · VDD=1.1 V · L=0.04 µm)</text>
 <rect x="20" y="56" width="296" height="48" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/><text x="32" y="74" class="tiny">Layout Topology</text><text x="32" y="94" class="h2" style="fill:#0f766e">Shared-Diff 5-Stage + NTAP/PTAP Rails</text>
-<rect x="332" y="56" width="296" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="344" y="74" class="tiny">Calibre DRC / LVS</text><text x="344" y="94" class="h2" style="fill:#0b6bcb">44 Rules DRC · Physical NTAP/PTAP LVS</text>
+<rect x="332" y="56" width="296" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="344" y="74" class="tiny">Calibre DRC / LVS</text><text x="344" y="94" class="h2" style="fill:#0b6bcb">50 Rules DRC · Physical NTAP/PTAP LVS</text>
 <rect x="644" y="56" width="296" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="656" y="74" class="tiny">PEX &amp; Corner Order</text><text x="656" y="94" class="h2" style="fill:#0b6bcb">Zero-Vtie xRC · FF &gt; TT &gt; SS</text>
 <rect x="20" y="116" width="452" height="290" rx="8" fill="#ffffff" stroke="#d9e2ef"/><text x="36" y="138" class="h2">Oscillation Freq (GHz) · 5 fF/stage (Blue) &amp; 20 fF/stage (Teal)</text>
 <rect x="66" y="240.0" width="22" height="108.0" rx="2" fill="#0b6bcb"/><text x="77" y="235.0" text-anchor="middle" font-size="9.5" class="mono">5.01</text>

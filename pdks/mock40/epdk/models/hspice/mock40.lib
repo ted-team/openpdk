@@ -8,6 +8,12 @@ Rpoly a b r='(100*l/w)/m'
 .subckt mom a b l_um=4 nfinger=4 nlayer=1
 Cmom a b c='nlayer*(nfinger-1)*(l_um-0.14)*0.2e-15'
 .ends mom
+.subckt pnp c b e we=2u le=2u m=1
+Q0 c b e pnp_core '((we*le)/4e-12)' m='m'
+.ends pnp
+.subckt npn c b e we=2u le=2u m=1
+Q0 c b e npn_core '((we*le)/4e-12)' m='m'
+.ends npn
 .endl tt
 
 .lib ff
@@ -18,6 +24,12 @@ Rpoly a b r='(90*l/w)/m'
 .subckt mom a b l_um=4 nfinger=4 nlayer=1
 Cmom a b c='nlayer*(nfinger-1)*(l_um-0.14)*0.2e-15'
 .ends mom
+.subckt pnp c b e we=2u le=2u m=1
+Q0 c b e pnp_core '((we*le)/4e-12)' m='m'
+.ends pnp
+.subckt npn c b e we=2u le=2u m=1
+Q0 c b e npn_core '((we*le)/4e-12)' m='m'
+.ends npn
 .endl ff
 
 .lib ss
@@ -28,6 +40,12 @@ Rpoly a b r='(110*l/w)/m'
 .subckt mom a b l_um=4 nfinger=4 nlayer=1
 Cmom a b c='nlayer*(nfinger-1)*(l_um-0.14)*0.2e-15'
 .ends mom
+.subckt pnp c b e we=2u le=2u m=1
+Q0 c b e pnp_core '((we*le)/4e-12)' m='m'
+.ends pnp
+.subckt npn c b e we=2u le=2u m=1
+Q0 c b e npn_core '((we*le)/4e-12)' m='m'
+.ends npn
 .endl ss
 
 .lib sf
@@ -38,6 +56,12 @@ Rpoly a b r='(100*l/w)/m'
 .subckt mom a b l_um=4 nfinger=4 nlayer=1
 Cmom a b c='nlayer*(nfinger-1)*(l_um-0.14)*0.2e-15'
 .ends mom
+.subckt pnp c b e we=2u le=2u m=1
+Q0 c b e pnp_core '((we*le)/4e-12)' m='m'
+.ends pnp
+.subckt npn c b e we=2u le=2u m=1
+Q0 c b e npn_core '((we*le)/4e-12)' m='m'
+.ends npn
 .endl sf
 
 .lib fs
@@ -48,6 +72,12 @@ Rpoly a b r='(100*l/w)/m'
 .subckt mom a b l_um=4 nfinger=4 nlayer=1
 Cmom a b c='nlayer*(nfinger-1)*(l_um-0.14)*0.2e-15'
 .ends mom
+.subckt pnp c b e we=2u le=2u m=1
+Q0 c b e pnp_core '((we*le)/4e-12)' m='m'
+.ends pnp
+.subckt npn c b e we=2u le=2u m=1
+Q0 c b e npn_core '((we*le)/4e-12)' m='m'
+.ends npn
 .endl fs
 
 .lib mc
@@ -58,4 +88,10 @@ Rpoly a b r='(100*l/w)/m'
 .subckt mom a b l_um=4 nfinger=4 nlayer=1
 Cmom a b c='nlayer*(nfinger-1)*(l_um-0.14)*0.2e-15'
 .ends mom
+.subckt pnp c b e we=2u le=2u m=1
+Q0 c b e pnp_core '((we*le)/4e-12)' m='m'
+.ends pnp
+.subckt npn c b e we=2u le=2u m=1
+Q0 c b e npn_core '((we*le)/4e-12)' m='m'
+.ends npn
 .endl mc

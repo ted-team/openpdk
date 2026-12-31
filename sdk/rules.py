@@ -302,7 +302,7 @@ def passes(rule, layout, *, routes=()):
         return True
     bound = args[-1] - EPS
     if kind == "width":
-        if layer in (*routes, "NW", "NP", "PP", "PO", "OD"):
+        if layer in (*routes, "NW", "DNW", "NP", "PP", "PO", "OD"):
             return _min_width_ok(shapes, bound)
         return all(min(c - a, d - b) >= bound for a, b, c, d in shapes)
     if kind == "exact_width":
@@ -313,7 +313,7 @@ def passes(rule, layout, *, routes=()):
             for a, b, c, d in merged
         )
     if kind == "spacing":
-        merge = layer in (*routes, "NW", "NP", "PP", "PO", "OD")
+        merge = layer in (*routes, "NW", "DNW", "NP", "PP", "PO", "OD")
         return _spacing(shapes, bound, merge)
     if kind == "spacing2":
         other_layer = args[0]

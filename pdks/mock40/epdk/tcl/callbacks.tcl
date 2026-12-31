@@ -122,3 +122,22 @@ proc opdkMomCB {changed} {
     iPDK_setParamValue nlayer [format "%d" $nl] $inst 0
     return 1
 }
+
+proc opdkBjtCB {changed} {
+    set inst [iPDK_getCurrentInst]
+    if {$inst eq "" || $inst eq "0"} { return 1 }
+    set wev [opdkSnapGrid [opdkParseUm [iPDK_getParamValue we $inst]]]
+    if {$wev < 0.5} { set wev 0.5 }
+    set lev [opdkSnapGrid [opdkParseUm [iPDK_getParamValue le $inst]]]
+    if {$lev < 0.5} { set lev 0.5 }
+    set mv [opdkParseInt [iPDK_getParamValue m $inst] 1]
+    if {$mv < 1} { set mv 1 }
+    set eav [expr {$wev * $lev}]
+    set epv [expr {2.0 * ($wev + $lev)}]
+    iPDK_setParamValue we [opdkFmtUm $wev] $inst 0
+    iPDK_setParamValue le [opdkFmtUm $lev] $inst 0
+    iPDK_setParamValue ea [format "%.9g" $eav] $inst 0
+    iPDK_setParamValue ep [format "%.9g" $epv] $inst 0
+    iPDK_setParamValue m [format "%d" $mv] $inst 0
+    return 1
+}

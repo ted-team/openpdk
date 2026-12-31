@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1288" viewBox="0 0 840 1288">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="1420" viewBox="0 0 840 1420">
 <title>mock40 display</title><rect width="100%" height="100%" fill="#090c12"/>
 <g font-family="monospace" fill="#f2f6fc" font-size="15"><text x="24" y="36" font-size="23">mock40 / dark</text>
-<text x="816" text-anchor="end" y="36">27 LPP</text>
+<text x="816" text-anchor="end" y="36">30 LPP</text>
 <text x="24" y="73" font-size="13" fill="#a7bbd4">SWATCH</text>
 <text x="150" y="73" font-size="13" fill="#a7bbd4">LAYER / PURPOSE</text>
 <text x="454" y="73" font-size="13" fill="#a7bbd4">COLOR</text>
@@ -92,54 +92,69 @@
 <text x="454" y="813">#ef76ff</text>
 <text x="579" y="813">cross</text>
 <text x="729" y="813">solid</text>
-<pattern id="p17" patternUnits="userSpaceOnUse" width="16" height="16"><rect x="0" y="0" width="2" height="2" fill="#fffbe3"/><rect x="8" y="0" width="2" height="2" fill="#fffbe3"/><rect x="2" y="2" width="2" height="2" fill="#fffbe3"/><rect x="10" y="2" width="2" height="2" fill="#fffbe3"/><rect x="4" y="4" width="2" height="2" fill="#fffbe3"/><rect x="12" y="4" width="2" height="2" fill="#fffbe3"/><rect x="2" y="6" width="2" height="2" fill="#fffbe3"/><rect x="10" y="6" width="2" height="2" fill="#fffbe3"/><rect x="0" y="8" width="2" height="2" fill="#fffbe3"/><rect x="8" y="8" width="2" height="2" fill="#fffbe3"/><rect x="2" y="10" width="2" height="2" fill="#fffbe3"/><rect x="10" y="10" width="2" height="2" fill="#fffbe3"/><rect x="4" y="12" width="2" height="2" fill="#fffbe3"/><rect x="12" y="12" width="2" height="2" fill="#fffbe3"/><rect x="2" y="14" width="2" height="2" fill="#fffbe3"/><rect x="10" y="14" width="2" height="2" fill="#fffbe3"/></pattern><rect x="24" y="837" width="104" height="28" fill="url(#p17)" stroke="#fffbe3" stroke-width="2" />
-<text x="150" y="857">PO / pin</text>
-<text x="454" y="857">#fffbe3</text>
-<text x="579" y="857">cross</text>
-<text x="729" y="857">bold</text>
-<pattern id="p18" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="881" width="104" height="28" fill="url(#p18)" stroke="#ffffff" stroke-width="1" />
-<text x="150" y="901">PO / label</text>
-<text x="454" y="901">#ffffff</text>
+<pattern id="p17" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="837" width="104" height="28" fill="url(#p17)" stroke="#e8b838" stroke-width="1" stroke-dasharray="8 8"/>
+<text x="150" y="857">DNW / drawing</text>
+<text x="454" y="857">#e8b838</text>
+<text x="579" y="857">outline</text>
+<text x="729" y="857">dash</text>
+<pattern id="p18" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="881" width="104" height="28" fill="url(#p18)" stroke="#ff7b9c" stroke-width="1" stroke-dasharray="8 8"/>
+<text x="150" y="901">PNP / drawing</text>
+<text x="454" y="901">#ff7b9c</text>
 <text x="579" y="901">outline</text>
-<text x="729" y="901">solid</text>
-<pattern id="p19" patternUnits="userSpaceOnUse" width="16" height="16"><rect x="0" y="0" width="2" height="2" fill="#fffbe3"/><rect x="8" y="0" width="2" height="2" fill="#fffbe3"/><rect x="2" y="2" width="2" height="2" fill="#fffbe3"/><rect x="10" y="2" width="2" height="2" fill="#fffbe3"/><rect x="4" y="4" width="2" height="2" fill="#fffbe3"/><rect x="12" y="4" width="2" height="2" fill="#fffbe3"/><rect x="2" y="6" width="2" height="2" fill="#fffbe3"/><rect x="10" y="6" width="2" height="2" fill="#fffbe3"/><rect x="0" y="8" width="2" height="2" fill="#fffbe3"/><rect x="8" y="8" width="2" height="2" fill="#fffbe3"/><rect x="2" y="10" width="2" height="2" fill="#fffbe3"/><rect x="10" y="10" width="2" height="2" fill="#fffbe3"/><rect x="4" y="12" width="2" height="2" fill="#fffbe3"/><rect x="12" y="12" width="2" height="2" fill="#fffbe3"/><rect x="2" y="14" width="2" height="2" fill="#fffbe3"/><rect x="10" y="14" width="2" height="2" fill="#fffbe3"/></pattern><rect x="24" y="925" width="104" height="28" fill="url(#p19)" stroke="#fffbe3" stroke-width="2" />
-<text x="150" y="945">M1 / pin</text>
-<text x="454" y="945">#fffbe3</text>
-<text x="579" y="945">cross</text>
-<text x="729" y="945">bold</text>
-<pattern id="p20" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="969" width="104" height="28" fill="url(#p20)" stroke="#ffffff" stroke-width="1" />
-<text x="150" y="989">M1 / label</text>
-<text x="454" y="989">#ffffff</text>
-<text x="579" y="989">outline</text>
-<text x="729" y="989">solid</text>
-<pattern id="p21" patternUnits="userSpaceOnUse" width="16" height="16"><rect x="0" y="0" width="2" height="2" fill="#fffbe3"/><rect x="8" y="0" width="2" height="2" fill="#fffbe3"/><rect x="2" y="2" width="2" height="2" fill="#fffbe3"/><rect x="10" y="2" width="2" height="2" fill="#fffbe3"/><rect x="4" y="4" width="2" height="2" fill="#fffbe3"/><rect x="12" y="4" width="2" height="2" fill="#fffbe3"/><rect x="2" y="6" width="2" height="2" fill="#fffbe3"/><rect x="10" y="6" width="2" height="2" fill="#fffbe3"/><rect x="0" y="8" width="2" height="2" fill="#fffbe3"/><rect x="8" y="8" width="2" height="2" fill="#fffbe3"/><rect x="2" y="10" width="2" height="2" fill="#fffbe3"/><rect x="10" y="10" width="2" height="2" fill="#fffbe3"/><rect x="4" y="12" width="2" height="2" fill="#fffbe3"/><rect x="12" y="12" width="2" height="2" fill="#fffbe3"/><rect x="2" y="14" width="2" height="2" fill="#fffbe3"/><rect x="10" y="14" width="2" height="2" fill="#fffbe3"/></pattern><rect x="24" y="1013" width="104" height="28" fill="url(#p21)" stroke="#fffbe3" stroke-width="2" />
-<text x="150" y="1033">M2 / pin</text>
-<text x="454" y="1033">#fffbe3</text>
-<text x="579" y="1033">cross</text>
-<text x="729" y="1033">bold</text>
-<pattern id="p22" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="1057" width="104" height="28" fill="url(#p22)" stroke="#ffffff" stroke-width="1" />
-<text x="150" y="1077">M2 / label</text>
-<text x="454" y="1077">#ffffff</text>
-<text x="579" y="1077">outline</text>
-<text x="729" y="1077">solid</text>
-<pattern id="p23" patternUnits="userSpaceOnUse" width="16" height="16"><rect x="0" y="0" width="2" height="2" fill="#fffbe3"/><rect x="8" y="0" width="2" height="2" fill="#fffbe3"/><rect x="2" y="2" width="2" height="2" fill="#fffbe3"/><rect x="10" y="2" width="2" height="2" fill="#fffbe3"/><rect x="4" y="4" width="2" height="2" fill="#fffbe3"/><rect x="12" y="4" width="2" height="2" fill="#fffbe3"/><rect x="2" y="6" width="2" height="2" fill="#fffbe3"/><rect x="10" y="6" width="2" height="2" fill="#fffbe3"/><rect x="0" y="8" width="2" height="2" fill="#fffbe3"/><rect x="8" y="8" width="2" height="2" fill="#fffbe3"/><rect x="2" y="10" width="2" height="2" fill="#fffbe3"/><rect x="10" y="10" width="2" height="2" fill="#fffbe3"/><rect x="4" y="12" width="2" height="2" fill="#fffbe3"/><rect x="12" y="12" width="2" height="2" fill="#fffbe3"/><rect x="2" y="14" width="2" height="2" fill="#fffbe3"/><rect x="10" y="14" width="2" height="2" fill="#fffbe3"/></pattern><rect x="24" y="1101" width="104" height="28" fill="url(#p23)" stroke="#fffbe3" stroke-width="2" />
-<text x="150" y="1121">M3 / pin</text>
-<text x="454" y="1121">#fffbe3</text>
-<text x="579" y="1121">cross</text>
-<text x="729" y="1121">bold</text>
-<pattern id="p24" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="1145" width="104" height="28" fill="url(#p24)" stroke="#ffffff" stroke-width="1" />
-<text x="150" y="1165">M3 / label</text>
-<text x="454" y="1165">#ffffff</text>
-<text x="579" y="1165">outline</text>
-<text x="729" y="1165">solid</text>
-<pattern id="p25" patternUnits="userSpaceOnUse" width="16" height="16"><rect x="0" y="0" width="2" height="2" fill="#fffbe3"/><rect x="8" y="0" width="2" height="2" fill="#fffbe3"/><rect x="2" y="2" width="2" height="2" fill="#fffbe3"/><rect x="10" y="2" width="2" height="2" fill="#fffbe3"/><rect x="4" y="4" width="2" height="2" fill="#fffbe3"/><rect x="12" y="4" width="2" height="2" fill="#fffbe3"/><rect x="2" y="6" width="2" height="2" fill="#fffbe3"/><rect x="10" y="6" width="2" height="2" fill="#fffbe3"/><rect x="0" y="8" width="2" height="2" fill="#fffbe3"/><rect x="8" y="8" width="2" height="2" fill="#fffbe3"/><rect x="2" y="10" width="2" height="2" fill="#fffbe3"/><rect x="10" y="10" width="2" height="2" fill="#fffbe3"/><rect x="4" y="12" width="2" height="2" fill="#fffbe3"/><rect x="12" y="12" width="2" height="2" fill="#fffbe3"/><rect x="2" y="14" width="2" height="2" fill="#fffbe3"/><rect x="10" y="14" width="2" height="2" fill="#fffbe3"/></pattern><rect x="24" y="1189" width="104" height="28" fill="url(#p25)" stroke="#fffbe3" stroke-width="2" />
-<text x="150" y="1209">M4 / pin</text>
-<text x="454" y="1209">#fffbe3</text>
-<text x="579" y="1209">cross</text>
-<text x="729" y="1209">bold</text>
-<pattern id="p26" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="1233" width="104" height="28" fill="url(#p26)" stroke="#ffffff" stroke-width="1" />
-<text x="150" y="1253">M4 / label</text>
-<text x="454" y="1253">#ffffff</text>
-<text x="579" y="1253">outline</text>
-<text x="729" y="1253">solid</text>
+<text x="729" y="901">dash</text>
+<pattern id="p19" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="925" width="104" height="28" fill="url(#p19)" stroke="#68d8ff" stroke-width="1" stroke-dasharray="8 8"/>
+<text x="150" y="945">NPN / drawing</text>
+<text x="454" y="945">#68d8ff</text>
+<text x="579" y="945">outline</text>
+<text x="729" y="945">dash</text>
+<pattern id="p20" patternUnits="userSpaceOnUse" width="16" height="16"><rect x="0" y="0" width="2" height="2" fill="#fffbe3"/><rect x="8" y="0" width="2" height="2" fill="#fffbe3"/><rect x="2" y="2" width="2" height="2" fill="#fffbe3"/><rect x="10" y="2" width="2" height="2" fill="#fffbe3"/><rect x="4" y="4" width="2" height="2" fill="#fffbe3"/><rect x="12" y="4" width="2" height="2" fill="#fffbe3"/><rect x="2" y="6" width="2" height="2" fill="#fffbe3"/><rect x="10" y="6" width="2" height="2" fill="#fffbe3"/><rect x="0" y="8" width="2" height="2" fill="#fffbe3"/><rect x="8" y="8" width="2" height="2" fill="#fffbe3"/><rect x="2" y="10" width="2" height="2" fill="#fffbe3"/><rect x="10" y="10" width="2" height="2" fill="#fffbe3"/><rect x="4" y="12" width="2" height="2" fill="#fffbe3"/><rect x="12" y="12" width="2" height="2" fill="#fffbe3"/><rect x="2" y="14" width="2" height="2" fill="#fffbe3"/><rect x="10" y="14" width="2" height="2" fill="#fffbe3"/></pattern><rect x="24" y="969" width="104" height="28" fill="url(#p20)" stroke="#fffbe3" stroke-width="2" />
+<text x="150" y="989">PO / pin</text>
+<text x="454" y="989">#fffbe3</text>
+<text x="579" y="989">cross</text>
+<text x="729" y="989">bold</text>
+<pattern id="p21" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="1013" width="104" height="28" fill="url(#p21)" stroke="#ffffff" stroke-width="1" />
+<text x="150" y="1033">PO / label</text>
+<text x="454" y="1033">#ffffff</text>
+<text x="579" y="1033">outline</text>
+<text x="729" y="1033">solid</text>
+<pattern id="p22" patternUnits="userSpaceOnUse" width="16" height="16"><rect x="0" y="0" width="2" height="2" fill="#fffbe3"/><rect x="8" y="0" width="2" height="2" fill="#fffbe3"/><rect x="2" y="2" width="2" height="2" fill="#fffbe3"/><rect x="10" y="2" width="2" height="2" fill="#fffbe3"/><rect x="4" y="4" width="2" height="2" fill="#fffbe3"/><rect x="12" y="4" width="2" height="2" fill="#fffbe3"/><rect x="2" y="6" width="2" height="2" fill="#fffbe3"/><rect x="10" y="6" width="2" height="2" fill="#fffbe3"/><rect x="0" y="8" width="2" height="2" fill="#fffbe3"/><rect x="8" y="8" width="2" height="2" fill="#fffbe3"/><rect x="2" y="10" width="2" height="2" fill="#fffbe3"/><rect x="10" y="10" width="2" height="2" fill="#fffbe3"/><rect x="4" y="12" width="2" height="2" fill="#fffbe3"/><rect x="12" y="12" width="2" height="2" fill="#fffbe3"/><rect x="2" y="14" width="2" height="2" fill="#fffbe3"/><rect x="10" y="14" width="2" height="2" fill="#fffbe3"/></pattern><rect x="24" y="1057" width="104" height="28" fill="url(#p22)" stroke="#fffbe3" stroke-width="2" />
+<text x="150" y="1077">M1 / pin</text>
+<text x="454" y="1077">#fffbe3</text>
+<text x="579" y="1077">cross</text>
+<text x="729" y="1077">bold</text>
+<pattern id="p23" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="1101" width="104" height="28" fill="url(#p23)" stroke="#ffffff" stroke-width="1" />
+<text x="150" y="1121">M1 / label</text>
+<text x="454" y="1121">#ffffff</text>
+<text x="579" y="1121">outline</text>
+<text x="729" y="1121">solid</text>
+<pattern id="p24" patternUnits="userSpaceOnUse" width="16" height="16"><rect x="0" y="0" width="2" height="2" fill="#fffbe3"/><rect x="8" y="0" width="2" height="2" fill="#fffbe3"/><rect x="2" y="2" width="2" height="2" fill="#fffbe3"/><rect x="10" y="2" width="2" height="2" fill="#fffbe3"/><rect x="4" y="4" width="2" height="2" fill="#fffbe3"/><rect x="12" y="4" width="2" height="2" fill="#fffbe3"/><rect x="2" y="6" width="2" height="2" fill="#fffbe3"/><rect x="10" y="6" width="2" height="2" fill="#fffbe3"/><rect x="0" y="8" width="2" height="2" fill="#fffbe3"/><rect x="8" y="8" width="2" height="2" fill="#fffbe3"/><rect x="2" y="10" width="2" height="2" fill="#fffbe3"/><rect x="10" y="10" width="2" height="2" fill="#fffbe3"/><rect x="4" y="12" width="2" height="2" fill="#fffbe3"/><rect x="12" y="12" width="2" height="2" fill="#fffbe3"/><rect x="2" y="14" width="2" height="2" fill="#fffbe3"/><rect x="10" y="14" width="2" height="2" fill="#fffbe3"/></pattern><rect x="24" y="1145" width="104" height="28" fill="url(#p24)" stroke="#fffbe3" stroke-width="2" />
+<text x="150" y="1165">M2 / pin</text>
+<text x="454" y="1165">#fffbe3</text>
+<text x="579" y="1165">cross</text>
+<text x="729" y="1165">bold</text>
+<pattern id="p25" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="1189" width="104" height="28" fill="url(#p25)" stroke="#ffffff" stroke-width="1" />
+<text x="150" y="1209">M2 / label</text>
+<text x="454" y="1209">#ffffff</text>
+<text x="579" y="1209">outline</text>
+<text x="729" y="1209">solid</text>
+<pattern id="p26" patternUnits="userSpaceOnUse" width="16" height="16"><rect x="0" y="0" width="2" height="2" fill="#fffbe3"/><rect x="8" y="0" width="2" height="2" fill="#fffbe3"/><rect x="2" y="2" width="2" height="2" fill="#fffbe3"/><rect x="10" y="2" width="2" height="2" fill="#fffbe3"/><rect x="4" y="4" width="2" height="2" fill="#fffbe3"/><rect x="12" y="4" width="2" height="2" fill="#fffbe3"/><rect x="2" y="6" width="2" height="2" fill="#fffbe3"/><rect x="10" y="6" width="2" height="2" fill="#fffbe3"/><rect x="0" y="8" width="2" height="2" fill="#fffbe3"/><rect x="8" y="8" width="2" height="2" fill="#fffbe3"/><rect x="2" y="10" width="2" height="2" fill="#fffbe3"/><rect x="10" y="10" width="2" height="2" fill="#fffbe3"/><rect x="4" y="12" width="2" height="2" fill="#fffbe3"/><rect x="12" y="12" width="2" height="2" fill="#fffbe3"/><rect x="2" y="14" width="2" height="2" fill="#fffbe3"/><rect x="10" y="14" width="2" height="2" fill="#fffbe3"/></pattern><rect x="24" y="1233" width="104" height="28" fill="url(#p26)" stroke="#fffbe3" stroke-width="2" />
+<text x="150" y="1253">M3 / pin</text>
+<text x="454" y="1253">#fffbe3</text>
+<text x="579" y="1253">cross</text>
+<text x="729" y="1253">bold</text>
+<pattern id="p27" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="1277" width="104" height="28" fill="url(#p27)" stroke="#ffffff" stroke-width="1" />
+<text x="150" y="1297">M3 / label</text>
+<text x="454" y="1297">#ffffff</text>
+<text x="579" y="1297">outline</text>
+<text x="729" y="1297">solid</text>
+<pattern id="p28" patternUnits="userSpaceOnUse" width="16" height="16"><rect x="0" y="0" width="2" height="2" fill="#fffbe3"/><rect x="8" y="0" width="2" height="2" fill="#fffbe3"/><rect x="2" y="2" width="2" height="2" fill="#fffbe3"/><rect x="10" y="2" width="2" height="2" fill="#fffbe3"/><rect x="4" y="4" width="2" height="2" fill="#fffbe3"/><rect x="12" y="4" width="2" height="2" fill="#fffbe3"/><rect x="2" y="6" width="2" height="2" fill="#fffbe3"/><rect x="10" y="6" width="2" height="2" fill="#fffbe3"/><rect x="0" y="8" width="2" height="2" fill="#fffbe3"/><rect x="8" y="8" width="2" height="2" fill="#fffbe3"/><rect x="2" y="10" width="2" height="2" fill="#fffbe3"/><rect x="10" y="10" width="2" height="2" fill="#fffbe3"/><rect x="4" y="12" width="2" height="2" fill="#fffbe3"/><rect x="12" y="12" width="2" height="2" fill="#fffbe3"/><rect x="2" y="14" width="2" height="2" fill="#fffbe3"/><rect x="10" y="14" width="2" height="2" fill="#fffbe3"/></pattern><rect x="24" y="1321" width="104" height="28" fill="url(#p28)" stroke="#fffbe3" stroke-width="2" />
+<text x="150" y="1341">M4 / pin</text>
+<text x="454" y="1341">#fffbe3</text>
+<text x="579" y="1341">cross</text>
+<text x="729" y="1341">bold</text>
+<pattern id="p29" patternUnits="userSpaceOnUse" width="4" height="4"></pattern><rect x="24" y="1365" width="104" height="28" fill="url(#p29)" stroke="#ffffff" stroke-width="1" />
+<text x="150" y="1385">M4 / label</text>
+<text x="454" y="1385">#ffffff</text>
+<text x="579" y="1385">outline</text>
+<text x="729" y="1385">solid</text>
 </g></svg>

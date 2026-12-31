@@ -19,3 +19,9 @@ Momcap:
     bottom_layer: botLayer
     top_layer: topLayer
   default: null
+Bipolar:
+  map:
+    we: we
+    le: le
+    m: m
+  default: null

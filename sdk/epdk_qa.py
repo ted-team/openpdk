@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import tempfile
 
-from . import build, calibre_check, consistency, epdk, geom, qa, technology
+from . import bjt, build, calibre_check, consistency, epdk, geom, qa, technology
 from .spec import check, model, supply
 
 REQUIRED_TOOLS = (
@@ -362,6 +362,11 @@ def run(
             elif dinfo["kind"] == "c":
                 params = [("l", "4"), ("m", "5"), ("botLayer", "1"), ("topLayer", "3")]
                 golden_boxes, _, _ = geom.mom_layout(spec, dinfo["model"]["marker"], "4", 5, 1, 3)
+            elif dinfo["kind"] in ("pnp", "npn"):
+                w_b = geom.format_um(float(dinfo["model"]["default_w"]) * 2.0)
+                l_b = geom.format_um(float(dinfo["model"]["default_l"]))
+                params = [("we", w_b), ("le", l_b)]
+                golden_boxes, _, _ = bjt.layout(spec, dev, w_b, l_b)
             else:
                 params = [("w", mos_w_s), ("l", mos_l_s), ("nf", "2")]
                 golden_boxes, _, _ = geom.mos_layout(
@@ -604,6 +609,14 @@ def run(
                             lines.append(f"V_{name} {node} 0 dc 1")
                             lines.append(f"X_{name} {node} 0 {name} w=1u l=4u m=1")
                             lines.append(f".meas dc m_{name} find par('1/(-i(V_{name}))') at=27")
+                        elif k in ("pnp", "npn"):
+                            sign = 1.0 if k == "npn" else -1.0
+                            dw = geom.format_um(float(dev["model"]["default_w"]))
+                            dl = geom.format_um(float(dev["model"]["default_l"]))
+                            lines.append(f"Vc_{name} vc_{name} 0 dc {sign * bjt.VCE_ANCHOR:g}")
+                            lines.append(f"Vb_{name} vb_{name} 0 dc {sign * bjt.VBE_ANCHOR:g}")
+                            lines.append(f"X_{name} vc_{name} vb_{name} 0 {name} we={dw} le={dl} m=1")
+                            lines.append(f".meas dc m_{name} find par('-i(Vc_{name})') at=27")
                         else:
                             lines.append(f"V_{name} {node} 0 dc 0 ac 1")
                             lines.append(f"X_{name} {node} 0 {name} l_um=4 nfinger=4 nlayer=1")
@@ -634,6 +647,14 @@ def run(
                             lines.append(f"V_{name} ({node} 0) vsource dc=1")
                             lines.append(f"X_{name} ({node} 0) {name} w=1u l=4u m=1")
                             meas_lines.append(f".meas dc m_{name} find par('1/(-i(V_{name}))') at=27")
+                        elif k in ("pnp", "npn"):
+                            sign = 1.0 if k == "npn" else -1.0
+                            dw = geom.format_um(float(dev["model"]["default_w"]))
+                            dl = geom.format_um(float(dev["model"]["default_l"]))
+                            lines.append(f"Vc_{name} (vc_{name} 0) vsource dc={sign * bjt.VCE_ANCHOR:g}")
+                            lines.append(f"Vb_{name} (vb_{name} 0) vsource dc={sign * bjt.VBE_ANCHOR:g}")
+                            lines.append(f"Q_{name} (vc_{name} vb_{name} 0) {name} we={dw} le={dl} m=1")
+                            meas_lines.append(f".meas dc m_{name} find par('-i(Vc_{name})') at=27")
                         else:
                             lines.append(f"V_{name} ({node} 0) vsource dc=0 mag=1")
                             lines.append(f"X_{name} ({node} 0) {name} l_um=4 nfinger=4 nlayer=1")
@@ -658,12 +679,13 @@ def run(
                 meas = _parse_alps_measure(alps_dir / f"{deck_name}.sim" / f"{deck_name}.measure")
                 c_res = {}
                 for name, dev in defs.items():
-                    unit, expected = qa.reference(dev, cparams, spec)
+                    unit, expected = qa.reference(dev, cparams, spec, corner_name=cname)
                     actual = meas.get(f"m_{name.lower()}")
+                    rtol = 1e-2 if dev["kind"] in ("pnp", "npn") else 1e-4
                     check(
                         actual is not None
                         and math.isfinite(actual)
-                        and math.isclose(actual, expected, rel_tol=1e-4, abs_tol=3e-12),
+                        and math.isclose(actual, expected, rel_tol=rtol, abs_tol=3e-12),
                         f"ALPS {mode} {name}/{cname}: {actual} != {expected} {unit}",
                     )
                     c_res[name] = {"expected": expected, "actual": actual, "unit": unit}

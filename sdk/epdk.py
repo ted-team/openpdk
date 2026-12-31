@@ -538,6 +538,121 @@ def _parse_pcell_skill(path: Path, layer_by_num: dict[int, str]) -> dict:
             vias=vias,
         )
 
+    # Case 4: Concentric-Ring Vertical BJT (PNP / DNW NPN) PCell
+    if 'bjtPol="' in text and 'dbMakeNet(v "E")' in text:
+        m_pol = re.search(r'bjtPol="(pnp|npn)"', text)
+        m_min = re.search(r"minE=([0-9.eE+-]+)", text)
+        m_rw = re.search(r"ringW=([0-9.eE+-]+)", text)
+        m_bo = re.search(r"bOut=([0-9.eE+-]+)", text)
+        m_co = re.search(r"cOut=([0-9.eE+-]+)", text)
+        m_mo = re.search(r"mkOut=([0-9.eE+-]+)", text)
+        m_od = re.search(r'dbCreateRect\(v list\((\d+) "drawing"\) list\(0:0 list\(wev lev\)\)\)', text)
+        m_nx = re.search(
+            r"nx=max\(1 floor\(\(wev - ([0-9.eE+-]+) \+ ([0-9.eE+-]+) \+ 1e-9\) / ([0-9.eE+-]+)\)\)",
+            text,
+        )
+        m_xs = re.search(r"xspan=([0-9.eE+-]+) \+ \(nx - 1\)\*", text)
+        m_ct = re.search(r'dbCreateRect\(v list\((\d+) "drawing"\) list\(list\(x0\+i\*', text)
+        m_m1 = re.search(
+            r'fig=dbCreateRect\(v list\((\d+) "drawing"\) list\(list\(x0-([0-9.eE+-]+) y0-',
+            text,
+        )
+        m_ei = re.search(
+            r'dbCreateRect\(v list\((\d+) "drawing"\) list\(list\(-([0-9.eE+-]+) -[0-9.eE+-]+\) list\(wev\+',
+            text,
+        )
+        m_rings = re.search(
+            r"foreach\(ring list\(list\(netB bOut (\d+) ([0-9.eE+-]+) ([0-9.eE+-]+)\) "
+            r"list\(netC cOut (\d+) ([0-9.eE+-]+) ([0-9.eE+-]+)\)\)",
+            text,
+        )
+        m_mk = re.search(
+            r'dbCreateRect\(v list\((\d+) "drawing"\) list\(list\(-mkOut -mkOut\) list\(wev\+mkOut lev\+mkOut\)\)\)',
+            text,
+        )
+        check(
+            all(
+                [
+                    m_pol,
+                    m_min,
+                    m_rw,
+                    m_bo,
+                    m_co,
+                    m_mo,
+                    m_od,
+                    m_nx,
+                    m_xs,
+                    m_ct,
+                    m_m1,
+                    m_ei,
+                    m_rings,
+                    m_mk,
+                ]
+            ),
+            f"incomplete BJT PCell geometry in {path}",
+        )
+        pol = m_pol.group(1)
+        tail = text.split("impL=caddr(ring)", 1)[1]
+        if pol == "pnp":
+            m_nw = re.search(
+                r'dbCreateRect\(v list\((\d+) "drawing"\) list\(list\(-([0-9.eE+-]+) -[0-9.eE+-]+\) list\(wev\+',
+                tail,
+            )
+            check(m_nw, f"missing NW rect in PNP PCell {path}")
+            well_info = dict(
+                nw_layer=layer_by_num[int(m_nw.group(1))],
+                nw_out=float(m_nw.group(2)),
+                nw_rw=0.0,
+                dnw_layer=None,
+                dnw_out=0.0,
+            )
+        else:
+            m_nw = re.search(
+                r"list\(list\(-([0-9.eE+-]+) -[0-9.eE+-]+\) list\(wev\+[0-9.eE+-]+ -[0-9.eE+-]+\+([0-9.eE+-]+)\)\)"
+                r'.*?dbCreateRect\(v list\((\d+) "drawing"\) r\)\)\s*'
+                r'dbCreateRect\(v list\((\d+) "drawing"\) list\(list\(-([0-9.eE+-]+)',
+                tail,
+                re.S,
+            )
+            check(m_nw, f"missing NW/DNW rects in NPN PCell {path}")
+            well_info = dict(
+                nw_layer=layer_by_num[int(m_nw.group(3))],
+                nw_out=float(m_nw.group(1)),
+                nw_rw=float(m_nw.group(2)),
+                dnw_layer=layer_by_num[int(m_nw.group(4))],
+                dnw_out=float(m_nw.group(5)),
+            )
+        return dict(
+            kind="bjt",
+            cell=cell,
+            polarity=pol,
+            params=params,
+            grid=grid,
+            min_e=float(m_min.group(1)),
+            ring_w=float(m_rw.group(1)),
+            b_out=float(m_bo.group(1)),
+            c_out=float(m_co.group(1)),
+            mk_out=float(m_mo.group(1)),
+            od_layer=layer_by_num[int(m_od.group(1))],
+            od_enc_ct=round(float(m_nx.group(1)) / 2.0, 9),
+            ct_s=float(m_nx.group(2)),
+            ct_pitch=float(m_nx.group(3)),
+            ct_w=float(m_xs.group(1)),
+            ct_layer=layer_by_num[int(m_ct.group(1))],
+            m1_layer=layer_by_num[int(m_m1.group(1))],
+            em_m1_enc=float(m_m1.group(2)),
+            e_imp_layer=layer_by_num[int(m_ei.group(1))],
+            e_enc=float(m_ei.group(2)),
+            b_imp_layer=layer_by_num[int(m_rings.group(1))],
+            b_enc=float(m_rings.group(2)),
+            b_imp_w=float(m_rings.group(3)),
+            c_imp_layer=layer_by_num[int(m_rings.group(4))],
+            c_enc=float(m_rings.group(5)),
+            c_imp_w=float(m_rings.group(6)),
+            marker_layer=layer_by_num[int(m_mk.group(1))],
+            **well_info,
+        )
+
     raise ValueError(f"unsupported PCell structure in {path}")
 
 
@@ -561,6 +676,11 @@ def _parse_callbacks_skill(oa_dir: Path) -> dict:
         text,
         re.S,
     )
+    m_bjt = re.search(
+        r"procedure\(opdkBjtCB.*?wev=max\(([0-9.eE+-]+)",
+        text,
+        re.S,
+    )
     check(all([m_grid, m_mos, m_res, m_mom]), f"cannot parse callbacks.il in {oa_dir}")
     return dict(
         grid=float(m_grid.group(1)),
@@ -570,6 +690,7 @@ def _parse_callbacks_skill(oa_dir: Path) -> dict:
         res_min_l=float(m_res.group(2)),
         mom_min_l=float(m_mom.group(1)),
         mom_max_m=int(m_mom.group(2)),
+        bjt_min_e=float(m_bjt.group(1)) if m_bjt else None,
     )
 
 
@@ -1171,6 +1292,170 @@ class {cell}(object):
         emit_to_design(design, rects, pins)
 '''
 
+    if kind == "bjt":
+        pdict = dict(pc["params"])
+        def_we = pdict.get("we", "2u")
+        def_le = pdict.get("le", "2u")
+        return f'''"""Empyrean PCM Python PCell for {cell} (converted from Cadence OA SKILL PCell)."""
+import math
+try:
+    from .common import emit_to_design, parse_um, snap
+except ImportError:
+    from common import emit_to_design, parse_um, snap
+
+POLARITY = {pc["polarity"]!r}
+GRID = {_fmt_num(pc["grid"])}
+MIN_E = {_fmt_num(pc["min_e"])}
+RING_W = {_fmt_num(pc["ring_w"])}
+B_OUT = {_fmt_num(pc["b_out"])}
+C_OUT = {_fmt_num(pc["c_out"])}
+MK_OUT = {_fmt_num(pc["mk_out"])}
+OD_ENC_CT = {_fmt_num(pc["od_enc_ct"])}
+CT_S = {_fmt_num(pc["ct_s"])}
+CT_PITCH = {_fmt_num(pc["ct_pitch"])}
+CT_W = {_fmt_num(pc["ct_w"])}
+EM_M1_ENC = {_fmt_num(pc["em_m1_enc"])}
+E_ENC = {_fmt_num(pc["e_enc"])}
+B_ENC = {_fmt_num(pc["b_enc"])}
+B_IMP_W = {_fmt_num(pc["b_imp_w"])}
+C_ENC = {_fmt_num(pc["c_enc"])}
+C_IMP_W = {_fmt_num(pc["c_imp_w"])}
+NW_OUT = {_fmt_num(pc["nw_out"])}
+NW_RW = {_fmt_num(pc["nw_rw"])}
+DNW_OUT = {_fmt_num(pc["dnw_out"])}
+OD_LAYER = {pc["od_layer"]!r}
+CT_LAYER = {pc["ct_layer"]!r}
+M1_LAYER = {pc["m1_layer"]!r}
+E_IMP_LAYER = {pc["e_imp_layer"]!r}
+B_IMP_LAYER = {pc["b_imp_layer"]!r}
+C_IMP_LAYER = {pc["c_imp_layer"]!r}
+NW_LAYER = {pc["nw_layer"]!r}
+DNW_LAYER = {pc["dnw_layer"]!r}
+MARKER_LAYER = {pc["marker_layer"]!r}
+
+
+def _ring_rects(layer, x0, y0, x1, y1, w):
+    return [
+        (layer, round(x0, 9), round(y0, 9), round(x1, 9), round(y0 + w, 9)),
+        (layer, round(x0, 9), round(y1 - w, 9), round(x1, 9), round(y1, 9)),
+        (layer, round(x0, 9), round(y0 + w, 9), round(x0 + w, 9), round(y1 - w, 9)),
+        (layer, round(x1 - w, 9), round(y0 + w, 9), round(x1, 9), round(y1 - w, 9)),
+    ]
+
+
+def _contact_array(span, size, spacing, enc):
+    pitch = size + spacing
+    count = max(1, int(math.floor((span - 2.0 * enc + spacing + 1e-9) / pitch)))
+    total = size + (count - 1) * pitch
+    start = snap((span - total) / 2.0, GRID)
+    if start < enc - 1e-9:
+        start = snap(enc, GRID)
+    return [(round(start + i * pitch, 9), round(start + i * pitch + size, 9)) for i in range(count)]
+
+
+def _ring_contacts(x0, y0, x1, y1):
+    half_ct = CT_W / 2.0
+    half_r = RING_W / 2.0
+    xs = _contact_array(round(x1 - x0, 9), CT_W, CT_S, OD_ENC_CT)
+    y_bot = round(y0 + half_r, 9)
+    y_top = round(y1 - half_r, 9)
+    out = []
+    for cx1, cx2 in xs:
+        rx1, rx2 = round(x0 + cx1, 9), round(x0 + cx2, 9)
+        out.append((CT_LAYER, rx1, round(y_bot - half_ct, 9), rx2, round(y_bot + half_ct, 9)))
+        out.append((CT_LAYER, rx1, round(y_top - half_ct, 9), rx2, round(y_top + half_ct, 9)))
+    y_lo = round(y_bot + half_ct + CT_S, 9)
+    y_hi = round(y_top - half_ct - CT_S, 9)
+    vspan = round(y_hi - y_lo, 9)
+    if vspan >= CT_W - 1e-9:
+        ys = _contact_array(vspan, CT_W, CT_S, 0.0)
+        xl = round(x0 + half_r, 9)
+        xr = round(x1 - half_r, 9)
+        for cy1, cy2 in ys:
+            ry1, ry2 = round(y_lo + cy1, 9), round(y_lo + cy2, 9)
+            out.append((CT_LAYER, round(xl - half_ct, 9), ry1, round(xl + half_ct, 9), ry2))
+            out.append((CT_LAYER, round(xr - half_ct, 9), ry1, round(xr + half_ct, 9), ry2))
+    return out
+
+
+def compute_geometry(we={def_we!r}, le={def_le!r}):
+    wev = snap(parse_um(we), GRID)
+    lev = snap(parse_um(le), GRID)
+    if wev < MIN_E - 1e-9 or lev < MIN_E - 1e-9:
+        raise ValueError(f"BJT invalid we={{we!r}} le={{le!r}} (min={{MIN_E:g}} um)")
+    rects = [(OD_LAYER, 0.0, 0.0, wev, lev)]
+    pins = {{"C": [], "B": [], "E": []}}
+
+    exs = _contact_array(wev, CT_W, CT_S, OD_ENC_CT)
+    eys = _contact_array(lev, CT_W, CT_S, OD_ENC_CT)
+    for x1, x2 in exs:
+        for y1, y2 in eys:
+            rects.append((CT_LAYER, x1, y1, x2, y2))
+    em_m1 = (
+        M1_LAYER,
+        round(exs[0][0] - EM_M1_ENC, 9),
+        round(eys[0][0] - EM_M1_ENC, 9),
+        round(exs[-1][1] + EM_M1_ENC, 9),
+        round(eys[-1][1] + EM_M1_ENC, 9),
+    )
+    rects.append(em_m1)
+    pins["E"].append(em_m1)
+    rects.append((E_IMP_LAYER, round(-E_ENC, 9), round(-E_ENC, 9), round(wev + E_ENC, 9), round(lev + E_ENC, 9)))
+
+    for pname, ro, imp_l, imp_e, imp_w in (
+        ("B", B_OUT, B_IMP_LAYER, B_ENC, B_IMP_W),
+        ("C", C_OUT, C_IMP_LAYER, C_ENC, C_IMP_W),
+    ):
+        rx0, ry0 = round(-ro, 9), round(-ro, 9)
+        rx1, ry1 = round(wev + ro, 9), round(lev + ro, 9)
+        rects.extend(_ring_rects(OD_LAYER, rx0, ry0, rx1, ry1, RING_W))
+        m1s = _ring_rects(M1_LAYER, rx0, ry0, rx1, ry1, RING_W)
+        rects.extend(m1s)
+        pins[pname].extend(m1s)
+        rects.extend(_ring_contacts(rx0, ry0, rx1, ry1))
+        rects.extend(
+            _ring_rects(
+                imp_l,
+                round(rx0 - imp_e, 9),
+                round(ry0 - imp_e, 9),
+                round(rx1 + imp_e, 9),
+                round(ry1 + imp_e, 9),
+                imp_w,
+            )
+        )
+
+    if POLARITY == "pnp":
+        rects.append((NW_LAYER, round(-NW_OUT, 9), round(-NW_OUT, 9), round(wev + NW_OUT, 9), round(lev + NW_OUT, 9)))
+    else:
+        rects.extend(
+            _ring_rects(
+                NW_LAYER,
+                round(-NW_OUT, 9),
+                round(-NW_OUT, 9),
+                round(wev + NW_OUT, 9),
+                round(lev + NW_OUT, 9),
+                NW_RW,
+            )
+        )
+        rects.append((DNW_LAYER, round(-DNW_OUT, 9), round(-DNW_OUT, 9), round(wev + DNW_OUT, 9), round(lev + DNW_OUT, 9)))
+    rects.append((MARKER_LAYER, round(-MK_OUT, 9), round(-MK_OUT, 9), round(wev + MK_OUT, 9), round(lev + MK_OUT, 9)))
+    return rects, pins
+
+
+class {cell}(object):
+    paramTable = [
+        ["we", "String", {def_we!r}, "Emitter Width"],
+        ["le", "String", {def_le!r}, "Emitter Length"],
+    ]
+
+    def pcellEval(self, design):
+        rects, pins = compute_geometry(
+            design.getParam("we"),
+            design.getParam("le"),
+        )
+        emit_to_design(design, rects, pins)
+'''
+
     raise ValueError(f"unsupported PCell kind {kind}")
 
 
@@ -1311,7 +1596,30 @@ proc opdkMomCB {{changed}} {{
     iPDK_setParamValue nlayer [format "%d" $nl] $inst 0
     return 1
 }}
+""" + (
+        f"""
+proc opdkBjtCB {{changed}} {{
+    set inst [iPDK_getCurrentInst]
+    if {{$inst eq "" || $inst eq "0"}} {{ return 1 }}
+    set wev [opdkSnapGrid [opdkParseUm [iPDK_getParamValue we $inst]]]
+    if {{$wev < {_fmt_num(cb["bjt_min_e"])}}} {{ set wev {_fmt_num(cb["bjt_min_e"])} }}
+    set lev [opdkSnapGrid [opdkParseUm [iPDK_getParamValue le $inst]]]
+    if {{$lev < {_fmt_num(cb["bjt_min_e"])}}} {{ set lev {_fmt_num(cb["bjt_min_e"])} }}
+    set mv [opdkParseInt [iPDK_getParamValue m $inst] 1]
+    if {{$mv < 1}} {{ set mv 1 }}
+    set eav [expr {{$wev * $lev}}]
+    set epv [expr {{2.0 * ($wev + $lev)}}]
+    iPDK_setParamValue we [opdkFmtUm $wev] $inst 0
+    iPDK_setParamValue le [opdkFmtUm $lev] $inst 0
+    iPDK_setParamValue ea [format "%.9g" $eav] $inst 0
+    iPDK_setParamValue ep [format "%.9g" $epv] $inst 0
+    iPDK_setParamValue m [format "%d" $mv] $inst 0
+    return 1
+}}
 """
+        if cb.get("bjt_min_e") is not None
+        else ""
+    )
 
 
 def _cdf_esc(s: str) -> str:
@@ -1357,6 +1665,12 @@ def _render_aether_cdf(cdf: dict, pc: dict) -> str:
         hsp_comp = ""
         hsp_order = sp.get("termOrder", "A B")
         hsp_inst = sp.get("instParameters", "w l m")
+        hsp_pm = sp.get("propMapping", "")
+    elif kind == "bjt":
+        hsp_prefix = "X"
+        hsp_comp = ""
+        hsp_order = sp.get("termOrder", "C B E")
+        hsp_inst = sp.get("instParameters", "we le m")
         hsp_pm = sp.get("propMapping", "")
     else:
         hsp_prefix = "X"
@@ -1479,6 +1793,20 @@ def _render_hspice_models(parsed: dict) -> dict[str, str]:
                         f".ends {sname}",
                     ]
                 )
+            elif "Q0" in body:
+                m_we = re.search(r"\bwe=(\S+)", body)
+                m_le = re.search(r"\ble=(\S+)", body)
+                m_ra = re.search(r"\(\(we\*le\)/([0-9.eE+-]+)\)", body)
+                def_we = m_we.group(1) if m_we else "2u"
+                def_le = m_le.group(1) if m_le else "2u"
+                ref_a = m_ra.group(1) if m_ra else "4e-12"
+                lib_lines.extend(
+                    [
+                        f".subckt {sname} {ports} we={def_we} le={def_le} m=1",
+                        f"Q0 {ports} {sname}_core '((we*le)/{ref_a})' m='m'",
+                        f".ends {sname}",
+                    ]
+                )
         lib_lines.append(f".endl {corner}")
         lib_lines.append("")
     out[f"{lib}.lib"] = "\n".join(lib_lines)
@@ -1546,12 +1874,14 @@ emp_defineHspiceModelFiles $libName
 
 def _render_categories(parsed: dict) -> dict[str, str]:
     lib = parsed["lib"]
-    groups = {"mosfets": [], "resistors": [], "capacitors": []}
+    groups = {"mosfets": [], "resistors": [], "capacitors": [], "bipolars": []}
     for name, pc in sorted(parsed["pcells"].items()):
         if pc["kind"] == "mos":
             groups["mosfets"].append(name)
         elif pc["kind"] == "res":
             groups["resistors"].append(name)
+        elif pc["kind"] == "bjt":
+            groups["bipolars"].append(name)
         else:
             groups["capacitors"].append(name)
 
@@ -2071,12 +2401,12 @@ def _convert_svrf_lvs(svrf_text: str) -> str:
             elif via == "g_CT":
                 top_layer = toks[0]
                 nsd_like = [t for t in toks[1:] if t in ("nsd", "ntap")]
-                psd_like = [t for t in toks[1:] if t in ("psd", "ptap")]
+                psd_like = [t for t in toks[1:] if t in ("psd", "ptap", "ptap_iso")]
                 po_like = [t for t in toks[1:] if t == "terminal_po"]
                 other_like = [
                     t
                     for t in toks[1:]
-                    if t not in ("nsd", "ntap", "psd", "ptap", "terminal_po")
+                    if t not in ("nsd", "ntap", "psd", "ptap", "ptap_iso", "terminal_po")
                 ]
                 if nsd_like:
                     expr = (
@@ -2105,6 +2435,10 @@ def _convert_svrf_lvs(svrf_text: str) -> str:
                 top_layer = toks[0]
                 for other in toks[1:]:
                     out.append(f"connect ( {top_layer} {other} by {via} )")
+            continue
+        m_cn2 = re.match(r"^CONNECT\s+(\S+)\s+(\S+)$", line)
+        if m_cn2:
+            out.append(f"connect ( {m_cn2.group(1)} {m_cn2.group(2)} )")
             continue
         m_scn = re.match(r"^SCONNECT\s+(\S+)\s+(\S+)$", line)
         if m_scn:
@@ -2174,7 +2508,28 @@ def _convert_svrf_lvs(svrf_text: str) -> str:
                 out.extend(argus_body)
                 out.append("] )")
                 continue
+            # 4) Native BJT (3-terminal C B E): DEVICE Q(pnp) seed psub(C) g_NW(B) psd(E) [
+            m_bjt = re.match(
+                r"^DEVICE\s+Q\((\w+)\)\s+(\S+)\s+(\S+)\(C\)\s+(\S+)\(B\)\s+(\S+)\(E\)\s*\[$",
+                hdr,
+            )
+            if m_bjt:
+                dev, seed_l, c_l, b_l, e_l = m_bjt.groups()
+                argus_body = []
+                for bl in body:
+                    bl2 = re.sub(r"\bAREA\(([^)]+)\)", r"AREA ( \1 )", bl)
+                    argus_body.append("  " + bl2)
+                out.append(
+                    f"device ( Q ( {dev} ) {seed_l} {c_l} ( C ) {b_l} ( B ) {e_l} ( E ) ["
+                )
+                out.extend(argus_body)
+                out.append("] )")
+                continue
             raise ValueError(f"unsupported DEVICE statement in Calibre LVS: {hdr}")
+
+        if line == "LVS REDUCE PARALLEL BIPOLAR YES":
+            out.append("device_merge ( parallel_bjt yes )")
+            continue
 
         # LVS REDUCE <dev> PARALLEL [ ... ]
         if line.startswith("LVS REDUCE ") and line.endswith("["):
@@ -2403,18 +2758,33 @@ def _render_rce_files(parsed: dict) -> dict[str, str]:
     map_lines.append("  terminal_po   terminal_po")
     for sname in seeds:
         map_lines.append(f"  {sname:<13} terminal_po")
+    has_dnw = "g_DNW" in parsed["calibre_lvs"]
     map_lines.extend(
         [
             "  nsd           nsd           SHEETR=0.0001",
             "  ntap          nsd           SHEETR=0.0001",
             "  psd           psd           SHEETR=0.0001",
             "  ptap          psd           SHEETR=0.0001",
-            "  g_NW          SUBSTRATE     precedence = 2",
-            "  psub          SUBSTRATE     precedence = 1",
+            *(["  ptap_iso      psd           SHEETR=0.0001"] if has_dnw else []),
+            *(
+                [
+                    "  g_NW          SUBSTRATE     precedence = 4",
+                    "  pwell_iso     SUBSTRATE     precedence = 3",
+                    "  g_DNW         SUBSTRATE     precedence = 2",
+                    "  psub          SUBSTRATE     precedence = 1",
+                ]
+                if has_dnw
+                else [
+                    "  g_NW          SUBSTRATE     precedence = 2",
+                    "  psub          SUBSTRATE     precedence = 1",
+                ]
+            ),
             "",
             "via_layers",
         ]
     )
+
+    # Note: active _render_rce_files continues below with via_layers
     for idx in range(len(metals) - 1, 0, -1):
         map_lines.append(f"  g_V{idx:<11} g_V{idx}")
     map_lines.extend(
@@ -2647,6 +3017,7 @@ def compile_oa(oa_dir: Path, epdk_dir: Path, parsed: dict) -> dict:
             "mosfets.Cat",
             "resistors.Cat",
             "capacitors.Cat",
+            "bipolars.Cat",
         ):
             src = lib_dir / fname
             if src.is_file():
@@ -2957,6 +3328,9 @@ def verify(epdk_dir: Path, oa_dir: Path | None = None, *, work: Path | None = No
             elif dev == "mom":
                 params = [("l", "4"), ("m", "5"), ("botLayer", "1"), ("topLayer", "3")]
                 golden_rects, _ = pcell_mods[dev].compute_geometry("4", "5", "1", "3")
+            elif hasattr(pcell_mods[dev], "POLARITY"):
+                params = [("we", "4u"), ("le", "2u")]
+                golden_rects, _ = pcell_mods[dev].compute_geometry("4u", "2u")
             else:
                 params = [("w", mos_w_test), ("l", mos_l_default), ("nf", "2")]
                 golden_rects, _ = pcell_mods[dev].compute_geometry(mos_w_test, mos_l_default, "2")
@@ -3180,6 +3554,7 @@ def verify(epdk_dir: Path, oa_dir: Path | None = None, *, work: Path | None = No
         checks["emy2netlist"] = {"ok": True, "formats": nl_results}
 
         # 4. Live Empyrean ALPS simulation (all process corners in both Spectre & HSPICE modes)
+        bjt_devs = [d for d in devices if hasattr(pcell_mods[d], "POLARITY")]
         scs_top = (kit / "models/spectre/toplevel.scs").read_text(encoding="utf-8")
         alps_corners = [
             c for c in re.findall(r"^section\s+(\w+)", scs_top, re.M) if c != "mc"
@@ -3189,6 +3564,14 @@ def verify(epdk_dir: Path, oa_dir: Path | None = None, *, work: Path | None = No
             corner_ok = []
             for cname in alps_corners:
                 if mode == "spectre":
+                    bjt_scs = ""
+                    for bd in bjt_devs:
+                        sign = 1.0 if pcell_mods[bd].POLARITY == "npn" else -1.0
+                        bjt_scs += (
+                            f"Vc_{bd} (vc_{bd} 0) vsource dc={sign * 0.8:g}\n"
+                            f"Vb_{bd} (vb_{bd} 0) vsource dc={sign * 0.7:g}\n"
+                            f"Q_{bd} (vc_{bd} vb_{bd} 0) {bd} we=4u le=2u m=1\n"
+                        )
                     deck_name = f"sim_scs_{cname}.scs"
                     deck = (
                         f'simulator lang=spectre\n'
@@ -3197,9 +3580,18 @@ def verify(epdk_dir: Path, oa_dir: Path | None = None, *, work: Path | None = No
                         f"Mn (out in 0 0) nch w={mos_w_test} l={mos_l_default} nf=2 m=1\n"
                         f"Mp (out in vdd vdd) pch w={mos_w_test} l={mos_l_default} nf=1 m=1\n"
                         f"R1 (out rn) rpoly w={r_w_test} l={r_l_test} m=1\n"
-                        f"C1 (rn 0) mom l_um=4 nfinger=5 nlayer=3\ndcOp dc\n"
+                        f"C1 (rn 0) mom l_um=4 nfinger=5 nlayer=3\n"
+                        f"{bjt_scs}dcOp dc\n"
                     )
                 else:
+                    bjt_hsp = ""
+                    for bd in bjt_devs:
+                        sign = 1.0 if pcell_mods[bd].POLARITY == "npn" else -1.0
+                        bjt_hsp += (
+                            f"Vc_{bd} vc_{bd} 0 {sign * 0.8:g}\n"
+                            f"Vb_{bd} vb_{bd} 0 {sign * 0.7:g}\n"
+                            f"XQ_{bd} vc_{bd} vb_{bd} 0 {bd} we=4u le=2u m=1\n"
+                        )
                     deck_name = f"sim_hsp_{cname}.sp"
                     deck = (
                         f'* ALPS HSPICE check ({cname})\n'
@@ -3208,7 +3600,8 @@ def verify(epdk_dir: Path, oa_dir: Path | None = None, *, work: Path | None = No
                         f"Mn out in 0 0 nch w={mos_w_test} l={mos_l_default} nf=2 m=1\n"
                         f"Mp out in vdd vdd pch w={mos_w_test} l={mos_l_default} nf=1 m=1\n"
                         f"XR1 out rn rpoly w={r_w_test} l={r_l_test} m=1\n"
-                        f"XC1 rn 0 mom l_um=4 nfinger=5 nlayer=3\n.op\n.end\n"
+                        f"XC1 rn 0 mom l_um=4 nfinger=5 nlayer=3\n"
+                        f"{bjt_hsp}.op\n.end\n"
                     )
                 df = run_dir / deck_name
                 df.write_text(deck, encoding="utf-8")
@@ -3377,7 +3770,7 @@ def verify(epdk_dir: Path, oa_dir: Path | None = None, *, work: Path | None = No
         pch_lvt_bulk_gds = argus_dir / "lay_pch_lvt_bulk.gds"
         build_mos_bulk_gds("pch_lvt", True, pch_lvt_bulk_gds)
 
-        for case_name, gds_in, top_name, labels, cdl_body in (
+        argus_cases = [
             (
                 "rpoly",
                 run_dir / "lay_rpoly.gds",
@@ -3412,7 +3805,24 @@ def verify(epdk_dir: Path, oa_dir: Path | None = None, *, work: Path | None = No
                 [],
                 f".SUBCKT lay_pch_lvt d g s b\nMp d g s b pch_lvt W={mos_w_test} L={mos_l_default}\n.ENDS lay_pch_lvt\n",
             ),
-        ):
+        ]
+        for bd in bjt_devs:
+            _, bpins = pcell_mods[bd].compute_geometry("4u", "2u")
+            blabels = []
+            for pname in ("C", "B", "E"):
+                _, x1, y1, x2, y2 = bpins[pname][0]
+                blabels.append((pname.lower(), "M1", (x1 + x2) / 2.0, (y1 + y2) / 2.0))
+            argus_cases.append(
+                (
+                    f"bjt_{bd}",
+                    run_dir / f"lay_{bd}.gds",
+                    f"lay_{bd}",
+                    blabels,
+                    f".SUBCKT lay_{bd} b c e\nQDUT c b e {bd} M=1 $EA=8\n.ENDS lay_{bd}\n",
+                )
+            )
+
+        for case_name, gds_in, top_name, labels, cdl_body in argus_cases:
             cdir = argus_dir / case_name
             cdir.mkdir()
             ly = kdb.Layout()

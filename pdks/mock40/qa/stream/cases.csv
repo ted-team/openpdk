@@ -16,3 +16,6 @@ stream/M3,strmout / strmin / strmout,GDS 14/0 same geometry
 stream/V2,strmout / strmin / strmout,GDS 13/0 same geometry
 stream/M4,strmout / strmin / strmout,GDS 16/0 same geometry
 stream/V3,strmout / strmin / strmout,GDS 15/0 same geometry
+stream/DNW,strmout / strmin / strmout,GDS 8/0 same geometry
+stream/PNP,strmout / strmin / strmout,GDS 24/1 same geometry
+stream/NPN,strmout / strmin / strmout,GDS 25/1 same geometry

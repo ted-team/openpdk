@@ -9,8 +9,9 @@ from sdk import display, gate, geom
 
 COLORS = {}
 INK = "#142f49"
-OUTLINE_LAYERS = {"NW", "NP", "PP", "RES", "LVT", "HVT", "MOM"}
+OUTLINE_LAYERS = {"NW", "DNW", "NP", "PP", "RES", "LVT", "HVT", "MOM", "PNP", "NPN"}
 LAYER_ORDER = [
+    "DNW",
     "NW",
     "NP",
     "PP",
@@ -28,6 +29,8 @@ LAYER_ORDER = [
     "LVT",
     "HVT",
     "MOM",
+    "PNP",
+    "NPN",
 ]
 
 
@@ -185,20 +188,20 @@ def device(folder, name, info, run, spec):
         770, 36, "OA PCell  ·  default", 16, INK, "end"
     )
     layers = sorted({row[0] for row in shapes}, key=lambda k: LAYER_ORDER.index(k) if k in LAYER_ORDER else 99)
+    ct_thin = info["family"] == "BJT"
     for i, layer in enumerate(layers):
         dashed = layer in OUTLINE_LAYERS
+        sw = "0.8" if (ct_thin and layer == "CT") else "1.6"
         for k, x, y, u, v in shapes:
             if k != layer:
                 continue
-            body += rect(
-                left + x * scale,
-                top - v * scale,
-                (u - x) * scale,
-                (v - y) * scale,
-                "none" if dashed else COLORS[k],
-                COLORS[k] if dashed else INK,
-                'stroke-dasharray="6 4"' if dashed else "",
-                opacity=None if dashed else "0.85",
+            op = "" if dashed else ' fill-opacity="0.85"'
+            dash = 'stroke-dasharray="6 4"' if dashed else ""
+            body += (
+                f'<rect x="{left + x * scale:.2f}" y="{top - v * scale:.2f}" '
+                f'width="{(u - x) * scale:.2f}" height="{(v - y) * scale:.2f}" '
+                f'fill="{"none" if dashed else COLORS[k]}"{op} '
+                f'stroke="{COLORS[k] if dashed else INK}" stroke-width="{sw}" {dash}/>'
             )
         col = i // 7
         row_i = i % 7
@@ -212,11 +215,24 @@ def device(folder, name, info, run, spec):
         x, y, u, v = entries[0]["bbox_um"]
         cx = left + (x + u) / 2 * scale
         cy = top - (y + v) / 2 * scale
-        if pname == "B":
+        if pname == "B" and info["family"] == "MOS":
             cy = top - v * scale + 16
             cx = left + u * scale - 18
         elif pname == "G":
             cy = top - y * scale + 16
+        elif info["family"] == "BJT":
+            if pname == "B":
+                cx = left + (x + u) / 2 * scale - 28
+                cy = top - (y + v) / 2 * scale + 5
+            elif pname == "C":
+                cx = left + (x + u) / 2 * scale + 28
+                cy = top - y * scale + 14
+            else:
+                cy = cy + 5
+            body += (
+                f'<rect x="{cx - 10:.2f}" y="{cy - 14:.2f}" width="20" height="18" '
+                f'rx="4" fill="#ffffff" fill-opacity="0.94" stroke="{INK}" stroke-width="1.2"/>'
+            )
         body += text(cx, cy, pname, 14, INK)
     param_str = "  ".join(f"{k}={v}" for k, v in default_params.items())
     body += text(520, 88, param_str, 15, INK, "start")

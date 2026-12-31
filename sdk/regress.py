@@ -1,5 +1,5 @@
 from .spec import supply
-from . import mom, stream, netlist
+from . import bjt, geom, mom, stream, netlist
 from pathlib import Path
 import subprocess
 from .spec import check
@@ -178,10 +178,46 @@ def run(spec, lib, acceptance=False):
                 c: mom.measure(layout, spec, name, length, count, c, top - bot + 1)
                 for c in spec["corners"]
             }
-    return dict(
+    bjts = {}
+    for name, d in spec.get("bjt", {}).items():
+        for we, le in bjt.cases_for(spec, name):
+            cell = f"test_{name}_{we:g}x{le:g}"
+            layout = read_shapes(cell, spec)
+            drc(spec, layout)
+            broken = dict(layout)
+            broken[d["marker"]] = []
+            expect_failure(lambda: bjt.extract(broken, spec, name), "BJT marker count")
+            if spec["schematic"]:
+                ea = round(we * le, 9)
+                ep = round(2.0 * (we + le), 9)
+                check(
+                    netlist.read_oa(cell, spec)
+                    == {
+                        "DUT": (
+                            name,
+                            ["c", "b", "e"],
+                            dict(
+                                we=geom.format_um(we),
+                                le=geom.format_um(le),
+                                ea=f"{ea:g}",
+                                ep=f"{ep:g}",
+                                m="1",
+                            ),
+                        )
+                    },
+                    cell + " BJT schematic mismatch",
+                )
+            bjts[cell] = {
+                c: bjt.measure(layout, spec, name, we, le, c)
+                for c in spec["corners"]
+            }
+    out = dict(
         **technology,
         rules=rules,
         delay=delays,
         resistance_ohm=ohms,
         capacitance_ff=caps,
     )
+    if bjts:
+        out["ic_uA"] = bjts
+    return out

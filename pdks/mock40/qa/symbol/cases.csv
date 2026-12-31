@@ -31,3 +31,11 @@ symbol/mom.symbol,OA terminals and CDF termOrder,A B
 symbol/mom.spectre,OA terminals and CDF termOrder,A B
 symbol/mom.auCdl,OA terminals and CDF termOrder,A B
 symbol/mom.auLvs,OA terminals and CDF termOrder,A B
+symbol/pnp.symbol,OA terminals and CDF termOrder,C B E
+symbol/pnp.spectre,OA terminals and CDF termOrder,C B E
+symbol/pnp.auCdl,OA terminals and CDF termOrder,C B E
+symbol/pnp.auLvs,OA terminals and CDF termOrder,C B E
+symbol/npn.symbol,OA terminals and CDF termOrder,C B E
+symbol/npn.spectre,OA terminals and CDF termOrder,C B E
+symbol/npn.auCdl,OA terminals and CDF termOrder,C B E
+symbol/npn.auLvs,OA terminals and CDF termOrder,C B E

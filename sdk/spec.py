@@ -117,6 +117,7 @@ def validate_montecarlo(mc):
     proc, mis = mc["process"], mc["mismatch"]
     check(isinstance(proc, dict) and isinstance(mis, dict), "montecarlo blocks must be dicts")
     p_keys = {"dvth_n_V", "dvth_p_V", "du0_n_rel", "du0_p_rel", "dr_rel", "dc_rel"}
+    p_opt = {"dis_bjt_rel"}
     m_keys = {
         "avt_n_mV_um",
         "avt_p_mV_um",
@@ -125,8 +126,13 @@ def validate_montecarlo(mc):
         "ar_pct_um",
         "ac_pct_um",
     }
-    check(set(proc) == p_keys, "invalid montecarlo.process keys")
-    check(set(mis) == m_keys, "invalid montecarlo.mismatch keys")
+    m_opt = {"avbe_mV_um"}
+    check(p_keys <= set(proc) <= (p_keys | p_opt), "invalid montecarlo.process keys")
+    check(m_keys <= set(mis) <= (m_keys | m_opt), "invalid montecarlo.mismatch keys")
+    if "dis_bjt_rel" in proc:
+        check(0 <= number(proc["dis_bjt_rel"]) < 0.5, "invalid montecarlo.process.dis_bjt_rel")
+    if "avbe_mV_um" in mis:
+        check(0 <= number(mis["avbe_mV_um"]) < 20, "invalid montecarlo.mismatch.avbe_mV_um")
     check(
         0 < number(proc["dvth_n_V"]) < 0.2
         and 0 < number(proc["dvth_p_V"]) < 0.2
@@ -180,6 +186,13 @@ def validate_bsim4(c):
         )
 
 
+def request_sort_key(path):
+    """Sort request filenames by leading numeric prefix so 100-bjt.json follows 90-*.json."""
+    name = getattr(path, "name", str(path))
+    m = re.match(r"^(\d+)-", name)
+    return (0, int(m.group(1)), name) if m else (1, 0, name)
+
+
 def inputs(folder):
     """An example ships one ordered definition. Development trees use separate files."""
     definition = folder.parent / "pdk.json"
@@ -188,7 +201,7 @@ def inputs(folder):
         check(isinstance(modules, dict), "expected a map of PDK modules")
         for i, (name, body) in enumerate(modules.items()):
             yield folder / f"{10*i:02}-{identifier(name)}.json", body
-    for path in sorted(folder.glob("*.json")):
+    for path in sorted(folder.glob("*.json"), key=request_sort_key):
         yield path, json.loads(path.read_text())
 
 
@@ -206,6 +219,7 @@ def load(folder):
         mos={},
         resistors={},
         capacitors={},
+        bjt={},
     )
     history = {}
     for f, req in inputs(folder):
@@ -344,6 +358,10 @@ def load(folder):
                     f"cell collision {name}",
                 )
                 names.add(name)
+    if spec["bjt"]:
+        from . import bjt
+
+        bjt.validate(spec, names, markers)
     for key, r in spec["rules"].items():
         check(
             isinstance(r, list)

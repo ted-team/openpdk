@@ -5,7 +5,7 @@
 <rect x="0" y="0" width="960" height="44" rx="12" fill="#0f2947"/>
 <rect x="0" y="28" width="960" height="16" fill="#0f2947"/>
 <text x="20" y="28" font-size="14.5" font-weight="700" class="inv" style="fill:#ffffff">mock40 OTA5 5-Transistor Op-Amp Quantitative Results (Acceptance Targets · VDD=1.1 V · CL=1 pF)</text>
-<rect x="20" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="32" y="74" class="tiny">Calibre DRC</text><text x="32" y="94" class="h2" style="fill:#0b6bcb">44 Rules Signoff</text>
+<rect x="20" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="32" y="74" class="tiny">Calibre DRC</text><text x="32" y="94" class="h2" style="fill:#0b6bcb">50 Rules Signoff</text>
 <rect x="254" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="266" y="74" class="tiny">Physical LVS</text><text x="266" y="94" class="h2" style="fill:#0b6bcb">NTAP/PTAP No Virtual</text>
 <rect x="488" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="500" y="74" class="tiny">Zero-Vtie xRC</text><text x="500" y="94" class="h2" style="fill:#0b6bcb">Area ≤ 0.1% · INP=INN</text>
 <rect x="722" y="56" width="220" height="48" rx="7" fill="#ffffff" stroke="#0b6bcb" stroke-width="1.4"/><text x="734" y="74" class="tiny">Dual Backend</text><text x="734" y="94" class="h2" style="fill:#0b6bcb">TED Primary + M3 Rails</text>

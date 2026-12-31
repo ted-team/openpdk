@@ -11,6 +11,10 @@ aucdl:
     l: l_um
     m: nfinger
     nlayer: nlayer
+  Bipolar:
+    ea: ea
+    ep: ep
+    m: m
 scs:
   Mosfet:
     l: l
@@ -26,6 +30,10 @@ scs:
     l: l_um
     m: nfinger
     nlayer: nlayer
+  Bipolar:
+    we: we
+    le: le
+    m: m
 json:
   Mosfet:
     l: l
@@ -40,3 +48,7 @@ json:
     l: l_um
     m: nfinger
     nlayer: nlayer
+  Bipolar:
+    we: we
+    le: le
+    m: m

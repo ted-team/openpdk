@@ -1,6 +1,6 @@
 # mock40 Acceptance Suite
 
-This directory ships with the device library. Each module's `cases.csv` specifies case IDs, stimuli, and pass criteria, derived automatically from the process specification (568 cases total). Test data and runner scripts are maintained together with the matching SDK. Do not load library-writing SKILL scripts into an active design workspace.
+This directory ships with the device library. Each module's `cases.csv` specifies case IDs, stimuli, and pass criteria, derived automatically from the process specification (676 cases total). Test data and runner scripts are maintained together with the matching SDK. Do not load library-writing SKILL scripts into an active design workspace.
 
 Run `python3 run.py --list` here to view the test plan, `python3 run.py --empyrean` (or `python3 epdk/verify.py`) to run the Empyrean Aether / ALPS / Argus / RCExplorer (RCE) QA suite, or `python3 run.py` to execute the full acceptance gate. In a relocated standalone delivery tree, run `python3 run.py --sdk /path/to/openpdk` pointing to the matching SDK checkout. The entrypoint audits bundled QA files and kit sources first, verifies local models and any pre-compiled OA database on relocated copies, and then executes the full SDK gate. Source-only archives without pre-compiled OA rebuild from an empty directory.
 

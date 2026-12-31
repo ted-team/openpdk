@@ -175,3 +175,27 @@ drc/M4.ENC.V3.below,0.025 um,violation
 drc/M4.ENC.V3.equal,0.03 um,clean
 drc/M4.ENC.V3.above,0.035 um,clean
 drc/M4.ENC.V3.stream,out.gds,clean
+drc/DNW.W.below,0.795 um,violation
+drc/DNW.W.equal,0.8 um,clean
+drc/DNW.W.above,0.805 um,clean
+drc/DNW.W.stream,out.gds,clean
+drc/DNW.S.below,0.795 um,violation
+drc/DNW.S.equal,0.8 um,clean
+drc/DNW.S.above,0.805 um,clean
+drc/DNW.S.stream,out.gds,clean
+drc/PNP.W.below,0.495 um,violation
+drc/PNP.W.equal,0.5 um,clean
+drc/PNP.W.above,0.505 um,clean
+drc/PNP.W.stream,out.gds,clean
+drc/NPN.W.below,0.495 um,violation
+drc/NPN.W.equal,0.5 um,clean
+drc/NPN.W.above,0.505 um,clean
+drc/NPN.W.stream,out.gds,clean
+drc/PNP.DISJOINT.NPN.below,overlap,violation
+drc/PNP.DISJOINT.NPN.equal,abut,clean
+drc/PNP.DISJOINT.NPN.above,separate,clean
+drc/PNP.DISJOINT.NPN.stream,out.gds,clean
+drc/NPN.ENC.DNW.below,0.095 um,violation
+drc/NPN.ENC.DNW.equal,0.1 um,clean
+drc/NPN.ENC.DNW.above,0.105 um,clean
+drc/NPN.ENC.DNW.stream,out.gds,clean

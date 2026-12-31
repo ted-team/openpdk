@@ -1,0 +1,31 @@
+view:
+  - auCdl
+  - auLvs
+  - layout
+  - spectre
+  - symbol
+category: Bipolars
+model_map:
+  pnp:
+    lvs: pnp
+    sim: pnp
+cdf_map: null
+initial:
+  lvs: q
+  spectre: q
+  hspice: x
+  hsim: x
+module_name: VerticalPNP
+terminal_map:
+  C: C
+  B: B
+  E: E
+sim_to_cdf_map:
+  we: we
+  le: le
+  m: m
+lvs_to_cdf_map:
+  ea: ea
+  m: m
+nf_even: null
+finger_num_even: null

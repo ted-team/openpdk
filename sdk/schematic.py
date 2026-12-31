@@ -1,5 +1,5 @@
 """Device symbols, unified CDF with callbacks (Layout XL ready), and Spectre models."""
-from . import geom
+from . import bjt, geom
 from .spec import model
 
 VIEWS = ("symbol", "spectre", "auCdl", "auLvs")
@@ -13,6 +13,8 @@ def devices(spec):
         yield name, "r"
     for name in spec["capacitors"]:
         yield name, "c"
+    for name, d in spec.get("bjt", {}).items():
+        yield name, d["polarity"]
 
 
 def geometry(kind):
@@ -29,6 +31,20 @@ def geometry(kind):
         ]
         tip, tail = (0, 1) if sign == 1 else (1, 0)
         lines.append([(tail, 0.52), (tip, 0), (tail, -0.52)])
+    elif kind in ("pnp", "npn"):
+        if kind == "npn":
+            pins = {"C": (0, 4), "B": (-4, 0), "E": (0, -4)}
+            arrow = [(-0.85, -1.85), (-0.2, -2.0), (-0.35, -1.35)]
+        else:
+            pins = {"C": (0, -4), "B": (-4, 0), "E": (0, 4)}
+            arrow = [(-0.35, 1.35), (-1.0, 1.2), (-0.85, 1.85)]
+        lines = [
+            [(-4, 0), (-1.2, 0)],
+            [(-1.2, -2.2), (-1.2, 2.2)],
+            [(-1.2, 1.0), (0, 2.2), (0, 4)],
+            [(-1.2, -1.0), (0, -2.2), (0, -4)],
+            arrow,
+        ]
     else:
         pins = {"A": (0, 4), "B": (0, -4)}
         if kind == "r":
@@ -59,7 +75,16 @@ def point(x, y):
     return f"{x/16}:{y/16}"
 
 
-def defaults(kind, spec=None):
+def defaults(kind, spec=None, name=None):
+    if kind in ("pnp", "npn"):
+        if spec is not None and spec.get("bjt"):
+            d = spec["bjt"].get(name) if name else next(
+                (v for v in spec["bjt"].values() if v["polarity"] == kind),
+                None,
+            )
+            if d:
+                return bjt.default_params(d)
+        return [("we", "2u"), ("le", "2u"), ("ea", "4"), ("ep", "8"), ("m", "1")]
     if kind == "c":
         return [
             ("l", "4"),
@@ -147,15 +172,41 @@ procedure(opdkMomCB(changed)
   )
   t
  ))
+""" + (
+        f"""
+procedure(opdkBjtCB(changed)
+ let((wev lev mv)
+  when(boundp('cdfgData) && cdfgData
+   wev=max({bjt.metrics(spec)['min_e']:g} opdkSnapGrid(opdkParseUm(cdfgData->we->value)))
+   lev=max({bjt.metrics(spec)['min_e']:g} opdkSnapGrid(opdkParseUm(cdfgData->le->value)))
+   mv=max(1 fix(round(if(stringp(cdfgData->m->value) then cdfParseFloatString(cdfgData->m->value) else float(cdfgData->m->value)))))
+   cdfgData->we->value=opdkFmtUm(wev)
+   cdfgData->le->value=opdkFmtUm(lev)
+   cdfgData->ea->value=sprintf(nil "%.9g" wev * lev)
+   cdfgData->ep->value=sprintf(nil "%.9g" 2.0 * (wev + lev))
+   cdfgData->m->value=sprintf(nil "%d" mv)
+  )
+  t
+ ))
 """
+        if spec.get("bjt")
+        else ""
+    )
 
 
 def symbol_parts(lib, name, kind, spec=None):
     pins, lines = geometry(kind)
-    prefix = dict(n="M", p="M", r="R", c="X")[kind]
+    prefix = dict(n="M", p="M", r="R", c="X", pnp="Q", npn="Q")[kind]
     order = " ".join(pins)
-    params = defaults(kind, spec)
-    cb_fn = {"n": "opdkMosCB", "p": "opdkMosCB", "r": "opdkResCB", "c": "opdkMomCB"}[kind]
+    params = defaults(kind, spec, name=name)
+    cb_fn = {
+        "n": "opdkMosCB",
+        "p": "opdkMosCB",
+        "r": "opdkResCB",
+        "c": "opdkMomCB",
+        "pnp": "opdkBjtCB",
+        "npn": "opdkBjtCB",
+    }[kind]
     il = f"""
  cdf=cdfCreateBaseCellCDF(ddGetObj("{lib}" "{name}"))
  cdfCreateParam(cdf ?name "model" ?type "string" ?defValue "{name}" ?prompt "Model" ?editable "nil" ?storeDefault "yes")
@@ -169,10 +220,15 @@ def symbol_parts(lib, name, kind, spec=None):
         "botLayer": "Bottom Metal (1-4)",
         "topLayer": "Top Metal (1-4)",
         "nlayer": "Layer Count",
+        "we": "Emitter Width",
+        "le": "Emitter Length",
+        "ea": "Emitter Area (um^2)",
+        "ep": "Emitter Perimeter (um)",
     }
     for key, value in params:
-        editable = '"nil"' if key == "nlayer" else '"t"'
-        cb_clause = "" if key == "nlayer" else f' ?callback "{cb_fn}(\'{key})"'
+        readonly = key in ("nlayer", "ea", "ep")
+        editable = '"nil"' if readonly else '"t"'
+        cb_clause = "" if readonly else f' ?callback "{cb_fn}(\'{key})"'
         il += (
             f' cdfCreateParam(cdf ?name "{key}" ?type "string" ?defValue "{value}"'
             f' ?prompt "{prompts[key]}" ?editable {editable} ?parseAsNumber "yes"'
@@ -190,20 +246,28 @@ def symbol_parts(lib, name, kind, spec=None):
         mapping = "nil"
         cdlkeys = "L W M"
         cdlmap = "(nil L l W w M m)"
+    elif kind in ("pnp", "npn"):
+        label_keys = "we le m"
+        netkeys = "we le m"
+        mapping = "nil"
+        cdlkeys = "EA M"
+        cdlmap = "(nil EA ea M m)"
     else:
         label_keys = "l m nlayer"
         netkeys = "l_um nfinger nlayer"
         mapping = "(nil l_um l nfinger m)"
         cdlkeys = "L_UM NFINGER NLAYER"
         cdlmap = "(nil L_UM l NFINGER m NLAYER nlayer)"
-    comp = dict(n="nmos", p="pmos", r="res", c="subcircuit")[kind]
-    cdlproc = "ansCdlSubcktCall" if kind == "c" else "ansCdlCompPrim"
-    cdlcomp = f'"{name}"' if kind == "c" else comp
+    comp = dict(n="nmos", p="pmos", r="res", c="subcircuit", pnp="bjt", npn="bjt")[kind]
+    is_subckt_cdl = kind == "c"
+    cdlproc = "ansCdlSubcktCall" if is_subckt_cdl else "ansCdlCompPrim"
+    cdlcomp = f'"{name}"' if is_subckt_cdl else comp
+    cdlprefix = "X" if is_subckt_cdl else prefix
     il += f"""
  cdf~>simInfo='(nil
    spectre (nil termOrder ({order}) namePrefix "" componentName "{name}" otherParameters (model) instParameters ({netkeys}) propMapping {mapping})
-   auCdl (nil termOrder ({order}) namePrefix "{prefix}" componentName {cdlcomp} modelName "{name}" netlistProcedure {cdlproc} instParameters ({cdlkeys}) propMapping {cdlmap})
-   auLvs (nil termOrder ({order}) namePrefix "{prefix}" componentName {cdlcomp} modelName "{name}" netlistProcedure {cdlproc} instParameters ({cdlkeys}) propMapping {cdlmap}))
+   auCdl (nil termOrder ({order}) namePrefix "{cdlprefix}" componentName {cdlcomp} modelName "{name}" netlistProcedure {cdlproc} instParameters ({cdlkeys}) propMapping {cdlmap})
+   auLvs (nil termOrder ({order}) namePrefix "{cdlprefix}" componentName {cdlcomp} modelName "{name}" netlistProcedure {cdlproc} instParameters ({cdlkeys}) propMapping {cdlmap}))
  cdf~>paramLabelSet="{label_keys}"
  cdfSaveCDF(cdf)
 """
@@ -365,7 +429,45 @@ def circuits(spec, lib, target=None):
                 ),
                 target,
             )
+    for name, d in spec.get("bjt", {}).items():
+        for we, le in bjt.cases_for(spec, name):
+            ea = round(we * le, 9)
+            ep = round(2.0 * (we + le), 9)
+            il += bjt_circuit(
+                lib,
+                f"test_{name}_{we:g}x{le:g}",
+                name,
+                d["polarity"],
+                dict(
+                    we=geom.format_um(we),
+                    le=geom.format_um(le),
+                    ea=f"{ea:g}",
+                    ep=f"{ep:g}",
+                    m="1",
+                ),
+                target,
+            )
     return il
+
+
+def bjt_circuit(lib, cell, name, pol, params, target=None):
+    top_port, bot_port = ("c", "e") if pol == "npn" else ("e", "c")
+    return circuit(
+        lib,
+        cell,
+        [("DUT", name, 0, params)],
+        [
+            (top_port, "inputOutput", 6, 6),
+            ("b", "inputOutput", -6, 0),
+            (bot_port, "inputOutput", 6, -6),
+        ],
+        [
+            [(6, 6), (0, 6), (0, 4)],
+            [(-6, 0), (-4, 0)],
+            [(6, -6), (0, -6), (0, -4)],
+        ],
+        target=target,
+    )
 
 
 def passive(lib, cell, name, params, target=None):
@@ -396,6 +498,15 @@ parameters l_um=4 nfinger=4 nlayer=1
 Cmom (a b) capacitor c=nlayer*(nfinger-1)*(l_um-{m['mom_fw']:g})*{d['edge_ff_um']}e-15
 ends {dev}
 """
+    for dev, d in spec.get("bjt", {}).items():
+        def_w = geom.format_um(float(d["default_w"]))
+        def_l = geom.format_um(float(d["default_l"]))
+        ref_a = bjt.ref_area_um2(d) * 1e-12
+        text += f"""subckt {dev} (c b e)
+parameters we={def_w} le={def_l}
+Q0 (c b e) {dev}_core area=((we*le)/{ref_a:g})
+ends {dev}
+"""
     (path / f"{corner}.scs").write_text(text)
 
 
@@ -414,16 +525,27 @@ def mc_models(path, spec):
     for vt, d in spec["mos"].items():
         for pol in "np":
             sp += mos_card(model(pol, vt) + "_mc_core", pol, d, tt, noise) + "\n"
+    for bname, bd in spec.get("bjt", {}).items():
+        sp += bjt.spice_card(bname + "_mc_core", bd, "tt", tt, noise) + "\n"
     (path / "mc.sp").write_text(sp)
 
+    has_bjt = bool(spec.get("bjt"))
+    bjt_proc_decl = " mc_dis_bjt_g=0" if has_bjt else ""
+    bjt_mis_decl = " mc_dis_bjt_m=0" if has_bjt else ""
+    bjt_proc_line = (
+        [f"    vary mc_dis_bjt_g dist=gauss std={proc.get('dis_bjt_rel', 0.04):g}"]
+        if has_bjt
+        else []
+    )
+    bjt_mis_line = ["    vary mc_dis_bjt_m dist=gauss std=1"] if has_bjt else []
     lines = [
         "simulator lang=spectre",
         'include "mc.sp"',
         (
             "parameters mc_dvth_n_g=0 mc_dvth_p_g=0 mc_du0_n_g=0 mc_du0_p_g=0 "
-            "mc_dr_g=0 mc_dc_g=0 "
+            f"mc_dr_g=0 mc_dc_g=0{bjt_proc_decl} "
             "mc_dvth_n_m=0 mc_dvth_p_m=0 mc_du0_n_m=0 mc_du0_p_m=0 "
-            "mc_dr_m=0 mc_dc_m=0"
+            f"mc_dr_m=0 mc_dc_m=0{bjt_mis_decl}"
         ),
         "statistics {",
         "  process {",
@@ -433,6 +555,7 @@ def mc_models(path, spec):
         f"    vary mc_du0_p_g  dist=gauss std={proc['du0_p_rel']:g}",
         f"    vary mc_dr_g     dist=gauss std={proc['dr_rel']:g}",
         f"    vary mc_dc_g     dist=gauss std={proc['dc_rel']:g}",
+        *bjt_proc_line,
         "  }",
         "  mismatch {",
         "    vary mc_dvth_n_m dist=gauss std=1",
@@ -441,6 +564,7 @@ def mc_models(path, spec):
         "    vary mc_du0_p_m  dist=gauss std=1",
         "    vary mc_dr_m     dist=gauss std=1",
         "    vary mc_dc_m     dist=gauss std=1",
+        *bjt_mis_line,
         "  }",
         "}",
     ]
@@ -493,6 +617,26 @@ def mc_models(path, spec):
                 f"ends {dev}",
             ]
         )
+    if has_bjt:
+        # Convert Pelgrom Avbe (mV*um) to relative Is/area mismatch at 27 C (Vt = 25.865 mV)
+        avbe_rel = round(mis.get("avbe_mV_um", 1.5) / 25.865, 6)
+        for dev, d in spec["bjt"].items():
+            def_w = geom.format_um(float(d["default_w"]))
+            def_l = geom.format_um(float(d["default_l"]))
+            ref_a = bjt.ref_area_um2(d) * 1e-12
+            lines.extend(
+                [
+                    f"subckt {dev} (c b e)",
+                    f"parameters we={def_w} le={def_l}",
+                    "parameters area_um2=max(we*le*1e12, 1e-4)",
+                    (
+                        f"Q0 (c b e) {dev}_mc_core "
+                        f"area=max(1e-4, ((we*le)/{ref_a:g})"
+                        f"*(1 + mc_dis_bjt_g + ({avbe_rel:g}/sqrt(area_um2))*mc_dis_bjt_m))"
+                    ),
+                    f"ends {dev}",
+                ]
+            )
     (path / "mc.scs").write_text("\n".join(lines) + "\n")
 
 

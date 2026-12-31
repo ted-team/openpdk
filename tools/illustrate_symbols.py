@@ -7,17 +7,18 @@ from sdk.spec import load
 
 def render(name, kind, spec):
     pins, lines = geometry(kind)
+    pin_label = "D · G · S · B" if kind in "np" else ("C · B · E" if kind in ("pnp", "npn") else "A · B")
     svg = [
         f"""<svg xmlns="http://www.w3.org/2000/svg" width="700" height="300" viewBox="0 0 700 300" data-id="{name}">
 <title>{name} · OA symbol</title>
 <rect width="700" height="300" rx="12" fill="#f4f8fc"/>
 <g font-family="DejaVu Sans, sans-serif" fill="#142f49">
 <text x="365" y="92" font-size="26" font-weight="bold">{name}</text>
-<text x="365" y="126" font-size="16">{"D · G · S · B" if kind in "np" else "A · B"}</text>
+<text x="365" y="126" font-size="16">{pin_label}</text>
 <path d="M365 149h260" stroke="#bacfdf"/>
 <text x="365" y="181" font-size="16">CDF defaults</text>"""
     ]
-    defs = "   ".join(f"{k}={v}" for k, v in defaults(kind, spec))
+    defs = "   ".join(f"{k}={v}" for k, v in defaults(kind, spec, name=name))
     svg.append(f'<text x="365" y="211" font-size="15">{defs}</text>')
     for line in lines:
         coords = " ".join(f"{175+25*x},{150-25*y}" for x, y in line)

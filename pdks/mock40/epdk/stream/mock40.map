@@ -25,3 +25,6 @@ M4	drawing	16	0
 M4	pin	16	1
 M4	label	16	2
 V3	drawing	15	0
+DNW	drawing	8	0
+PNP	drawing	24	1
+NPN	drawing	25	1

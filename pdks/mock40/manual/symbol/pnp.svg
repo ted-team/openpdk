@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="300" viewBox="0 0 700 300" data-id="pnp">
+<title>pnp · OA symbol</title>
+<rect width="700" height="300" rx="12" fill="#f4f8fc"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#142f49">
+<text x="365" y="92" font-size="26" font-weight="bold">pnp</text>
+<text x="365" y="126" font-size="16">C · B · E</text>
+<path d="M365 149h260" stroke="#bacfdf"/>
+<text x="365" y="181" font-size="16">CDF defaults</text>
+<text x="365" y="211" font-size="15">we=2u   le=2u   ea=4   ep=8   m=1</text>
+<polyline points="75,150 145.0,150" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="145.0,205.0 145.0,95.0" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="145.0,125.0 175,95.0 175,50" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="145.0,175.0 175,205.0 175,250" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<polyline points="166.25,116.25 150.0,120.0 153.75,103.75" fill="none" stroke="#153754" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="175" cy="250" r="6" fill="#087c80"/>
+<text x="175" y="280" text-anchor="middle" font-size="18">C</text>
+<circle cx="75" cy="150" r="6" fill="#087c80"/>
+<text x="51" y="156" text-anchor="middle" font-size="18">B</text>
+<circle cx="175" cy="50" r="6" fill="#087c80"/>
+<text x="175" y="32" text-anchor="middle" font-size="18">E</text>
+</g></svg>

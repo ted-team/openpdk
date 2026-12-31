@@ -28,4 +28,12 @@ pcell_rules_registry = PCellRulesRegistry(
         ],
         defaults=[],
     ),
+    bjt=PCellRules(
+        mappings=[
+            ParamMapping("we"),
+            ParamMapping("le"),
+            ParamMapping("m"),
+        ],
+        defaults=[],
+    ),
 )

@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import tempfile
 
-from .spec import local_mock, check, identifier, load
+from .spec import local_mock, check, identifier, load, request_sort_key
 from .build import generate
 from .rules import boundaries
 from .regress import run
@@ -303,7 +303,8 @@ def add(folder, src):
         "use a numeric prefix and .json",
     )
     check(
-        src.name > max(f.name for f in folder.glob("*.json")),
+        request_sort_key(src.name)
+        > max(request_sort_key(f.name) for f in folder.glob("*.json")),
         "append requests in lexical order",
     )
     with tempfile.TemporaryDirectory() as tmp:

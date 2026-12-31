@@ -200,7 +200,7 @@ def catalog(spec, kind, corner=None):
                 yield name, src, dict(
                     ports=list(geometry(family)[0]),
                     views=VIEWS,
-                    cdf=dict(defaults(family, spec)),
+                    cdf=dict(defaults(family, spec, name=name)),
                     model=name,
                 )
         if kind == "layer":
@@ -256,6 +256,12 @@ def catalog(spec, kind, corner=None):
                 "A B",
                 "Single/multi-layer M1-M4 dual buses and interdigitated fingers, bus via arrays across stacked layers, MOM marker coverage, comparing finger length l, total fingers m, and stack count nlayer",
             ),
+            (
+                "bjt",
+                "BJT",
+                "C B E",
+                "Concentric emitter/base/collector active rings with NP/PP implants, NW/DNW well isolation, BJT recognition marker (PNP/NPN), physical M1 terminals, extracted as native Q bipolar devices comparing emitter area A ($EA) with parallel bipolar reduction",
+            ),
         ]:
             for key, d in req.get(group, {}).items():
                 for name in (
@@ -273,6 +279,17 @@ def catalog(spec, kind, corner=None):
                                     "m": "Total fingers across both terminals, integer >= 2, default 4",
                                     "botLayer": "Bottom metal layer index (1..4), default 2",
                                     "topLayer": "Top metal layer index (botLayer..4), default 2",
+                                },
+                            )
+                        elif group == "bjt":
+                            item.update(
+                                ports=ports,
+                                params_um=["we", "le"],
+                                polarity=d["polarity"],
+                                well=d.get("well") or "NW",
+                                parameters={
+                                    "we": f"Emitter OD width (µm), >= {d['min_w']:g}, default {d['default_w']:g}",
+                                    "le": f"Emitter OD length (µm), >= {d['min_w']:g}, default {d['default_l']:g}",
                                 },
                             )
                         elif group == "mos":
@@ -296,6 +313,28 @@ def catalog(spec, kind, corner=None):
                                 if noise and noise.get("resistor_thermal"):
                                     row_r["isnoisy"] = True
                                 values[cname] = row_r
+                            elif group == "bjt":
+                                from . import bjt
+
+                                cp = bjt.corner_params(d, cname, c)
+                                pt = bjt.dc_point(d, cname, c)
+                                row_b = dict(
+                                    polarity=d["polarity"],
+                                    level=1,
+                                    is_A=cp["is"],
+                                    bf=cp["bf"],
+                                    vaf_V=cp["vaf"],
+                                    ikf_A=cp["ikf"],
+                                    rb_ohm=cp["rb"],
+                                    re_ohm=cp["re"],
+                                    rc_ohm=cp["rc"],
+                                    ic_anchor_uA=round(pt["ic_A"] * 1e6, 4),
+                                    beta_anchor=round(pt["beta"], 3),
+                                )
+                                if noise:
+                                    row_b["kf"] = cp.get("kf", 1e-15 if d["polarity"] == "pnp" else 5e-16)
+                                    row_b["af"] = cp.get("af", 1.0)
+                                values[cname] = row_b
                             else:
                                 from . import geom
 
@@ -321,6 +360,11 @@ def catalog(spec, kind, corner=None):
                                 item["montecarlo"] = dict(
                                     process_dr_rel=mc["process"]["dr_rel"],
                                     mismatch_ar_pct_um=mc["mismatch"]["ar_pct_um"],
+                                )
+                            elif group == "bjt":
+                                item["montecarlo"] = dict(
+                                    process_dis_rel=mc["process"].get("dis_bjt_rel", 0.04),
+                                    mismatch_avbe_mV_um=mc["mismatch"].get("avbe_mV_um", 1.5),
                                 )
                             else:
                                 item["montecarlo"] = dict(

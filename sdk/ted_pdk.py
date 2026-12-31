@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tempfile
 
-from . import build, calibre, display, geom, schematic, technology
+from . import bjt, build, calibre, display, geom, schematic, technology
 from .connectivity import METALS
 from .spec import check, identifier, load, model, mos_card, supply
 from .workspace import location
@@ -210,8 +210,21 @@ def _route_json(spec):
     return {"metals": metals, "vias": via_entries}
 
 
-def _pcell_params_py():
-    return """from ted_pdk_adapter import ParamMapping, PCellRules, PCellRulesRegistry
+def _pcell_params_py(has_bjt=False):
+    bjt_block = (
+        """    bjt=PCellRules(
+        mappings=[
+            ParamMapping("we"),
+            ParamMapping("le"),
+            ParamMapping("m"),
+        ],
+        defaults=[],
+    ),
+"""
+        if has_bjt
+        else ""
+    )
+    return f"""from ted_pdk_adapter import ParamMapping, PCellRules, PCellRulesRegistry
 
 pcell_rules_registry = PCellRulesRegistry(
     mosfet=PCellRules(
@@ -241,7 +254,7 @@ pcell_rules_registry = PCellRulesRegistry(
         ],
         defaults=[],
     ),
-)
+{bjt_block})
 """
 
 
@@ -309,6 +322,22 @@ def _mom_cell_yaml(name):
         "lvs_to_cdf_map": {"l_um": "l", "nfinger": "m", "nlayer": "nlayer"},
         "nf_even": None,
         "finger_num_even": False,
+    }
+
+
+def _bjt_cell_yaml(name, pol):
+    return {
+        "view": ["auCdl", "auLvs", "layout", "spectre", "symbol"],
+        "category": "Bipolars",
+        "model_map": {name: {"lvs": name, "sim": name}},
+        "cdf_map": None,
+        "initial": {"lvs": "q", "spectre": "q", "hspice": "x", "hsim": "x"},
+        "module_name": "VerticalPNP" if pol == "pnp" else "VerticalNPN",
+        "terminal_map": {"C": "C", "B": "B", "E": "E"},
+        "sim_to_cdf_map": {"we": "we", "le": "le", "m": "m"},
+        "lvs_to_cdf_map": {"ea": "ea", "m": "m"},
+        "nf_even": None,
+        "finger_num_even": None,
     }
 
 
@@ -385,6 +414,12 @@ def emit(spec, lib, dest, *, oa_rel="../oa"):
         layer_map["VTH_P"] = "HVT"
     if "MOM" in spec["layers"]:
         layer_map["MOMDMY"] = "MOM"
+    if "DNW" in spec["layers"]:
+        layer_map["DNW"] = "DNW"
+    if "PNP" in spec["layers"]:
+        layer_map["PNPDMY"] = "PNP"
+    if "NPN" in spec["layers"]:
+        layer_map["NPNDMY"] = "NPN"
 
     cell_map = {}
     for vt in spec["mos"]:
@@ -399,6 +434,8 @@ def emit(spec, lib, dest, *, oa_rel="../oa"):
     for cname in spec["capacitors"]:
         cell_map[cname] = cname
         cell_map["momcap"] = cname
+    for bname in spec.get("bjt", {}):
+        cell_map[bname] = bname
 
     default_res = next(iter(spec["resistors"]), None)
     default_cap = next(iter(spec["capacitors"]), None)
@@ -415,6 +452,8 @@ def emit(spec, lib, dest, *, oa_rel="../oa"):
         model_map[cname] = cname
     if default_cap:
         model_map["momcap"] = default_cap
+    for bname in spec.get("bjt", {}):
+        model_map[bname] = bname
     pdk_ref = f"${{PDKS_FOLDER}}/{lib}"
     main_yaml = {
         "file": {
@@ -515,12 +554,13 @@ def emit(spec, lib, dest, *, oa_rel="../oa"):
         _write_yaml(dest / "layers" / f"{pin_layer}-label.yaml", _layer_yaml_data(spec, pin_layer, "label"))
 
     # cells/*.yaml, cell_map/*.yaml, mos_bounds, mos_fields, netlist/*, initial/*
-    nmos_cells, pmos_cells, res_cells, mom_cells = [], [], [], []
+    nmos_cells, pmos_cells, res_cells, mom_cells, pnp_cells, npn_cells = [], [], [], [], [], []
     mos_bounds = {}
     mos_fields_gen = {}
     model_cell_map = {}
     initial_spectre = {}
     initial_lvs = {}
+    initial_hspice = {}
 
     min_l_nm = _nm(m["po_w"])
     min_w_nm = _nm(m["min_wf"])
@@ -552,6 +592,7 @@ def emit(spec, lib, dest, *, oa_rel="../oa"):
             model_cell_map[dev] = dev
             initial_spectre[dev] = "m"
             initial_lvs[dev] = "m"
+            initial_hspice[dev] = "m"
 
     for rname in spec["resistors"]:
         _write_yaml(dest / "cells" / f"{rname}.yaml", _res_cell_yaml(rname))
@@ -559,6 +600,7 @@ def emit(spec, lib, dest, *, oa_rel="../oa"):
         model_cell_map[rname] = rname
         initial_spectre[rname] = "x"
         initial_lvs[rname] = "r"
+        initial_hspice[rname] = "x"
 
     for cname in spec["capacitors"]:
         _write_yaml(dest / "cells" / f"{cname}.yaml", _mom_cell_yaml(cname))
@@ -566,6 +608,16 @@ def emit(spec, lib, dest, *, oa_rel="../oa"):
         model_cell_map[cname] = cname
         initial_spectre[cname] = "x"
         initial_lvs[cname] = "x"
+        initial_hspice[cname] = "x"
+
+    for bname, bd in spec.get("bjt", {}).items():
+        pol = bd["polarity"]
+        _write_yaml(dest / "cells" / f"{bname}.yaml", _bjt_cell_yaml(bname, pol))
+        (pnp_cells if pol == "pnp" else npn_cells).append(bname)
+        model_cell_map[bname] = bname
+        initial_spectre[bname] = "q"
+        initial_lvs[bname] = "x"
+        initial_hspice[bname] = "x"
 
     _write_yaml(dest / "mos_bounds" / "virtuoso_generated.yaml", mos_bounds)
     _write_yaml(dest / "mos_fields" / "virtuoso_generated.yaml", mos_fields_gen)
@@ -593,61 +645,67 @@ def emit(spec, lib, dest, *, oa_rel="../oa"):
         json.dumps(_route_json(spec), indent=4, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    _write_yaml(
-        dest / "virtuoso" / "cell_params.yaml",
-        {
-            "Mosfet": {"map": {"l": "l", "w": "w", "fw": "wf", "nf": "nf", "m": "m"}, "default": None},
-            "Resistor": {"map": {"l": "l", "w": "w", "m": "m"}, "default": None},
-            "Momcap": {
-                "map": {
-                    "finger_l": "l",
-                    "finger_num": "m",
-                    "bottom_layer": "botLayer",
-                    "top_layer": "topLayer",
-                },
-                "default": None,
+    has_bjt = bool(spec.get("bjt"))
+    cell_params_data = {
+        "Mosfet": {"map": {"l": "l", "w": "w", "fw": "wf", "nf": "nf", "m": "m"}, "default": None},
+        "Resistor": {"map": {"l": "l", "w": "w", "m": "m"}, "default": None},
+        "Momcap": {
+            "map": {
+                "finger_l": "l",
+                "finger_num": "m",
+                "bottom_layer": "botLayer",
+                "top_layer": "topLayer",
             },
+            "default": None,
         },
+    }
+    if has_bjt:
+        cell_params_data["Bipolar"] = {"map": {"we": "we", "le": "le", "m": "m"}, "default": None}
+    _write_yaml(dest / "virtuoso" / "cell_params.yaml", cell_params_data)
+    (dest / "virtuoso" / "pcell_params.py").write_text(
+        _pcell_params_py(has_bjt=has_bjt), encoding="utf-8"
     )
-    (dest / "virtuoso" / "pcell_params.py").write_text(_pcell_params_py(), encoding="utf-8")
 
     # netlist/
     _write_yaml(dest / "netlist" / "model_cell_mapping.yaml", model_cell_map)
-    _write_yaml(
-        dest / "netlist" / "module_cell_mapping.yaml",
-        {
-            "NMOS": nmos_cells,
-            "PMOS": pmos_cells,
-            "RpolySingle": res_cells,
-            "MomCap": mom_cells,
+    mod_cell_map = {
+        "NMOS": nmos_cells,
+        "PMOS": pmos_cells,
+        "RpolySingle": res_cells,
+        "MomCap": mom_cells,
+    }
+    if has_bjt:
+        mod_cell_map["VerticalPNP"] = pnp_cells
+        mod_cell_map["VerticalNPN"] = npn_cells
+    _write_yaml(dest / "netlist" / "module_cell_mapping.yaml", mod_cell_map)
+    params_map = {
+        "aucdl": {
+            "Mosfet": {"l": "l", "w": "w", "m": "m"},
+            "RpolySingle": {"l": "l", "w": "w", "m": "m"},
+            "MomCap": {"l": "l_um", "m": "nfinger", "nlayer": "nlayer"},
         },
-    )
-    _write_yaml(
-        dest / "netlist" / "parameters_mapping.yaml",
-        {
-            "aucdl": {
-                "Mosfet": {"l": "l", "w": "w", "m": "m"},
-                "RpolySingle": {"l": "l", "w": "w", "m": "m"},
-                "MomCap": {"l": "l_um", "m": "nfinger", "nlayer": "nlayer"},
-            },
-            "scs": {
-                "Mosfet": {"l": "l", "w": "w", "nf": "nf", "finger": "nf", "m": "m"},
-                "RpolySingle": {"l": "l", "w": "w", "m": "m"},
-                "MomCap": {"l": "l_um", "m": "nfinger", "nlayer": "nlayer"},
-            },
-            "json": {
-                "Mosfet": {"l": "l", "w": "w", "nf": "nf", "m": "m"},
-                "RpolySingle": {"l": "l", "w": "w", "m": "m"},
-                "MomCap": {"l": "l_um", "m": "nfinger", "nlayer": "nlayer"},
-            },
+        "scs": {
+            "Mosfet": {"l": "l", "w": "w", "nf": "nf", "finger": "nf", "m": "m"},
+            "RpolySingle": {"l": "l", "w": "w", "m": "m"},
+            "MomCap": {"l": "l_um", "m": "nfinger", "nlayer": "nlayer"},
         },
-    )
+        "json": {
+            "Mosfet": {"l": "l", "w": "w", "nf": "nf", "m": "m"},
+            "RpolySingle": {"l": "l", "w": "w", "m": "m"},
+            "MomCap": {"l": "l_um", "m": "nfinger", "nlayer": "nlayer"},
+        },
+    }
+    if has_bjt:
+        params_map["aucdl"]["Bipolar"] = {"ea": "ea", "ep": "ep", "m": "m"}
+        params_map["scs"]["Bipolar"] = {"we": "we", "le": "le", "m": "m"}
+        params_map["json"]["Bipolar"] = {"we": "we", "le": "le", "m": "m"}
+    _write_yaml(dest / "netlist" / "parameters_mapping.yaml", params_map)
 
     # initial/
     _write_yaml(dest / "initial" / "spectre.yaml", initial_spectre)
     _write_yaml(dest / "initial" / "lvs.yaml", initial_lvs)
-    _write_yaml(dest / "initial" / "hspice.yaml", initial_spectre)
-    _write_yaml(dest / "initial" / "hsim.yaml", initial_spectre)
+    _write_yaml(dest / "initial" / "hspice.yaml", initial_hspice)
+    _write_yaml(dest / "initial" / "hsim.yaml", initial_hspice)
 
     # models/
     models_dir = dest / "models"
@@ -658,6 +716,8 @@ def emit(spec, lib, dest, *, oa_rel="../oa"):
         for vt, d in spec["mos"].items():
             for pol in "np":
                 deck += mos_card(model(pol, vt), pol, d, c, noise) + "\n"
+        for bname, bd in spec.get("bjt", {}).items():
+            deck += bjt.spice_card(bname + "_core", bd, corner, c, noise) + "\n"
         schematic.models(models_dir, spec, corner, c, deck)
     if spec.get("montecarlo"):
         schematic.mc_models(models_dir, spec)

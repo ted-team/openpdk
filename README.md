@@ -27,7 +27,7 @@ openpdk/
 | `mock130` | 1.2 V | 0.13 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 556 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock130/README.md) · [MD Manual](pdks/mock130/PDK.md) · [PDF Manual](pdks/mock130/PDK.pdf) |
 | `mock90` | 1.2 V | 0.09 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 556 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock90/README.md) · [MD Manual](pdks/mock90/PDK.md) · [PDF Manual](pdks/mock90/PDK.pdf) |
 | `mock65` | 1.2 V | 0.06 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 556 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock65/README.md) · [MD Manual](pdks/mock65/PDK.md) · [PDF Manual](pdks/mock65/PDK.pdf) |
-| `mock40` | 1.1 V | 0.04 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 556 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock40/README.md) · [MD Manual](pdks/mock40/PDK.md) · [PDF Manual](pdks/mock40/PDK.pdf) |
+| `mock40` | 1.1 V | 0.04 µm | 20 / 4M / 10 (incl. `pnp`/`npn`) / 5 (+MC) / 50 | 677 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock40/README.md) · [MD Manual](pdks/mock40/PDK.md) · [PDF Manual](pdks/mock40/PDK.pdf) |
 | `mock28` | 0.9 V | 0.028 µm | 17 / 4M / 8 / 5 (+MC) / 44 | 556 cases | `oa/` + `ted/` + `epdk/` (MIT) | [Notes](pdks/mock28/README.md) · [MD Manual](pdks/mock28/PDK.md) · [PDF Manual](pdks/mock28/PDK.pdf) |
 
 > None of the `mock*` synthetic libraries are included in `mini`'s MIT source distribution ZIP. See [Planar CMOS Benchmarks](docs/planar-benchmarks.md) and [mock180 Notes](pdks/mock180/README.md) for benchmark comparisons.

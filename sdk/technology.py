@@ -234,6 +234,7 @@ def emit(spec, path, tf, lib):
 
 
 def placements(spec):
+    from . import bjt
     from .mom import cases_for
 
     names = ["inv_" + k for k in spec["mos"]]
@@ -242,6 +243,11 @@ def placements(spec):
         f"test_{k}_l{length}_m{count}" + (f"_b{b}t{t}" if (b, t) != (2, 2) else "")
         for k in spec["capacitors"]
         for length, count, b, t in cases_for(spec)
+    ]
+    names += [
+        f"test_{k}_{we:g}x{le:g}"
+        for k in spec.get("bjt", {})
+        for we, le in bjt.cases_for(spec, k)
     ]
     return [(cell, i * 25) for i, cell in enumerate(names, 1)]
 

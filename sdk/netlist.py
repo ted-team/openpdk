@@ -4,7 +4,7 @@ import math
 import subprocess
 import re
 import shlex
-from . import geom
+from . import bjt, geom
 from .schematic import defaults, devices, geometry, VIEWS
 from .spec import check, supply
 from .technology import placements
@@ -81,7 +81,7 @@ def read_oa(cell, spec):
         kind = kinds[dev]
         pins = geometry(kind)[0]
         nets = [props[k] for k in pins]
-        def_map = dict(defaults(kind, spec))
+        def_map = dict(defaults(kind, spec, name=dev))
         params = {k: props.get(k, v) for k, v in def_map.items()}
         check(ref not in rows, "duplicate instance")
         rows[ref] = (dev, nets, params)
@@ -107,8 +107,9 @@ def verify_deck(text, rows, cdl):
     check(len(lines) == len(rows), "unexpected device count")
     for ref, (dev, nets, params) in rows.items():
         is_mos = len(nets) == 4
-        is_cap = "nlayer" in params or "botLayer" in params or (not is_mos and "w" not in params)
-        prefix = ("M" if is_mos else "X" if is_cap else "R") if cdl else ""
+        is_bjt = len(nets) == 3
+        is_cap = "nlayer" in params or "botLayer" in params or (not is_mos and not is_bjt and "w" not in params)
+        prefix = ("M" if is_mos else "Q" if is_bjt else "X" if is_cap else "R") if cdl else ""
         (line,) = [v for v in lines if v[0] == prefix + ref]
         terms = " ".join(line[1:]).translate(str.maketrans("", "", "()[]$/")).split()
         check(
@@ -124,6 +125,11 @@ def verify_deck(text, rows, cdl):
                 nfinger=params["m"],
                 nlayer=params.get("nlayer", "1"),
             )
+        elif is_bjt:
+            if cdl:
+                expected = {k: params[k] for k in ("ea", "m") if k in params}
+            else:
+                expected = {k: params[k] for k in ("we", "le", "m") if k in params}
         elif is_mos:
             if cdl:
                 expected = {k: params[k] for k in ("l", "w", "m") if k in params}
@@ -137,6 +143,7 @@ def verify_deck(text, rows, cdl):
 def native_test(cell, netlist, rows, spec):
     stage = "native_" + cell
     mos = cell.startswith("inv_")
+    is_bjt = (not mos) and ("DUT" in rows) and (rows["DUT"][0] in spec.get("bjt", {}))
     tb = f"""simulator lang=spectre
 include "tt.scs"
 include "{netlist}"
@@ -148,6 +155,16 @@ Vss (vss 0) vsource dc=0
 Vin (in 0) vsource dc=0
 save out
 sweep dc dev=Vin param=dc start=0 stop={vdd} step={vdd}
+"""
+    elif is_bjt:
+        dev, nets, p = rows["DUT"]
+        d = spec["bjt"][dev]
+        sign = 1.0 if d["polarity"] == "npn" else -1.0
+        tb += f"""Vc (c 0) vsource dc={sign * bjt.VCE_ANCHOR:g}
+Vb (b 0) vsource dc={sign * bjt.VBE_ANCHOR:g}
+Ve (e 0) vsource dc=0
+save Vc:p Vb:p
+bias dc
 """
     else:
         tb += """V1 (a 0) vsource dc=1 mag=1
@@ -168,6 +185,22 @@ test ac start=1M stop=2M lin=2
         )
         check(high > 0.9 * vdd and low < 0.1 * vdd, stage + " inversion")
         return dict(high_V=high, low_V=low)
+    if is_bjt:
+        dev, nets, p = rows["DUT"]
+        check(nets == ["c", "b", "e"], "BJT ports")
+        d = spec["bjt"][dev]
+        sign = 1.0 if d["polarity"] == "npn" else -1.0
+        dc_txt = (raw / "bias.dc").read_text()
+        ic = -sign * float(re.search(r'^"Vc:p" "I" (\S+)', dc_txt, re.M)[1])
+        ib = -sign * float(re.search(r'^"Vb:p" "I" (\S+)', dc_txt, re.M)[1])
+        area = (geom.parse_um(p["we"]) * geom.parse_um(p["le"])) / bjt.ref_area_um2(d)
+        mult = int(p.get("m", "1"))
+        target = bjt.dc_point(d, "tt", spec["corners"]["tt"], bjt.VBE_ANCHOR, bjt.VCE_ANCHOR, area=area, mult=mult)
+        check(
+            ic > 0 and ib > 0 and math.isclose(ic, target["ic_A"], rel_tol=1e-2),
+            f"{stage} BJT electrical mismatch: ic={ic:g} != {target['ic_A']:g}",
+        )
+        return dict(ic_uA=ic * 1e6, beta=ic / ib)
     dev, nets, p = rows["DUT"]
     check(nets == ["a", "b"], "passive ports")
     i, j = map(
