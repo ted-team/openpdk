@@ -205,14 +205,24 @@ calibre -lvs -hier -spice extracted.sp "$RULES/lvs/mini.lvs"
 
 # 3) xRC: place port-labelled layout.gds and run all three stages in order
 calibre -xrc -phdb "$RULES/rcx/mini.pex"
-calibre -xrc -pdb -rc "$RULES/rcx/mini.pex"
-calibre -xrc -fmt -rc "$RULES/rcx/mini.pex"
+calibre -xrc -pdb -rcc "$RULES/rcx/mini.pex"
+calibre -xrc -fmt -rcc "$RULES/rcx/mini.pex"
 ```
 
 Key conventions and boundaries:
 - **Native port labels, `PO`/`NW`/`psub` attachment, and physical-substrate LVS**: Port labels placed on `M1`–`M4` (`drawing`/`pin`/`label` datatypes `0`/`1`/`2`) or `PO` (`2:0`/`2:1`/`2:2`, attached via `ATTACH g_PO_text terminal_po`) stream directly to GDS via `oa/mapfile` for Calibre LVS/xRC (and Empyrean Argus LVS). For standalone 4-terminal MOS PCell verification (`d g s _vss_` / `d g s _vdd_`), LVS/xRC declares `LVS POWER NAME "vdd" "_vdd_"` and `LVS GROUND NAME "vss" "_vss_"` and supports two deterministic bulk conventions: (1) direct deck bulk text via `ATTACH g_NW_text g_NW` (`NW` `5:0/1/2`, matching `pch`'s built-in `NW` pin and `oa/mapfile` `NW drawing 5 0`) and `ATTACH g_SUB_text psub` (GDS `250:0/1/2` on P-substrate for `nch`), or (2) physical `M1_SUB` (`PTAP`) / `M1_NW` (`NTAP`) vias with bulk labels on `M1` (`SCONNECT ptap psub` / `SCONNECT ntap g_NW`). **No `VIRTUAL CONNECT` is used**: multi-transistor circuits place supply labels only on `M1`–`M4`, so missing `PTAP`/`NTAP` contacts still fail LVS `INCORRECT`. Verify all 6 standalone OA MOS PCells end-to-end (OA PCell + `mapfile` `strmout` → 4/4-port Calibre LVS → 4-port xRC → Spectre post-layout DC) with `python3 -m sdk calibre <pdk> --verify-mos`.
 - **Never rely solely on process exit code**: Calibre can exit 0 even when violations or `INCORRECT` occur; always inspect `drc.summary`, `lvs.report`, and `pex.report`.
-- **Four-metal xRC and physical bulks**: xRC models `M1`–`M4` sheet resistance, area capacitance to ground (`VSS`), and area-scaled `V1`–`V3` via resistances (no coupling capacitance, contact resistance, or corner scaling). Layouts with physical `PTAP`/`NTAP` produce extracted netlists where every MOSFET bulk has a resistive DC path to `VSS`/`VDD`, ready for simulation without any `Vtie` patch; standalone 4-terminal MOS PCell extractions emit all 4 ports (`D`, `G`, `S`, `_VSS_`/`_VDD_`) directly simulatable in Spectre.
+- **Four-metal xRC and physical bulks**: xRC models `M1`–`M4` sheet resistance, screened area capacitance to ground (`VSS`), lateral and interlayer coupling, and area-scaled `V1`–`V3` via resistances (no contact resistance or corner scaling). Layouts with physical `PTAP`/`NTAP` produce extracted netlists where every MOSFET bulk has a resistive DC path to `VSS`/`VDD`, ready for simulation without any `Vtie` patch; standalone 4-terminal MOS PCell extractions emit all 4 ports (`D`, `G`, `S`, `_VSS_`/`_VDD_`) directly simulatable in Spectre.
+
+### Metal coupling
+
+Use `-rcc` for both `-pdb` and `-fmt`. Keep the `pex.sp.*.pxi` include when simulating `pex.sp`. The `cc_*` elements there connect distinct nets. The `c_*` and distributed ground capacitors alone do not describe the load.
+
+- Parallel facing edges on the same metal use 0.05 fF times the facing length divided by the gap, within a 5 µm search distance.
+- Overlapping metals use 0.1 fF/µm² of visible overlap. Lower metal screens the corresponding upper area from the substrate. Interlayer fringe coefficients are zero.
+- Unmarked interdigitated metal receives geometric coupling. Recognized MOM fingers use the `mom` model for internal coupling, so include the process model deck. Distributed extraction can retain separate instances for stacked layers.
+
+These teaching coefficients are synthetic. Run `OPENPDK_XRC=1 python3 -m unittest discover -s tests -p test_metal_coupling.py` from the repository root with KLayout Python and Calibre xRC to check all seven nodes.
 
 ## 6. Querying PDK Metadata, Display Resources, and Manuals
 
@@ -322,4 +332,4 @@ When running the OTA benchmark standalone inside a relocated delivery tree, set 
 
 - All PDKs in this project are synthetic or simplified fitted models intended solely for education, flow demonstration, and toolchain regression. **Do not use for tapeout signoff**, and do not treat parameters as any foundry's design rules.
 - All bundled nodes are distributed under the [MIT License](../LICENSE). `mini` additionally supports reproducible standalone source ZIP archives via `package` / `install`.
-- Physical and simulation scope: provides 4 routing metals (`M1`–`M4`), 3 via levels (`V1`–`V3`), multi-finger/multi-contact PCells, standard substrate/well vias (`M1_NW`/`M1_SUB`), and guardring templates (`NTAP_RING`/`PTAP_RING`). xRC models only area capacitance to ground and metal/via sheet resistance; coupling capacitance, mismatch, noise, temperature sweeps, Monte Carlo statistics, RF parasitics, electromigration, and arbitrary-geometry signoff are not covered.
+- Physical and simulation scope: provides 4 routing metals (`M1`–`M4`), 3 via levels (`V1`–`V3`), multi-finger/multi-contact PCells, standard substrate/well vias (`M1_NW`/`M1_SUB`), and guardring templates (`NTAP_RING`/`PTAP_RING`). xRC models ground and mutual capacitance and metal/via resistance. Device mismatch, noise, temperature sweeps, Monte Carlo statistics, RF parasitics, electromigration, and arbitrary-geometry signoff are not covered.

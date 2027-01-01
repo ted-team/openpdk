@@ -539,27 +539,40 @@ def parse_caps_ff(text, name_re=r"c_?\d+"):
     return vals
 
 
-def xrc(folder, spec, lib, db):
+def ground_cap_ff(layout, cell, spec, db):
+    """Estimate intrinsic C from metal area visible from the substrate."""
+    covered = db.Region()
+    total = 0.0
+    for layer in spec["technology"]["routes"]:
+        pair = spec["technology"]["display"][layer][:2]
+        metal = db.Region(cell.begin_shapes_rec(layout.layer(*pair))).merged()
+        total += (metal - covered).area() * layout.dbu**2 * METALS[layer][1]
+        covered += metal
+    return total
+
+
+def run_xrc(folder, deck):
+    """Keep mutual capacitors in the .pxi for post-layout simulation."""
     for step in ("phdb", "pdb", "fmt"):
-        execute(
-            folder,
-            step,
-            "-xrc",
-            "-" + step,
-            *(() if step == "phdb" else ("-rc",)),
-            lib + ".pex",
-        )
+        flags = () if step == "phdb" else ("-rcc",)
+        execute(folder, step, "-xrc", "-" + step, *flags, deck)
+
+
+def xrc(folder, spec, lib, db):
+    run_xrc(folder, lib + ".pex")
     report = (folder / "pex.report").read_text()
     top_sp = (folder / "pex.sp").read_text()
     check("INV_SVT" in report and (folder / "pex.sp").is_file(), "missing xRC netlist")
     # Verify physical bulk ties: every extracted MOS bulk must have a real DC resistor path to VSS/VDD!
-    nets = (folder / "pex.sp.pex").read_text()
+    nets = re.sub(r"\n\+\s*", " ", (folder / "pex.sp.pex").read_text())
+    pxi_files = list(folder.glob("pex.sp.*.pxi"))
+    check(len(pxi_files) == 1, "missing xRC pxi file")
+    pxi_text = re.sub(r"\n\+\s*", " ", pxi_files[0].read_text())
+    coupling = parse_caps_ff(pxi_text, r"cc_\d+")
+    check(coupling and min(coupling) > 0, f"missing inverter coupling: {folder}")
     if geom.metrics(spec)["has_implants"]:
         mos_lines = [s.split() for s in top_sp.splitlines() if re.match(r"^M\d+\s", s)]
         check(len(mos_lines) >= 2, "missing extracted MOS in pex.sp")
-        pxi_files = list(folder.glob("pex.sp.*.pxi"))
-        check(len(pxi_files) == 1, "missing xRC pxi file")
-        pxi_text = pxi_files[0].read_text()
         sub_defs = {}
         for sname, header_pins, body in re.findall(
             r"^\.subckt\s+(\S+)\s+(.*?)\n(.*?)^\.ends", nets, re.M | re.S | re.I
@@ -593,19 +606,9 @@ def xrc(folder, spec, lib, db):
                 target_rail in seen,
                 f"floating bulk {bulk} (no DC path to {target_rail}) in xRC netlist: {parts}",
             )
-    # Cross-check total extracted capacitance against merged GDS metal areas (within 1%).
     g = db.Layout()
     g.read(str(folder / "layout.gds"))
-    c_expected = 0.0
-    for ml in spec["technology"]["routes"]:
-        gl, gd = spec["technology"]["display"][ml][:2]
-        area = (
-            db.Region(g.cell("inv_svt").begin_shapes_rec(g.layer(gl, gd)))
-            .merged()
-            .area()
-            * g.dbu**2
-        )
-        c_expected += area * METALS[ml][1]
+    c_expected = ground_cap_ff(g, g.cell("inv_svt"), spec, db)
     c_vals = parse_caps_ff(nets, r"c\d+")
     r_vals = list(map(float, re.findall(r"^r\d+\s+\S+\s+\S+\s+([0-9.eE+-]+)\s*$", nets, re.M | re.I)))
     # Also include lumped capacitors written directly into top pex.sp (for single-node nets like IN).
@@ -616,7 +619,7 @@ def xrc(folder, spec, lib, db):
         c_total > 0 and r_total > 0 and math.isclose(c_total, c_expected, rel_tol=0.01),
         f"xRC C {c_total} != area estimate {c_expected} fF (R={r_total}): {folder}",
     )
-    return dict(cap_ff=c_total, res_ohm=r_total, area_cap_ff=c_expected)
+    return dict(cap_ff=c_total, coupling_ff=sum(coupling), res_ohm=r_total, area_cap_ff=c_expected)
 
 
 def verify_standalone_mos(spec, lib, work, *, oa_dir, models_dir=None):
@@ -835,15 +838,7 @@ def verify_standalone_mos(spec, lib, work, *, oa_dir, models_dir=None):
         )
 
         # 3-stage Calibre xRC
-        for step in ("phdb", "pdb", "fmt"):
-            execute(
-                folder,
-                step,
-                "-xrc",
-                "-" + step,
-                *(() if step == "phdb" else ("-rc",)),
-                lib + ".pex",
-            )
+        run_xrc(folder, lib + ".pex")
         pex_sp = (folder / "pex.sp").read_text(encoding="utf-8")
         sub_m = re.search(rf"^\.subckt\s+{re.escape(top_cell)}\s+(.+)$", pex_sp, re.M | re.I)
         check(sub_m is not None, f"missing .subckt {top_cell} in {folder / 'pex.sp'}")

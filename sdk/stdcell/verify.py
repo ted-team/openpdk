@@ -230,7 +230,7 @@ def run_calibre_xrc(
     for step in ("phdb", "pdb", "fmt"):
         cmd = ["calibre", "-xrc", f"-{step}"]
         if step != "phdb":
-            cmd.append("-rc")
+            cmd.append("-rcc")
         cmd.append(deck_path.name)
         proc = subprocess.run(cmd, cwd=wd, capture_output=True, text=True, timeout=300)
         (wd / f"{step}.log").write_text(proc.stdout + "\n" + proc.stderr)

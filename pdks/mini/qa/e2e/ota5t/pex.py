@@ -6,7 +6,7 @@ import shutil
 import klayout.db as db
 
 from sdk import geom
-from sdk.calibre_check import execute
+from sdk.calibre_check import execute, ground_cap_ff, run_xrc
 from sdk.connectivity import METALS
 from sdk.spec import check
 
@@ -24,15 +24,7 @@ _CAP_SCALE_FF = {
 def extract(folder, data):
     rules = Path("mini/oa/Calibre/rcx/mini.pex").read_text()
     (folder / "mini.pex").write_text(rules.replace('"TOP"', '"ota5"'))
-    for step in ("phdb", "pdb", "fmt"):
-        execute(
-            folder,
-            step,
-            "-xrc",
-            "-" + step,
-            *(() if step == "phdb" else ("-rc",)),
-            "mini.pex",
-        )
+    run_xrc(folder, "mini.pex")
     raw = (folder / "pex.sp.pex").read_text()
     nets = {}
     for name, body in re.findall(
@@ -96,16 +88,7 @@ def extract(folder, data):
     g = db.Layout()
     g.read(str(folder / "layout.gds"))
 
-    def area(ml):
-        gl, gd = data["technology"]["display"][ml][:2]
-        return (
-            db.Region(g.cell("ota5").begin_shapes_rec(g.layer(gl, gd)))
-            .merged()
-            .area()
-            * g.dbu**2
-        )
-
-    expected = sum(area(ml) * METALS[ml][1] for ml in data["technology"]["routes"])
+    expected = ground_cap_ff(g, g.cell("ota5"), data, db)
     total = sum(n["c_ff"] for n in nets.values())
     check(math.isclose(total, expected, rel_tol=0.001), f"C {total} != {expected} fF")
     return dict(nets=nets, total_ff=total, area_estimate_ff=expected)
@@ -438,7 +421,7 @@ def controls(base, data):
     )
     check("LVS completed. INCORRECT." in log, "missed missing body tap")
 
-    # 4. Extra exact +0.40 um^2 M2 area touching OUT -> +0.4 * METALS["M2"][1] = +0.12 fF (no nominal tab needed).
+    # 4. Extra +0.40 um^2 exposed M2 area touching OUT -> +0.4 * METALS["M2"][1] = +0.12 fF (no nominal tab needed).
     m2_gl, m2_gd = data["technology"]["display"]["M2"][:2]
     m2_lbl_l = g_nom.find_layer(int(m2_gl), 2)
     out_pt = None
@@ -457,73 +440,44 @@ def controls(base, data):
     out_poly = next((p for p in m2_reg.each() if p.bbox().contains(out_pt)), None)
     check(out_poly is not None, "OUT M2 polygon not found")
     other_m2 = m2_reg - db.Region(out_poly)
+    # The incremental ground capacitance comes from M2 area not screened by M1.
+    m1 = g_nom.layer(*data["technology"]["display"]["M1"][:2])
+    screened = db.Region(c_nom.begin_shapes_rec(m1)).merged()
     ob = out_poly.bbox()
     dbu = g_nom.dbu
-    grid_dbu = max(1, int(round(m["grid"] / dbu)))
-    m2_w_dbu = int(round(geom.rule_val(data, "M2.W", 0.28) / dbu))
-    m2_s_dbu = int(round(geom.rule_val(data, "M2.S", 0.28) / dbu))
-    target_area_dbu2 = int(round(0.4 / (dbu * dbu)))
-    cell_right_dbu = tb.right
+    grid = max(1, round(m["grid"] / dbu))
+    width = round(geom.rule_val(data, "M2.W", 0.28) / dbu)
+    spacing = round(geom.rule_val(data, "M2.S", 0.28) / dbu)
+    target = round(0.4 / dbu**2)
+    out = db.Region(out_poly)
 
-    def _snap_dbu(val):
-        return (int(val) // grid_dbu) * grid_dbu
-
-    # Attach an exact +0.400000 um^2 M2 strip cleanly off OUT without touching any other M2 polygon.
-    added_boxes = None
-    h400 = int(round(0.4 / dbu))
-    out_reg = db.Region(out_poly)
-    # Candidate heights: prefer 0.4 um when it fits cleanly inside OUT's Y band, else OUT's own bar height / m2_w
-    y_candidates = []
-    # Find the exact horizontal span of out_poly near out_pt.y (and near top/bottom of out_poly)
-    for h_try in (h400, min(h400, ob.height()), m2_w_dbu):
-        h_try = max(m2_w_dbu, _snap_dbu(h_try))
-        w_try = max(grid_dbu, int(round((target_area_dbu2 / h_try) / grid_dbu)) * grid_dbu)
-        for y_try in (
-            _snap_dbu(out_pt.y - h_try // 2),
-            _snap_dbu(ob.bottom),
-            _snap_dbu(ob.top - h_try),
-        ):
-            y_candidates.append((y_try, h_try, w_try))
-    for y_try, h_try, w_try in y_candidates:
-        # Find exact rightmost x of out_poly within [y_try, y_try + h_try]
-        band = out_reg & db.Region(db.Box(ob.left, y_try, ob.right, y_try + h_try))
-        if band.is_empty():
-            continue
-        x_r = band.bbox().right
-        cand = db.Box(x_r, y_try, x_r + w_try, y_try + h_try)
-        touches = not (db.Region(cand.enlarged(1, 0)) & out_reg).is_empty()
-        disjoint_out = (db.Region(cand) & out_reg).is_empty()
-        clear_other = (other_m2 & db.Region(cand.enlarged(m2_s_dbu, m2_s_dbu))).is_empty()
-        if touches and disjoint_out and clear_other:
-            added_boxes = [cand]
-            break
-    if added_boxes is None:
-        # Fallback: bridge cleanly past cell_right on a clear horizontal M2 lane with exact remaining area
-        x_pad = _snap_dbu(cell_right_dbu + m2_s_dbu + 2 * grid_dbu)
-        for y_try in (_snap_dbu(out_pt.y - m2_w_dbu // 2), _snap_dbu(ob.bottom), _snap_dbu(ob.top - m2_w_dbu)):
-            band = out_reg & db.Region(db.Box(ob.left, y_try, ob.right, y_try + m2_w_dbu))
-            if band.is_empty():
-                continue
-            x_r = band.bbox().right
-            neck = db.Box(x_r, y_try, x_pad, y_try + m2_w_dbu)
-            if (other_m2 & db.Region(neck.enlarged(m2_s_dbu, m2_s_dbu))).is_empty():
-                neck_added = (db.Region(neck) - m2_reg).area()
-                rem = target_area_dbu2 - neck_added
-                if rem > 0:
-                    pad_h = h400
-                    pad_w = max(grid_dbu, int(round((rem / pad_h) / grid_dbu)) * grid_dbu)
-                    pad = db.Box(x_pad, y_try, x_pad + pad_w, y_try + pad_h)
-                    if (other_m2 & db.Region(pad.enlarged(m2_s_dbu, m2_s_dbu))).is_empty():
-                        added_boxes = [neck, pad]
+    def find_strip():
+        for height in (round(0.4 / dbu), width, 2 * width):
+            height = max(width, height)
+            for y in (out_pt.y - height // 2, ob.bottom, ob.top - height):
+                y = (y // grid) * grid
+                band = out & db.Region(db.Box(ob.left, y, ob.right, y + height))
+                if band.is_empty():
+                    continue
+                x = band.bbox().right
+                # Binary search the grid for 0.4 um^2 of exposed, new metal.
+                lo, hi = width // grid, (tb.right - x + target // height + width) // grid
+                while lo <= hi:
+                    mid = (lo + hi) // 2
+                    strip = db.Box(x, y, x + mid * grid, y + height)
+                    area = (db.Region(strip) - screened).area()
+                    if abs(area - target) * dbu**2 <= 0.001:
+                        if (other_m2 & db.Region(strip.enlarged(spacing, spacing))).is_empty():
+                            return strip
                         break
-    check(added_boxes is not None, "could not find DRC-clear +0.4 um^2 M2 attachment on OUT")
-    net_added_um2 = ((db.Region(added_boxes) | m2_reg).merged().area() - m2_reg.area()) * dbu * dbu
-    check(
-        math.isclose(net_added_um2, 0.4, abs_tol=0.001),
-        f"unexpected extra_m2 area {net_added_um2:.6f} != 0.4 um^2",
-    )
-    for bx in added_boxes:
-        add("extra_m2", "M2", (bx.left * dbu, bx.bottom * dbu, bx.right * dbu, bx.top * dbu))
+                    if area < target:
+                        lo = mid + 1
+                    else:
+                        hi = mid - 1
+        raise ValueError("could not attach 0.4 um^2 of exposed M2 to OUT")
+
+    bx = find_strip()
+    add("extra_m2", "M2", (bx.left * dbu, bx.bottom * dbu, bx.right * dbu, bx.top * dbu))
     changed = extract(Path("extra_m2"), data)
     delta = changed["nets"]["OUT"]["c_ff"] - base["nets"]["OUT"]["c_ff"]
     check(

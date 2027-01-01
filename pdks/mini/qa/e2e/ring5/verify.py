@@ -948,17 +948,9 @@ def verify_pex(folder, spec_data, lib):
     """Run Calibre xRC on ring5, verify 7 nets + physical bulk DC ties + 0.1% area C, emit ring5.pex.sp."""
     import klayout.db as db
 
-    calibre_check, connectivity, _, _, _, _, _, spec_mod, _, _, _ = _sdk()
+    calibre_check, _, _, _, _, _, _, spec_mod, _, _, _ = _sdk()
     folder = Path(folder)
-    for step in ("phdb", "pdb", "fmt"):
-        calibre_check.execute(
-            folder,
-            step,
-            "-xrc",
-            "-" + step,
-            *(() if step == "phdb" else ("-rc",)),
-            f"{lib}.pex",
-        )
+    calibre_check.run_xrc(folder, f"{lib}.pex")
     top_text = (folder / "pex.sp").read_text()
     rc_text = (folder / "pex.sp.pex").read_text()
     pxi_files = list(folder.glob("pex.sp.*.pxi"))
@@ -1043,19 +1035,12 @@ def verify_pex(folder, spec_data, lib):
             f"floating bulk {bulk} (no physical DC path to {rail}): {row}",
         )
 
-    # Verify total extracted metal C matches merged GDS metal area within 0.1%.
+    # Check intrinsic C against unshielded metal area.
     g = db.Layout()
     g.read(str(folder / "layout.gds"))
     cell = g.cell("ring5")
     spec_mod.check(cell is not None, f"missing ring5 cell in {folder / 'layout.gds'}")
-    expected_ff = 0.0
-    for ml in spec_data["technology"]["routes"]:
-        gl, gd = spec_data["technology"]["display"][ml][:2]
-        area_um2 = (
-            db.Region(cell.begin_shapes_rec(g.layer(gl, gd))).merged().area()
-            * g.dbu**2
-        )
-        expected_ff += area_um2 * connectivity.METALS[ml][1]
+    expected_ff = calibre_check.ground_cap_ff(g, cell, spec_data, db)
     total_ff = sum(n["c_ff"] for n in nets.values())
     spec_mod.check(
         total_ff > 0

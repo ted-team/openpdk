@@ -12,7 +12,7 @@ def number(value):
     return format(Decimal(str(value)), "f")
 
 
-def header(spec, top, extraction, *, embed=False):
+def header(spec, top, extraction, *, embed=False, pex=False):
     tech = spec["technology"]
     check(tech, "Calibre output requires technology")
     rows = ["// Synthetic OpenPDK SVRF. Dimensions in um. Not for fabrication."]
@@ -24,7 +24,12 @@ def header(spec, top, extraction, *, embed=False):
                 f'LAYOUT PRIMARY "{identifier(top)}"',
             ]
         )
-    rows.append(f'PRECISION {tech["dbu"]}')
+    dbu = tech["dbu"]
+    if pex:
+        # Preserve physical dimensions while resolving sub-grid RC partitions.
+        rows += [f"PRECISION {10 * dbu}", f"LAYOUT PRECISION {dbu}", "LAYOUT MAGNIFY AUTO"]
+    else:
+        rows.append(f"PRECISION {dbu}")
     used = {r[0] for r in tech["display"].values()}
     free = iter(n for n in range(1000, 65536) if n not in used)
     routes = set(tech["routes"])
@@ -350,7 +355,7 @@ def devices(spec):
 
 
 def extraction(spec, top, pex, *, embed=False):
-    rows = header(spec, top, True, embed=embed)
+    rows = header(spec, top, True, embed=embed, pex=pex)
     if not embed:
         if pex:
             rows.append('MASK SVDB DIRECTORY "svdb" XRC')
@@ -378,11 +383,14 @@ def extraction(spec, top, pex, *, embed=False):
             )
         rows.extend(
             [
+                "PEX REDUCE MINCAP REMOVE NO",
                 "CAPACITANCE ORDER " + " ".join("g_" + m for m in tech["routes"]),
                 "// Sheet resistance in ohms/square, intrinsic area capacitance in pF/um^2.",
             ]
         )
-        for m in tech["routes"]:
+        # Match the synthetic coupling coefficients in sdk.connectivity.
+        # NEARBODY uses pF * facing length / gap, with a 5 um search radius.
+        for i, m in enumerate(tech["routes"]):
             check(m in METALS, f"missing xRC coefficients for {m}")
             r, c = METALS[m]
             rows.extend(
@@ -391,6 +399,13 @@ def extraction(spec, top, pex, *, embed=False):
                     f"CAPACITANCE INTRINSIC g_{m} [{number(Decimal(str(c))/1000)} 0]",
                 ]
             )
+            rows.append(f"CAPACITANCE NEARBODY g_{m} [0.00005 5]")
+            for lower in list(tech["routes"])[:i]:
+                # Plate density in pF/um^2. Intervening metal screens lower layers.
+                rows.append(f"CAPACITANCE CROSSOVER g_{m} g_{lower} [0.0001 0 0]")
+            for name in spec["capacitors"]:
+                # Only a recognized MOM owns the coupling between its fingers.
+                rows.append(f"PEX IGNORE CAPACITANCE DEVICE g_{m} seed_{name}_{m}")
         for v in resolve(spec)[1].values():
             coeff = Decimal(str(VIA_R)) * Decimal(str(v["width"])) ** 2
             rows.append(

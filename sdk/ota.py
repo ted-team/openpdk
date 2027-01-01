@@ -25,7 +25,7 @@ NATIVE = {
     )
 }
 ROOT = Path(__file__).resolve().parents[1]
-DIGEST = "1623d9c367496aec9c01d5aabec127114364dc81c8efaa9e5398db951e3d51c0"
+DIGEST = "0cf2380237c4c11de896592db37ecf2fb22ca27ee6e08ad66a668f81e1b74e2d"
 
 
 def templates():
@@ -91,7 +91,7 @@ def checks(add, spec, result):
     case(
         "pex",
         "Calibre xRC",
-        "8 nets, matched inputs, C within 0.1% of GDS",
+        "8 nets, matched inputs, ground C within 0.1% of exposed GDS area",
         len(nets) == 8
         and set("INP INN OUT VDD VSS VBIAS".split()) <= nets.keys()
         and math.isclose(nets["INP"]["c_ff"], nets["INN"]["c_ff"], rel_tol=1e-4)
@@ -147,7 +147,7 @@ def checks(add, spec, result):
     )
     case(
         "extra_m2",
-        "OUT +1 um M2",
+        "OUT +0.4 um^2 exposed M2",
         "+0.12 fF",
         math.isclose(ctl.get("extra_m2_out_delta_ff", 0), 0.12, abs_tol=0.0005),
     )

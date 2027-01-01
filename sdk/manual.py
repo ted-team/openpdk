@@ -947,7 +947,7 @@ def qa_summary(pdk, spec, *, live=False):
             "Calibre xRC Extraction and Pre/Post Sim",
             ["pex", "design"],
             (
-                "Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters and all standalone 4-port OA MOS PCells, verifying total extracted capacitance within 1% of merged GDS metal area, "
+                "Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters and all standalone 4-port OA MOS PCells, verifying positive mutual capacitance and inverter ground capacitance within 1% of the exposed metal area estimate, "
                 "resistive DC paths for every MOSFET bulk, strict RC increase when adding a `V1`/`M2` spur, and standalone MOS post-layout Spectre `Ion` agreement; "
                 "runs all-corner fixture and cross-library `mirror12` pre/post simulations."
             ),

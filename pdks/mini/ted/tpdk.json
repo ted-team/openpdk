@@ -3,7 +3,7 @@
     "origin": "openpdk_sdk",
     "schema_version": 1,
     "source_file_count": 81,
-    "source_manifest_digest": "43d48ae4a33d9a28744de02e26be7793f00ed0f917bdafc5da506518bfea99f4",
+    "source_manifest_digest": "29f50c192aa85b01f8fad62fc7186a4287ca7c57b403b3e43ce230d40e1ffbdd",
     "tpdk_id": "mini",
     "version": null
 }

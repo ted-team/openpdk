@@ -46,8 +46,8 @@
     "M4.ENC.V3": 0
   },
   "lvs": "CORRECT",
-  "input": "rebuilt OA",
-  "layout_backend": "ted",
+  "input": "saved OA",
+  "layout_backend": "saved",
   "layout_audit": {
     "m3_power_rails": true,
     "no_guardring_m1_bridge": true,
@@ -73,45 +73,45 @@
   "pex": {
     "nets": {
       "VDD": {
-        "c_ff": 23.459889999999987,
-        "r_sum_ohm": 110.58511499999997,
-        "capacitors": 26,
+        "c_ff": 23.082196000000003,
+        "r_sum_ohm": 110.58725499999997,
+        "capacitors": 25,
         "resistors": 69
       },
       "2": {
-        "c_ff": 14.781479999999991,
+        "c_ff": 10.72932,
         "r_sum_ohm": 120.19129800000002,
         "capacitors": 18,
         "resistors": 47
       },
       "INP": {
-        "c_ff": 1.5776882999999997,
-        "r_sum_ohm": 20.125228000000003,
+        "c_ff": 1.304487,
+        "r_sum_ohm": 20.137488,
         "capacitors": 9,
         "resistors": 15
       },
       "OUT": {
-        "c_ff": 11.686079999999999,
+        "c_ff": 7.598847000000001,
         "r_sum_ohm": 35.61983400000001,
         "capacitors": 10,
         "resistors": 23
       },
       "5": {
-        "c_ff": 11.952479999999998,
+        "c_ff": 8.329206000000001,
         "r_sum_ohm": 106.067975,
-        "capacitors": 14,
+        "capacitors": 13,
         "resistors": 31
       },
       "INN": {
-        "c_ff": 1.5776883,
-        "r_sum_ohm": 34.903014,
+        "c_ff": 1.304487,
+        "r_sum_ohm": 34.915274,
         "capacitors": 9,
         "resistors": 16
       },
       "VSS": {
-        "c_ff": 28.87853,
+        "c_ff": 28.116027999999996,
         "r_sum_ohm": 152.2350809999999,
-        "capacitors": 36,
+        "capacitors": 34,
         "resistors": 97
       },
       "VBIAS": {
@@ -121,8 +121,8 @@
         "resistors": 1
       }
     },
-    "total_ff": 95.34663659999997,
-    "area_estimate_ff": 95.37668
+    "total_ff": 81.897371,
+    "area_estimate_ff": 81.90035
   },
   "pre": {
     "tt": {
@@ -149,35 +149,35 @@
   },
   "post": {
     "tt": {
-      "dc_gain": 59.76160635741634,
-      "vout_V": 0.5899434246661944,
-      "idd_uA": 21.61944098082432,
-      "gain_dB": 35.530289980318074,
-      "unity_MHz": 27.976864360392504
+      "dc_gain": 59.76160100749195,
+      "vout_V": 0.5899433783115379,
+      "idd_uA": 21.61944097832159,
+      "gain_dB": 35.53028998035102,
+      "unity_MHz": 27.73831633805148
     },
     "ss": {
-      "dc_gain": 68.09136388667758,
-      "vout_V": 0.590457618514634,
-      "idd_uA": 12.333840538701601,
-      "gain_dB": 36.66337589075536,
-      "unity_MHz": 17.47468237489209
+      "dc_gain": 68.0913603569827,
+      "vout_V": 0.5904575921017542,
+      "idd_uA": 12.333840538045209,
+      "gain_dB": 36.66337589086523,
+      "unity_MHz": 17.3260422460728
     },
     "ff": {
-      "dc_gain": 50.594795685727775,
-      "vout_V": 0.5909130694716278,
-      "idd_uA": 34.60913273905687,
-      "gain_dB": 34.084469307064175,
-      "unity_MHz": 40.54743855329268
+      "dc_gain": 50.59478864858191,
+      "vout_V": 0.5909129952494366,
+      "idd_uA": 34.60913273088813,
+      "gain_dB": 34.08446930707538,
+      "unity_MHz": 40.202478225767585
     }
   },
   "small_R_tt_vout_V": {
-    "VDD": 0.589334591651492,
+    "VDD": 0.5893345916515038,
     "ALL": 0.5889391505969426
   },
   "controls": {
     "m1_width_rejected": true,
     "mos_width_rejected": true,
     "missing_tap_rejected": true,
-    "extra_m2_out_delta_ff": 0.11962999999999901
+    "extra_m2_out_delta_ff": 0.11995800000000045
   }
 }

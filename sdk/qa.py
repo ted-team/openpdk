@@ -674,8 +674,9 @@ def manifest(spec, lib, report=None):
         "pex",
         "pex.cap_ff",
         "xRC inv_svt physical-tap M1",
-        "total C matches merged GDS area (rel=0.01)",
+        "ground C matches exposed area (rel=0.01) and coupling > 0",
         pex_plain.get("cap_ff", 0) > 0
+        and pex_plain.get("coupling_ff", 0) > 0
         and math.isclose(
             pex_plain.get("cap_ff", 0),
             pex_plain.get("area_cap_ff", -1),
@@ -693,8 +694,9 @@ def manifest(spec, lib, report=None):
         "pex",
         "pex_via.cap_ff",
         "xRC inv_svt + V1/M2 spur",
-        "matches area (rel=0.01) and > plain",
+        "ground C matches exposed area (rel=0.01) and > plain and coupling > 0",
         pex_via.get("cap_ff", 0) > pex_plain.get("cap_ff", math.inf)
+        and pex_via.get("coupling_ff", 0) > 0
         and math.isclose(
             pex_via.get("cap_ff", 0),
             pex_via.get("area_cap_ff", -1),

@@ -713,7 +713,7 @@ def _svg_qa_pex(pdk, spec, qa_data):
         '<text x="411" y="124" text-anchor="middle" class="val">VSS / VDD</text>'
         + _svg_pill(36, 160, 182, "No Vtie Virtual Sources", bg="#dc2626")
         + _svg_pill(228, 160, 232, "Bulk DC Path + Area C Error ≤ 1%", bg="#047460")
-        + '<text x="36" y="210" class="tiny">3-stage flow: calibre -xrc -phdb → -pdb -rc → -fmt -rc (M1–M4 Rsh &amp; V1–V3 vias)</text>'
+        + '<text x="36" y="210" class="tiny">3-stage flow: calibre -xrc -phdb → -pdb -rcc → -fmt -rcc (M1–M4 Rsh &amp; V1–V3 vias)</text>'
     )
 
     # Left Bottom: Plain M1 vs M1+V1+M2 Spur Delta Comparison
