@@ -11,7 +11,7 @@ from .spec import check
 from . import epdk, ota
 
 PROVENANCE = "pdks/mini/provenance.json"
-POLICY_HASH = "9431328eebf5e40bbaf3a41dd194149874967dd45706d6832987d876d46f6f6a"
+POLICY_HASH = "502169277707e92e8b98939adea81f30ec8f31e9154bc24bc2165b083554c7f3"
 LICENSE_HASH = "0966ff16a5b6041f836772d94e2bc77eadbc5371cacc2e3f7f5022b6ab2f8c67"
 SCRIPT = "tools/accept-pdk.sh"
 INDEX = "SHA256SUMS"

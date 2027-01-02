@@ -9,7 +9,7 @@ import statistics
 import subprocess
 from pathlib import Path
 
-from . import ring, ota, calibre_check, consistency, display, gate, geom, schematic, technology
+from . import bjt, ring, ota, calibre_check, consistency, display, gate, geom, schematic, technology
 from .spec import local_mock, check, model, supply
 
 
@@ -23,6 +23,16 @@ def bench(spec, corner):
     vdd = supply(spec)
     length = spec["rules"]["PO.W"][-1]
     for name, kind in schematic.devices(spec):
+        if kind in ("pnp", "npn"):
+            d = spec["bjt"][name]
+            sign = 1.0 if kind == "npn" else -1.0
+            def_w = geom.format_um(float(d["default_w"]))
+            def_l = geom.format_um(float(d["default_l"]))
+            lines.append(f"Vc_{name} (vc_{name} 0) vsource dc={sign * bjt.VCE_ANCHOR:g}")
+            lines.append(f"Vb_{name} (vb_{name} 0) vsource dc={sign * bjt.VBE_ANCHOR:g}")
+            lines.append(f"Q_{name} (vc_{name} vb_{name} 0) {name} we={def_w} le={def_l} m=1")
+            signals.append(f"Vc_{name}:p")
+            continue
         node = "v_" + name
         voltage = {"n": str(vdd), "p": str(-vdd)}.get(kind, "1 mag=1")
         lines.append(f"V_{name} ({node} 0) vsource dc={voltage}")
@@ -38,7 +48,7 @@ def bench(spec, corner):
     )
 
 
-def reference(dev, corner, spec=None):
+def reference(dev, corner, spec=None, corner_name="tt"):
     kind, data = dev["kind"], dev["model"]
     if kind in ("n", "p"):
         vt = (data["marker"] or "svt").lower()
@@ -48,6 +58,10 @@ def reference(dev, corner, spec=None):
             * corner["bsim4"][kind]["spectre"]["ion_uA"][vt]
             * 1e-6,
         )
+    if kind in ("pnp", "npn"):
+        sign = 1.0 if kind == "npn" else -1.0
+        pt = bjt.dc_point(data, corner_name, corner)
+        return "A", sign * pt["ic_A"]
     if kind == "r":
         return "ohm", 4 * data["sheet"] * corner["r"]
     fw = geom.metrics(spec)["mom_fw"] if spec else 0.4
@@ -331,21 +345,24 @@ def spectre(pdk, spec, work):
         result = {}
         for name, dev in defs.items():
             label = f"{name}/{corner}"
-            unit, expected = reference(dev, params, spec)
+            is_bjt = dev["kind"] in ("pnp", "npn")
+            unit, expected = reference(dev, params, spec, corner_name=corner)
+            src_sig = f"Vc_{name}:p" if is_bjt else f"V_{name}:p"
             if unit == "fF":
-                match = re.search(rf'^"V_{name}:p" \(\S+ (\S+)\)', ac, re.M)
+                match = re.search(rf'^"{re.escape(src_sig)}" \(\S+ (\S+)\)', ac, re.M)
                 check(match, "missing AC current " + label)
                 actual = -float(match[1]) * 1e15 / (2 * math.pi * 1e6)
             else:
-                match = re.search(rf'^"V_{name}:p" "I" (\S+)', dc, re.M)
+                match = re.search(rf'^"{re.escape(src_sig)}" "I" (\S+)', dc, re.M)
                 check(match, "missing DC current " + label)
                 actual = -float(match[1])
                 if unit == "ohm":
                     check(actual > 0, "nonpositive current " + label)
                     actual = 1 / actual
+            rtol = 1e-2 if is_bjt else 1e-5
             check(
                 math.isfinite(actual)
-                and math.isclose(actual, expected, rel_tol=1e-5, abs_tol=3e-12),
+                and math.isclose(actual, expected, rel_tol=rtol, abs_tol=3e-12),
                 f"Spectre {label}: {actual} != {expected} {unit}",
             )
             result[name] = dict(expected=expected, actual=actual, unit=unit)
@@ -426,11 +443,16 @@ def manifest(spec, lib, report=None):
             and set(inst.get("pins", {})) == set(defs[name]["layout_terminals"])
             and inst.get("shapes") == len(gate.expected_rectangles(spec, name, params)),
         )
+    cb_expect = (
+        "opdkMosCB, opdkResCB, opdkMomCB, opdkBjtCB"
+        if spec.get("bjt")
+        else "opdkMosCB, opdkResCB, opdkMomCB"
+    )
     add(
         "cdf",
         "callbacks",
         "libInit.il / callbacks.il",
-        "opdkMosCB, opdkResCB, opdkMomCB",
+        cb_expect,
         pre.get("callbacks") == "ok",
     )
     for name, dev in defs.items():
@@ -463,23 +485,30 @@ def manifest(spec, lib, report=None):
                 "27 C; DC or AC sweep",
                 "BSIM4 transfer, output, gm, gds, Ion"
                 if dev["kind"] in ("n", "p")
-                else "current, gm, gds or passive value vs formula",
+                else (
+                    "Gummel Ic/Ib/beta and Ic-Vce sweeps"
+                    if dev["kind"] in ("pnp", "npn")
+                    else "current, gm, gds or passive value vs formula"
+                ),
                 point.get("temp_C") == 27
                 and point.get("points", 0) > 0
                 and point.get("csv")
                 and point.get("svg")
                 and all(f in report.get("artifacts", {}) for f in assets),
             )
-            unit, expected = reference(dev, params, spec)
+            is_bjt = dev["kind"] in ("pnp", "npn")
+            rtol = 1e-2 if is_bjt else 1e-5
+            rtol_str = "1e-2" if is_bjt else "1e-5"
+            unit, expected = reference(dev, params, spec, corner_name=c)
             m = pre.get("spectre", {}).get(c, {}).get(name, {})
             add(
                 "model",
                 name + "." + c + ".spectre",
                 f"model/{c}.scs",
-                f"{expected:g} {unit} rel=1e-5 abs=3e-12",
+                f"{expected:g} {unit} rel={rtol_str} abs=3e-12",
                 m.get("unit") == unit
                 and math.isclose(
-                    m.get("actual", math.inf), expected, rel_tol=1e-5, abs_tol=3e-12
+                    m.get("actual", math.inf), expected, rel_tol=rtol, abs_tol=3e-12
                 ),
             )
     if {"tt", "ff", "ss", "sf", "fs"} <= set(spec["corners"]):
@@ -633,17 +662,17 @@ def manifest(spec, lib, report=None):
             else:
                 ok = any(
                     report.get(k, {}).get(cell, {}).get(c, 0) > 0
-                    for k in ("resistance_ohm", "capacitance_ff")
+                    for k in ("resistance_ohm", "capacitance_ff", "ic_uA")
                 )
             add("design", cell + "." + c, "Spectre", "timing or passive value", ok)
     for cell in ["inv_svt"] + [
         next(x for x in cells if x.startswith(f"test_{n}_"))
-        for n in (*spec["resistors"], *spec["capacitors"])
+        for n in (*spec["resistors"], *spec["capacitors"], *spec.get("bjt", {}))
     ]:
         add(
             "lvs",
             cell + ".bad",
-            "alter W or NFINGER",
+            "alter W, NFINGER, or EA" if spec.get("bjt") else "alter W or NFINGER",
             "property mismatch",
             cell in cal.get("rejected", []),
         )
@@ -781,14 +810,14 @@ def manifest(spec, lib, report=None):
         "epdk",
         "aether.pcells",
         "standalone .pcpcell_<lib>.zip + gdsOut",
-        "all 8 PCM PCells exact geometry parity vs sdk/geom.py",
+        f"all {len(defs)} PCM PCells exact geometry parity vs sdk/geom.py",
         ev_checks.get("aether_pcells", {}).get("ok") is True,
     )
     add(
         "epdk",
         "aether.callbacks",
         "aetherTclsh -evalCallback 1",
-        "opdkMosCB, opdkResCB, opdkMomCB",
+        cb_expect,
         ev_checks.get("aether_callbacks", {}).get("ok") is True,
     )
     add(
@@ -817,7 +846,7 @@ def manifest(spec, lib, report=None):
         "epdk",
         "argus.drc",
         "Argus DRC 3-point boundaries + 7 controls",
-        "44 rules x 3 phases + 7 integrity controls + 5 clean circuits",
+        f"{len(spec['rules'])} rules x 3 phases + 7 integrity controls + 5 clean circuits",
         ev_checks.get("argus_drc", {}).get("ok") is True,
     )
     add(
@@ -925,7 +954,7 @@ def native_skill(spec, lib):
                 )
             code.append(" dbClose(cv)")
         code.append(f' cdf=cdfGetBaseCellCDF(ddGetObj("{lib}" "{name}"))')
-        for key, value in [("model", name), *schematic.defaults(kind, spec)]:
+        for key, value in [("model", name), *schematic.defaults(kind, spec, name=name)]:
             param = f'cdfFindParamByName(cdf "{key}")~>defValue'
             code.append(
                 f' unless({param}=="{value}" error("wrong default {name}.{key}"))'
@@ -960,9 +989,22 @@ def native_skill(spec, lib):
             ' cdfgData->l->value="0.001u"',
             " opdkMomCB('l)",
             f' unless(cdfgData->l->value=="{mom_l_min}" error("bad opdkMomCB l clamp"))',
-            ' fprintf(fp "callbacks ok\\n")',
         ]
     )
+    if spec.get("bjt"):
+        bjt_min_e = geom.format_um(bjt.metrics(spec)["min_e"])
+        code.extend(
+            [
+                " unless(isCallable('opdkBjtCB) error(\"missing opdkBjtCB\"))",
+                " cdfgData=list(nil 'we list(nil 'value \"4u\") 'le list(nil 'value \"2u\") 'ea list(nil 'value \"4\") 'ep list(nil 'value \"8\") 'm list(nil 'value \"0\"))",
+                " opdkBjtCB('we)",
+                ' unless(cdfgData->we->value=="4u" && cdfgData->le->value=="2u" && cdfgData->ea->value=="8" && cdfgData->ep->value=="12" && cdfgData->m->value=="1" error("bad opdkBjtCB area/perim"))',
+                ' cdfgData->we->value="0.01u"',
+                " opdkBjtCB('we)",
+                f' unless(cdfgData->we->value=="{bjt_min_e}" error("bad opdkBjtCB clamp"))',
+            ]
+        )
+    code.append(' fprintf(fp "callbacks ok\\n")')
     code.append(
         ' fprintf(fp "grid %g %g\\n" techGetDBUPerUU(tf "maskLayout") techGetMfgGridResolution(tf))'
     )

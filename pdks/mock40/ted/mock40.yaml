@@ -68,6 +68,9 @@ layer_map:
   VTH_N: HVT
   VTH_P: HVT
   MOMDMY: MOM
+  DNW: DNW
+  PNPDMY: PNP
+  NPNDMY: NPN
 cell_map:
   nch: nch
   nch_svt: nch
@@ -81,6 +84,8 @@ cell_map:
   rppo: rpoly
   mom: mom
   momcap: mom
+  pnp: pnp
+  npn: npn
 model_map:
   nch: nch
   pch: pch
@@ -92,3 +97,5 @@ model_map:
   rppo: rpoly
   mom: mom
   momcap: mom
+  pnp: pnp
+  npn: npn

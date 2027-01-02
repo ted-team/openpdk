@@ -79,6 +79,26 @@ model/mom.sf.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs fo
 model/mom.sf.spectre,model/sf.scs,2.316 fF rel=1e-5 abs=3e-12
 model/mom.fs.sweep,27 C; DC or AC sweep,"current, gm, gds or passive value vs formula"
 model/mom.fs.spectre,model/fs.scs,2.316 fF rel=1e-5 abs=3e-12
+model/pnp.tt.sweep,27 C; DC or AC sweep,Gummel Ic/Ib/beta and Ic-Vce sweeps
+model/pnp.tt.spectre,model/tt.scs,-6.19477e-06 A rel=1e-2 abs=3e-12
+model/pnp.ff.sweep,27 C; DC or AC sweep,Gummel Ic/Ib/beta and Ic-Vce sweeps
+model/pnp.ff.spectre,model/ff.scs,-7.74057e-06 A rel=1e-2 abs=3e-12
+model/pnp.ss.sweep,27 C; DC or AC sweep,Gummel Ic/Ib/beta and Ic-Vce sweeps
+model/pnp.ss.spectre,model/ss.scs,-4.95713e-06 A rel=1e-2 abs=3e-12
+model/pnp.sf.sweep,27 C; DC or AC sweep,Gummel Ic/Ib/beta and Ic-Vce sweeps
+model/pnp.sf.spectre,model/sf.scs,-7.73877e-06 A rel=1e-2 abs=3e-12
+model/pnp.fs.sweep,27 C; DC or AC sweep,Gummel Ic/Ib/beta and Ic-Vce sweeps
+model/pnp.fs.spectre,model/fs.scs,-4.95805e-06 A rel=1e-2 abs=3e-12
+model/npn.tt.sweep,27 C; DC or AC sweep,Gummel Ic/Ib/beta and Ic-Vce sweeps
+model/npn.tt.spectre,model/tt.scs,8.17059e-06 A rel=1e-2 abs=3e-12
+model/npn.ff.sweep,27 C; DC or AC sweep,Gummel Ic/Ib/beta and Ic-Vce sweeps
+model/npn.ff.spectre,model/ff.scs,1.02094e-05 A rel=1e-2 abs=3e-12
+model/npn.ss.sweep,27 C; DC or AC sweep,Gummel Ic/Ib/beta and Ic-Vce sweeps
+model/npn.ss.spectre,model/ss.scs,6.53855e-06 A rel=1e-2 abs=3e-12
+model/npn.sf.sweep,27 C; DC or AC sweep,Gummel Ic/Ib/beta and Ic-Vce sweeps
+model/npn.sf.spectre,model/sf.scs,6.53912e-06 A rel=1e-2 abs=3e-12
+model/npn.fs.sweep,27 C; DC or AC sweep,Gummel Ic/Ib/beta and Ic-Vce sweeps
+model/npn.fs.spectre,model/fs.scs,1.0208e-05 A rel=1e-2 abs=3e-12
 model/corners.order,tt/ff/ss/sf/fs Spectre Ion,"FF > TT > SS; SF=(SS_n,FF_p); FS=(FF_n,SS_p)"
 model/noise.nch,model/noise.scs (100 Hz - 1 GHz),"1/f slope matches ef (±18%), thermal floor 0.4 <= gamma <= 4.0"
 model/noise.pch,model/noise.scs (100 Hz - 1 GHz),"1/f slope matches ef (±18%), thermal floor 0.4 <= gamma <= 4.0"

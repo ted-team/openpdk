@@ -2,9 +2,9 @@
 
 [Design Manual](PDK.md) · [OA Library](oa/mock40/) · [TED TPDK](ted/) · [Models](oa/models/) · [Bundled QA](qa/README.md) · [5T OTA](qa/e2e/ota5t/README.md)
 
-This node is released under the [MIT License](../../LICENSE); retain copyright and license notices when redistributing. Geometry uses project-original synthetic structures, and models use independently parameterized BSIM4 4.8.1 cards. Local reference kits were used solely for simulation comparison and are not required to run this library. Do not use for tapeout or treat parameters as any foundry's design rules.
+This node is released under the [MIT License](../../LICENSE); retain copyright and license notices when redistributing. Geometry uses project-original synthetic structures, and models use independently parameterized BSIM4 4.8.1 and 100% original synthetic textbook Gummel-Poon (SPICE Level 1) bipolar cards. Local reference kits were used solely for MOS simulation comparison and are not required to run this library; bipolar models and rules contain zero foundry NDA data. Do not use for tapeout or treat parameters as any foundry's design rules.
 
-Add `INCLUDE /path/to/openpdk/pdks/mock40/oa/cds.lib` to your workspace `cds.lib` (with local `basic` configured) and open `mock40` in Virtuoso. Available schematic primitives are `nch`, `pch` (plus `_lvt`/`_hvt`), `rpoly`, and `mom`. MOSFET terminal order is `D G S B`, default `W/L = 1/0.04 µm`, minimum gate length `0.04 µm`. Both schematic and layout use unit-suffixed string parameters snapped to the `0.005 µm` grid via `oa/skill/callbacks.il`; MOS PCells automatically array source/drain `CT` contacts across finger width and include implants, while substrate and N-well tie physically through `M1_SUB`/`M1_NW` standard vias or `PTAP_RING`/`NTAP_RING` guardrings.
+Add `INCLUDE /path/to/openpdk/pdks/mock40/oa/cds.lib` to your workspace `cds.lib` (with local `basic` configured) and open `mock40` in Virtuoso. Available schematic primitives are `nch`, `pch` (plus `_lvt`/`_hvt`), `rpoly`, `mom`, `pnp` (vertical parasitic substrate PNP), and `npn` (Deep N-Well isolated vertical NPN). MOSFET terminal order is `D G S B`, default `W/L = 1/0.04 µm`, minimum gate length `0.04 µm`; BJT terminal order is `C B E`, default `we/le = 2/2 µm`, minimum `0.5 µm`. Both schematic and layout use unit-suffixed string parameters snapped to the `0.005 µm` grid via `oa/skill/callbacks.il` (`opdkMosCB`, `opdkResCB`, `opdkMomCB`, `opdkBjtCB`); MOS PCells automatically array source/drain `CT` contacts across finger width and include implants, BJT PCells build concentric emitter/base/collector rings and wells (`NW`/`DNW`), while substrate and N-well tie physically through `M1_SUB`/`M1_NW` standard vias or `PTAP_RING`/`NTAP_RING` guardrings.
 
 Run the following commands from the SDK repository root:
 
@@ -32,7 +32,7 @@ Table entries show simplified library simulation results with deviations relativ
 | SS | 0.58372 (-0.171) | 8.898 (+0.019%) | 23.184 (+0.023) | 11.774 (-0.161%) | 5.0143 (-0.353%) | 3.0888 (-0.038%) | 1.7469 (+0.169%) |
 | FF | 0.58392 (-0.154) | 20.31 (-0.022%) | 22.239 (+0.012) | 21.034 (-0.052%) | 7.0052 (-0.052%) | 4.3388 (-0.024%) | 2.4634 (-0.032%) |
 
-Only SVT devices at the listed operating points were benchmarked; LVT/HVT are synthetic threshold-offset examples. Four-layer metal interconnect (`M1`–`M4`), 17 layers / 44 scaled rules, and synthetic RC parasitics are not calibrated to the reference kit. Other sizes, temperatures, voltages, noise, mismatch, and reliability require separate verification.
+Only SVT MOS devices at the listed operating points were benchmarked; LVT/HVT MOS and vertical `pnp`/`npn` bipolar devices are 100% synthetic textbook models (zero foundry NDA data). Four-layer metal interconnect (`M1`–`M4`), 20 layers / 50 scaled rules, and synthetic RC parasitics are not calibrated to any reference kit. Other sizes, temperatures, voltages, noise, mismatch, and reliability require separate verification.
 
 ## Calibre Rules
 

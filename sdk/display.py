@@ -38,6 +38,7 @@ PALETTE = {
     "poly": ("#ff494e", "#c52836", "stripe"),
     "contact": ("#f3f7ff", "#1a2636", "checker"),
     "well": ("#d0b45e", "#806514", "outline"),
+    "DNW": ("#e8b838", "#9a6c00", "outline"),
     "implant": ("#ff9c75", "#ab275c", "dots"),
     "NP": ("#5ce6ff", "#006e8c", "outline"),
     "PP": ("#ff80cf", "#a61c72", "outline"),
@@ -46,6 +47,9 @@ PALETTE = {
     "LVT": ("#93cc56", "#486800", "outline"),
     "HVT": ("#ff9366", "#aa3f14", "outline"),
     "MOM": ("#56bbaf", "#006765", "outline"),
+    "PNP": ("#ff7b9c", "#a31545", "outline"),
+    "NPN": ("#68d8ff", "#00638f", "outline"),
+    "BJT": ("#f5a65b", "#9e5400", "outline"),
 }
 METALS = (
     ("#23ceff", "#0066a8"),
@@ -104,11 +108,11 @@ def style(layer, purpose, theme, routes, via_layers):
             role = "well"
         elif key in ("NIMP", "PIMP", "NP", "PP", "NPLUS", "PPLUS"):
             role = "implant"
-        elif key in ("RES", "MOM", "MIM") or key.endswith("VT"):
+        elif key in ("RES", "MOM", "MIM", "PNP", "NPN", "BJT") or key.endswith("VT"):
             role = "marker"
         else:
             role = "other"
-        if key in PALETTE and role in ("marker", "implant"):
+        if key in PALETTE and role in ("marker", "implant", "well"):
             color, fill = PALETTE[key][light], PALETTE[key][2]
         elif role in ("other", "marker"):
             color = generated_color(key, light)

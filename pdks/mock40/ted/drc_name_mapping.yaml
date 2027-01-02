@@ -27,6 +27,12 @@ width:
     - M4.W
   VIA3:
     - V3.W
+  DNW:
+    - DNW.W
+  PNP:
+    - PNP.W
+  NPN:
+    - NPN.W
 spacing:
   OD:
     - OD.S
@@ -60,6 +66,10 @@ spacing:
     - M4.S
   VIA3:
     - V3.S
+  DNW:
+    - DNW.S
+  "PNP<=>NPN":
+    - PNP.DISJOINT.NPN
 en:
   OD:
     - PO.EXT.OD
@@ -81,4 +91,6 @@ en:
   VIA3:
     - M3.ENC.V3
     - M4.ENC.V3
+  DNW:
+    - NPN.ENC.DNW
 area: {}

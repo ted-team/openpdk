@@ -5,7 +5,7 @@ import os
 import subprocess
 import uuid
 
-from . import geom, netlist, schematic, stream, technology
+from . import bjt, geom, netlist, schematic, stream, technology
 from .spec import check, model
 
 
@@ -26,6 +26,13 @@ def cases(spec, *, axes=False):
             ]
         elif kind == "r":
             pair = [dict(l="4u", w="1u"), dict(l="6u", w="1.5u")]
+        elif kind in ("pnp", "npn"):
+            d = spec["bjt"][name]
+            w0 = geom.format_um(float(d["default_w"]))
+            l0 = geom.format_um(float(d["default_l"]))
+            w1 = geom.format_um(geom.snap(float(d["default_w"]) * 2.0, m["grid"]))
+            l1 = geom.format_um(geom.snap(float(d["default_l"]) * 1.5, m["grid"]))
+            pair = [dict(we=w0, le=l0), dict(we=w1, le=l1)]
         else:
             pair = [
                 dict(l=po_def, w="1u", nf="1"),
@@ -38,6 +45,14 @@ def cases(spec, *, axes=False):
             elif kind == "r":
                 pair.append(dict(l="6u", w="1u"))
                 pair.append(dict(l="4u", w="1.5u"))
+            elif kind in ("pnp", "npn"):
+                d = spec["bjt"][name]
+                w0 = geom.format_um(float(d["default_w"]))
+                l0 = geom.format_um(float(d["default_l"]))
+                w1 = geom.format_um(geom.snap(float(d["default_w"]) * 2.0, m["grid"]))
+                l1 = geom.format_um(geom.snap(float(d["default_l"]) * 1.5, m["grid"]))
+                pair.append(dict(we=w1, le=l0))
+                pair.append(dict(we=w0, le=l1))
             else:
                 pair.append(dict(l=geom.format_um(m["po_w"]), w="1u", nf="1"))
                 pair.append(dict(l=po_def, w="2u", nf="1"))
@@ -126,6 +141,8 @@ def _device_layout(spec, name, params):
     if name in spec["resistors"]:
         marker = spec["resistors"][name]["marker"]
         return geom.rpoly_layout(spec, marker, params["w"], params["l"])[:2]
+    if name in spec.get("bjt", {}):
+        return bjt.layout(spec, name, params["we"], params["le"])[:2]
     marker = next(
         d["marker"] for vt, d in spec["mos"].items() if model(name[0], vt) == name
     )
@@ -259,7 +276,7 @@ def verify_json(data, lib, cell, rows, spec):
             "pin mismatch " + ref,
         )
         attrs = {p["name"]: p for p in obj["parameters"]}
-        for key, default in schematic.defaults(kinds[dev], spec):
+        for key, default in schematic.defaults(kinds[dev], spec, name=dev):
             check(
                 attrs[key]["value"] == params[key]
                 and attrs[key]["defValue"] == default,

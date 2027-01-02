@@ -62,3 +62,18 @@ procedure(opdkMomCB(changed)
   )
   t
  ))
+
+procedure(opdkBjtCB(changed)
+ let((wev lev mv)
+  when(boundp('cdfgData) && cdfgData
+   wev=max(0.5 opdkSnapGrid(opdkParseUm(cdfgData->we->value)))
+   lev=max(0.5 opdkSnapGrid(opdkParseUm(cdfgData->le->value)))
+   mv=max(1 fix(round(if(stringp(cdfgData->m->value) then cdfParseFloatString(cdfgData->m->value) else float(cdfgData->m->value)))))
+   cdfgData->we->value=opdkFmtUm(wev)
+   cdfgData->le->value=opdkFmtUm(lev)
+   cdfgData->ea->value=sprintf(nil "%.9g" wev * lev)
+   cdfgData->ep->value=sprintf(nil "%.9g" 2.0 * (wev + lev))
+   cdfgData->m->value=sprintf(nil "%d" mv)
+  )
+  t
+ ))

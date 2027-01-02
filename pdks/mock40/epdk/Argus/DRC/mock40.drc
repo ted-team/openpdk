@@ -42,6 +42,12 @@ layer_map ( 16 datatype 0 1015 )
 layer ( g_M4 1015 )
 layer_map ( 15 datatype 0 1016 )
 layer ( g_V3 1016 )
+layer_map ( 8 datatype 0 1017 )
+layer ( g_DNW 1017 )
+layer_map ( 24 datatype 1 1018 )
+layer ( g_PNP 1018 )
+layer_map ( 25 datatype 1 1019 )
+layer ( g_NPN 1019 )
 gate = geom_and ( g_OD g_PO )
 po_not_od = geom_not ( g_PO g_OD )
 od_not_po = geom_not ( g_OD g_PO )
@@ -189,4 +195,22 @@ RULE M3.ENC.V3 {
 }
 RULE M4.ENC.V3 {
   geom_not ( geom_size ( g_V3 by 0.03 ) g_M4 )
+}
+RULE DNW.W {
+  width ( g_DNW < 0.8 adjacent < 90 point_touch region )
+}
+RULE DNW.S {
+  space ( g_DNW < 0.8 adjacent < 90 point_touch region )
+}
+RULE PNP.W {
+  width ( g_PNP < 0.5 adjacent < 90 point_touch region )
+}
+RULE NPN.W {
+  width ( g_NPN < 0.5 adjacent < 90 point_touch region )
+}
+RULE PNP.DISJOINT.NPN {
+  geom_and ( g_PNP g_NPN )
+}
+RULE NPN.ENC.DNW {
+  geom_not ( geom_size ( g_DNW by 0.1 ) g_NPN )
 }

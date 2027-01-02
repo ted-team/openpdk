@@ -317,6 +317,8 @@ def runtime(spec, devices, report, lib=None):
                     "rise_pre_ps",
                     "rise_post_ps",
                 } <= timing.keys()
+            if devices[name]["kind"] in ("pnp", "npn"):
+                return report.get("ic_uA", {}).get(cell, {}).get(corner, 0) > 0
             metric = (
                 "resistance_ohm" if devices[name]["kind"] == "r" else "capacitance_ff"
             )
@@ -371,7 +373,7 @@ def runtime(spec, devices, report, lib=None):
         "calibre.lvs",
         cal.get("lvs") == [cell for cell, _ in technology.placements(spec)]
         and len(cal.get("rejected", []))
-        == 1 + len(spec["resistors"]) + len(spec["capacitors"])
+        == 1 + len(spec["resistors"]) + len(spec["capacitors"]) + len(spec.get("bjt", {}))
         and (
             cal.get("tap_rejected") is True
             if "NP" in spec["layers"] and "PP" in spec["layers"]

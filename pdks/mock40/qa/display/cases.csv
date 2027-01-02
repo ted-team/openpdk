@@ -16,6 +16,9 @@ display/M3.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_2_M3_drawing
 display/V2.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_2_V2_drawing
 display/M4.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_2_M4_drawing
 display/V3.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_2_V3_drawing
+display/DNW.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_3_DNW_drawing
+display/PNP.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_3_PNP_drawing
+display/NPN.drawing,libInit.il / drGetPacket,opdk_6_mock40_dark_3_NPN_drawing
 display/PO.pin,libInit.il / drGetPacket,opdk_6_mock40_dark_2_PO_pin
 display/PO.label,libInit.il / drGetPacket,opdk_6_mock40_dark_2_PO_label
 display/M1.pin,libInit.il / drGetPacket,opdk_6_mock40_dark_2_M1_pin

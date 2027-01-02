@@ -1,5 +1,5 @@
 case,stimulus,expected
-cdf/callbacks,libInit.il / callbacks.il,"opdkMosCB, opdkResCB, opdkMomCB"
+cdf/callbacks,libInit.il / callbacks.il,"opdkMosCB, opdkResCB, opdkMomCB, opdkBjtCB"
 cdf/nch.model,cdfGetBaseCellCDF,nch
 cdf/nch.w,cdfGetBaseCellCDF,1u
 cdf/nch.wf,cdfGetBaseCellCDF,1u
@@ -46,3 +46,15 @@ cdf/mom.m,cdfGetBaseCellCDF,4
 cdf/mom.botLayer,cdfGetBaseCellCDF,2
 cdf/mom.topLayer,cdfGetBaseCellCDF,2
 cdf/mom.nlayer,cdfGetBaseCellCDF,1
+cdf/pnp.model,cdfGetBaseCellCDF,pnp
+cdf/pnp.we,cdfGetBaseCellCDF,2u
+cdf/pnp.le,cdfGetBaseCellCDF,2u
+cdf/pnp.ea,cdfGetBaseCellCDF,4
+cdf/pnp.ep,cdfGetBaseCellCDF,8
+cdf/pnp.m,cdfGetBaseCellCDF,1
+cdf/npn.model,cdfGetBaseCellCDF,npn
+cdf/npn.we,cdfGetBaseCellCDF,2u
+cdf/npn.le,cdfGetBaseCellCDF,2u
+cdf/npn.ea,cdfGetBaseCellCDF,4
+cdf/npn.ep,cdfGetBaseCellCDF,8
+cdf/npn.m,cdfGetBaseCellCDF,1

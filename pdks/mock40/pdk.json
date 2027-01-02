@@ -843,7 +843,8 @@
         "du0_n_rel": 0.03,
         "du0_p_rel": 0.03,
         "dr_rel": 0.033,
-        "dc_rel": 0.03
+        "dc_rel": 0.03,
+        "dis_bjt_rel": 0.04
       },
       "mismatch": {
         "avt_n_mV_um": 2.4,
@@ -851,7 +852,193 @@
         "abeta_n_pct_um": 1.0,
         "abeta_p_pct_um": 1.2,
         "ar_pct_um": 1.5,
-        "ac_pct_um": 0.8
+        "ac_pct_um": 0.8,
+        "avbe_mV_um": 1.5
+      }
+    }
+  },
+  "bjt": {
+    "goal": "Add three-terminal vertical parasitic PNP and Deep N-Well isolated vertical NPN bipolar devices with rule-derived concentric ring PCells, IEEE symbols, Gummel-Poon corner/MC models, and physical-bulk DRC/LVS/ePDK/TED verification",
+    "source": "100% original synthetic textbook silicon Gummel-Poon parameters and rule-derived geometry for mock40 (MIT, zero foundry NDA data)",
+    "layers": [
+      "DNW",
+      "PNP",
+      "NPN"
+    ],
+    "technology": {
+      "display": {
+        "DNW": [
+          8,
+          0
+        ],
+        "PNP": [
+          24,
+          1
+        ],
+        "NPN": [
+          25,
+          1
+        ]
+      }
+    },
+    "rules": {
+      "DNW.W": [
+        "width",
+        "DNW",
+        0.8
+      ],
+      "DNW.S": [
+        "spacing",
+        "DNW",
+        0.8
+      ],
+      "PNP.W": [
+        "width",
+        "PNP",
+        0.5
+      ],
+      "NPN.W": [
+        "width",
+        "NPN",
+        0.5
+      ],
+      "PNP.DISJOINT.NPN": [
+        "disjoint",
+        "PNP",
+        "NPN"
+      ],
+      "NPN.ENC.DNW": [
+        "enclosure",
+        "NPN",
+        "DNW",
+        0.1
+      ]
+    },
+    "bjt": {
+      "pnp": {
+        "polarity": "pnp",
+        "marker": "PNP",
+        "default_w": 2.0,
+        "default_l": 2.0,
+        "min_w": 0.5,
+        "params": {
+          "is": 1.5e-17,
+          "bf": 10.0,
+          "nf": 1.01,
+          "vaf": 50.0,
+          "ikf": 0.005,
+          "ise": 1e-16,
+          "ne": 1.5,
+          "br": 0.5,
+          "nr": 1.02,
+          "var": 15.0,
+          "rb": 40.0,
+          "re": 4.0,
+          "rc": 20.0,
+          "cje": 1.6e-14,
+          "vje": 0.75,
+          "mje": 0.33,
+          "cjc": 2.4e-14,
+          "vjc": 0.65,
+          "mjc": 0.33,
+          "tf": 1e-10,
+          "tr": 2e-09,
+          "eg": 1.11,
+          "xti": 3.0,
+          "xtb": 1.5,
+          "kf": 1e-15,
+          "af": 1.0
+        },
+        "corners": {
+          "tt": {
+            "is_scale": 1.0,
+            "bf_scale": 1.0,
+            "r_scale": 1.0
+          },
+          "ff": {
+            "is_scale": 1.25,
+            "bf_scale": 1.2,
+            "r_scale": 0.9
+          },
+          "ss": {
+            "is_scale": 0.8,
+            "bf_scale": 0.8,
+            "r_scale": 1.1
+          },
+          "sf": {
+            "is_scale": 1.25,
+            "bf_scale": 1.2,
+            "r_scale": 1.0
+          },
+          "fs": {
+            "is_scale": 0.8,
+            "bf_scale": 0.8,
+            "r_scale": 1.0
+          }
+        }
+      },
+      "npn": {
+        "polarity": "npn",
+        "marker": "NPN",
+        "well": "DNW",
+        "default_w": 2.0,
+        "default_l": 2.0,
+        "min_w": 0.5,
+        "params": {
+          "is": 2e-17,
+          "bf": 80.0,
+          "nf": 1.01,
+          "vaf": 45.0,
+          "ikf": 0.008,
+          "ise": 1e-16,
+          "ne": 1.5,
+          "br": 2.0,
+          "nr": 1.02,
+          "var": 12.0,
+          "rb": 25.0,
+          "re": 3.0,
+          "rc": 12.0,
+          "cje": 1.4e-14,
+          "vje": 0.78,
+          "mje": 0.33,
+          "cjc": 1.8e-14,
+          "vjc": 0.68,
+          "mjc": 0.33,
+          "tf": 3e-11,
+          "tr": 1e-09,
+          "eg": 1.11,
+          "xti": 3.0,
+          "xtb": 1.5,
+          "kf": 5e-16,
+          "af": 1.0
+        },
+        "corners": {
+          "tt": {
+            "is_scale": 1.0,
+            "bf_scale": 1.0,
+            "r_scale": 1.0
+          },
+          "ff": {
+            "is_scale": 1.25,
+            "bf_scale": 1.2,
+            "r_scale": 0.9
+          },
+          "ss": {
+            "is_scale": 0.8,
+            "bf_scale": 0.8,
+            "r_scale": 1.1
+          },
+          "sf": {
+            "is_scale": 0.8,
+            "bf_scale": 0.8,
+            "r_scale": 1.0
+          },
+          "fs": {
+            "is_scale": 1.25,
+            "bf_scale": 1.2,
+            "r_scale": 1.0
+          }
+        }
       }
     }
   }

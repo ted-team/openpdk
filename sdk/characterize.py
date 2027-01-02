@@ -3,7 +3,7 @@ import csv
 import json
 import math
 from pathlib import Path
-from . import geom, spectre
+from . import bjt, geom, spectre
 
 from .consistency import definitions
 from .spec import check, mos_values
@@ -197,6 +197,72 @@ def _passive(path, name, device, c, spec):
     )
 
 
+def _bjt(path, name, device, c, corner, spec):
+    d = device["model"]
+    sign = 1.0 if device["kind"] == "npn" else -1.0
+    vdd = c["vdd"]
+    vbe_start = 0.40
+    vbe_stop = min(0.85, round(vdd - 0.15, 2))
+    vbe_step = 0.025
+    vce_bias = min(bjt.VCE_ANCHOR, round(vdd - 0.1, 2))
+    def_w = geom.format_um(float(d["default_w"]))
+    def_l = geom.format_um(float(d["default_l"]))
+    deck = (
+        spectre.header("models.scs")
+        + f"""Vc (c 0) vsource dc={sign * vce_bias:g}
+Vb (b 0) vsource dc={sign * bjt.VBE_ANCHOR:g}
+Q1 (c b 0) {name} we={def_w} le={def_l} m=1
+save Vc:p Vb:p
+gummel dc dev=Vb param=dc start={sign * vbe_start:g} stop={sign * vbe_stop:g} step={sign * vbe_step:g}
+icvce dc dev=Vc param=dc start=0 stop={sign * vdd:g} step={sign * 0.025:g}
+"""
+    )
+    data = spectre.run(
+        path / "test",
+        deck,
+        {k + ".dc": ["dc", "Vc:p", "Vb:p"] for k in ("gummel", "icvce")},
+    )
+    raw = {k.split(".")[0]: rows for k, rows in data.items()}
+    curves = {}
+    anchor_ic = None
+    anchor_beta = None
+    for key, sweep in raw.items():
+        rows = []
+        for i, (x, ic_br, ib_br) in enumerate(sweep):
+            ic = -sign * ic_br
+            ib = -sign * ib_br
+            v_abs = abs(x)
+            beta = ic / ib if ib > 1e-15 and ic > 0 else None
+            if key == "gummel":
+                check(ic >= -1e-12 and ib >= -1e-12, f"{path} gummel sign at {i}")
+                if i:
+                    check(ic >= rows[-1]["ic_abs_A"] - 1e-12, f"{path} gummel non-monotonic")
+                if math.isclose(v_abs, bjt.VBE_ANCHOR, abs_tol=1e-6):
+                    anchor_ic = ic
+                    anchor_beta = beta
+                rows.append(dict(vbe_abs_V=v_abs, vce_abs_V=vce_bias, ic_abs_A=ic, ib_abs_A=ib, beta=beta))
+            else:
+                if i > 2:
+                    check(ic >= rows[-1]["ic_abs_A"] - 1e-10, f"{path} icvce non-monotonic")
+                rows.append(dict(vbe_abs_V=bjt.VBE_ANCHOR, vce_abs_V=v_abs, ic_abs_A=ic, ib_abs_A=ib, beta=beta))
+        curves[key] = rows
+    target = bjt.dc_point(d, corner, c, bjt.VBE_ANCHOR, vce_bias, area=1.0, mult=1)
+    check(
+        anchor_ic is not None
+        and anchor_ic > 0
+        and anchor_beta is not None
+        and anchor_beta > 0
+        and math.isclose(anchor_ic, target["ic_A"], rel_tol=1e-2),
+        f"{name}/{corner} BJT anchor ic={anchor_ic} != {target['ic_A']}",
+    )
+    return curves, dict(
+        we_um=float(d["default_w"]),
+        le_um=float(d["default_l"]),
+        ic_anchor_A=anchor_ic,
+        beta_anchor=anchor_beta,
+    )
+
+
 def _plot(file, title, series, x, y):
     points = {
         corner: [(p[x], p[y]) for p in rows if p[y] is not None]
@@ -245,6 +311,7 @@ def run(spec):
     summary, all_curves = {}, {}
     for name, device in definitions(spec).items():
         mos = device["kind"] in ("n", "p")
+        is_bjt = device["kind"] in ("pnp", "npn")
         summary[name] = {}
         all_curves[name] = {}
         for corner, c in spec["corners"].items():
@@ -252,11 +319,12 @@ def run(spec):
             path.mkdir(parents=True, exist_ok=True)
             (path / "models.scs").write_bytes(Path(corner + ".scs").read_bytes())
             (path / (corner + ".sp")).write_bytes(Path(corner + ".sp").read_bytes())
-            curves, metrics = (
-                _mos(path, name, device, c, spec["rules"]["PO.W"][-1])
-                if mos
-                else _passive(path, name, device, c, spec)
-            )
+            if mos:
+                curves, metrics = _mos(path, name, device, c, spec["rules"]["PO.W"][-1])
+            elif is_bjt:
+                curves, metrics = _bjt(path, name, device, c, corner, spec)
+            else:
+                curves, metrics = _passive(path, name, device, c, spec)
             all_curves[name][corner] = curves
             csvs = []
             for key, rows in curves.items():
@@ -274,6 +342,9 @@ def run(spec):
             if mos:
                 x = "vgs_abs_V" if key == "idvg" else "vds_abs_V"
                 ys = ["id_abs_A", "gm_id_per_V"] if key == "idvg" else ["id_abs_A"]
+            elif is_bjt:
+                x = "vbe_abs_V" if key == "gummel" else "vce_abs_V"
+                ys = ["ic_abs_A", "beta"] if key == "gummel" else ["ic_abs_A"]
             else:
                 x, y, *_ = rows[0]
                 ys = [y]

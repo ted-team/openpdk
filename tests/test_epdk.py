@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 from sdk import __main__ as cli
-from sdk import delivery, epdk, example, geom, health, qa
+from sdk import bjt, consistency, delivery, epdk, example, geom, health, qa
 from sdk.spec import load, model
 
 
@@ -60,10 +60,8 @@ class EpdkTests(unittest.TestCase):
                 mf = json.loads((ep / "epdk.json").read_text(encoding="utf-8"))
                 self.assertEqual(mf["format"], "openpdk-epdk")
                 self.assertEqual(mf["lib"], name)
-                self.assertEqual(
-                    mf["devices"],
-                    ["mom", "nch", "nch_hvt", "nch_lvt", "pch", "pch_hvt", "pch_lvt", "rpoly"],
-                )
+                expected_devs = sorted(consistency.definitions(load(pdk / "requests")))
+                self.assertEqual(mf["devices"], expected_devs)
 
                 # Convert from oa/ into a fresh temp directory (portable-only) and byte-compare
                 with tempfile.TemporaryDirectory() as tmp:
@@ -198,6 +196,23 @@ class EpdkTests(unittest.TestCase):
                     cmod.compute_geometry("4", "1", "2", "2")
                 with self.assertRaises(ValueError):
                     cmod.compute_geometry("4", "4", "3", "2")
+
+                # 4. BJT devices (vertical PNP & DNW vertical NPN when defined)
+                for dev, d in spec.get("bjt", {}).items():
+                    bmod = _load_pcell_module(ep, dev)
+                    for we_s, le_s in (
+                        (geom.format_um(d["default_w"]), geom.format_um(d["default_l"])),
+                        (geom.format_um(d["default_w"] * 2.0), geom.format_um(d["default_l"])),
+                        (geom.format_um(d["min_w"]), geom.format_um(d["min_w"])),
+                    ):
+                        got_r, got_p = bmod.compute_geometry(we_s, le_s)
+                        want_r, want_p, _ = bjt.layout(spec, dev, we_s, le_s)
+                        self.assertEqual(_norm_rects(got_r), _norm_rects(want_r), dev)
+                        self.assertEqual(_norm_pins(got_p), _norm_pins(want_p), dev)
+                    with self.assertRaises(ValueError):
+                        bmod.compute_geometry("0.01u", geom.format_um(d["default_l"]))
+                    with self.assertRaises(ValueError):
+                        bmod.compute_geometry(geom.format_um(d["default_w"]), "0.01u")
 
     def test_audit_fail_closed(self):
         with tempfile.TemporaryDirectory() as tmp:

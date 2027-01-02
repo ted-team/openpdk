@@ -199,6 +199,9 @@ def devices(spec):
         text_layers.append("g_NW_text")
     text_layers.append("g_SUB_text")
     text_spec = " ".join(text_layers)
+    has_dnw = "DNW" in layers
+    has_bjt = bool(spec.get("bjt"))
+    psub_expr = "die NOT g_DNW" if has_dnw else ("COPY die" if has_bjt else "die NOT g_NW")
     rows = [
         'LVS POWER NAME "vdd" "_vdd_"',
         'LVS GROUND NAME "vss" "_vss_"',
@@ -208,10 +211,12 @@ def devices(spec):
         f"TEXT LAYER {text_spec}",
         f"PORT LAYER TEXT {text_spec}",
         "die = EXTENT",
-        "psub = die NOT g_NW",
+        f"psub = {psub_expr}",
         "gate = g_OD AND g_PO",
         "sd = g_OD NOT g_PO",
     ]
+    if has_dnw:
+        rows.append("pwell_iso = g_DNW NOT g_NW")
     if m["has_implants"]:
         rows.extend(
             [
@@ -219,9 +224,11 @@ def devices(spec):
                 "nsd = (sd AND g_NP) NOT g_NW",
                 "psd = (sd AND g_PP) AND g_NW",
                 "ntap = (sd AND g_NP) AND g_NW",
-                "ptap = (sd AND g_PP) NOT g_NW",
+                "ptap = ((sd AND g_PP) NOT g_NW) NOT g_DNW" if has_dnw else "ptap = (sd AND g_PP) NOT g_NW",
             ]
         )
+        if has_dnw:
+            rows.append("ptap_iso = ((sd AND g_PP) NOT g_NW) AND g_DNW")
     else:
         rows.extend(
             [
@@ -240,13 +247,21 @@ def devices(spec):
         else f"terminal_po = {poly[1:-1]}"
     )
     if m["has_implants"]:
+        ct_targets = "nsd psd ntap ptap ptap_iso terminal_po" if has_dnw else "nsd psd ntap ptap terminal_po"
         rows.extend(
             [
-                "CONNECT g_M1 nsd psd ntap ptap terminal_po BY g_CT",
+                f"CONNECT g_M1 {ct_targets} BY g_CT",
                 "SCONNECT ntap g_NW",
                 "SCONNECT ptap psub",
             ]
         )
+        if has_dnw:
+            rows.extend(
+                [
+                    "SCONNECT ptap_iso pwell_iso",
+                    "SCONNECT g_NW g_DNW",
+                ]
+            )
     else:
         rows.extend(
             [
@@ -351,6 +366,26 @@ def devices(spec):
                 f"TRACE PROPERTY {name} NLAYER NLAYER 0",
             ]
         )
+    if spec.get("bjt"):
+        rows.append("LVS REDUCE PARALLEL BIPOLAR YES")
+    for name, bd in spec.get("bjt", {}).items():
+        mk = "g_" + bd["marker"]
+        if bd["polarity"] == "pnp":
+            seed_expr = f"(psd AND {mk}) NOT g_DNW" if has_dnw else f"psd AND {mk}"
+            c_lay, b_lay, e_lay = "psub", "g_NW", "psd"
+        else:
+            seed_expr = f"(nsd AND pwell_iso) AND {mk}"
+            c_lay, b_lay, e_lay = "g_DNW", "pwell_iso", "nsd"
+        rows.extend(
+            [
+                f"seed_{name} = {seed_expr}",
+                f"DEVICE Q({name}) seed_{name} {c_lay}(C) {b_lay}(B) {e_lay}(E) [",
+                "  PROPERTY A",
+                f"  A = AREA(seed_{name})*1.0e12",
+                "]",
+                f"TRACE PROPERTY Q({name}) A A 0.001",
+            ]
+        )
     return rows
 
 
@@ -423,10 +458,9 @@ def render(spec, lib, top="TOP", kind="all"):
         rows = drc(spec, top) if key == "drc" else extraction(spec, top, key == "pex")
         result[f"Calibre/{folder}/{lib}.{key}"] = "\n".join(rows) + "\n"
         if key == "lvs" and spec["capacitors"]:
-            result[
-                "Calibre/lvs/devices.cdl"
-            ] = "* Primitive pin order for auCdl MOM instances\n" + "".join(
-                f".SUBCKT {n} A B\n.ENDS {n}\n" for n in spec["capacitors"]
+            result["Calibre/lvs/devices.cdl"] = (
+                "* Primitive pin order for auCdl MOM instances\n"
+                + "".join(f".SUBCKT {n} A B\n.ENDS {n}\n" for n in spec["capacitors"])
             )
     check(result, "unknown Calibre deck")
     return result

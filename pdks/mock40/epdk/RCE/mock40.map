@@ -15,7 +15,10 @@ conductor_layers
   ntap          nsd           SHEETR=0.0001
   psd           psd           SHEETR=0.0001
   ptap          psd           SHEETR=0.0001
-  g_NW          SUBSTRATE     precedence = 2
+  ptap_iso      psd           SHEETR=0.0001
+  g_NW          SUBSTRATE     precedence = 4
+  pwell_iso     SUBSTRATE     precedence = 3
+  g_DNW         SUBSTRATE     precedence = 2
   psub          SUBSTRATE     precedence = 1
 
 via_layers

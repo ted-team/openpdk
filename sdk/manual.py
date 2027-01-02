@@ -777,6 +777,9 @@ def qa_summary(pdk, spec, *, live=False):
     n_mos = len(spec["mos"]) * 2
     n_res = len(spec["resistors"])
     n_cap = len(spec["capacitors"])
+    n_bjt = len(spec.get("bjt", {}))
+    n_dev = n_mos + n_res + n_cap + n_bjt
+    n_axial = 4 * n_dev
 
     live_acc = (
         _load_live_acceptance(pdk, spec)
@@ -845,6 +848,8 @@ def qa_summary(pdk, spec, *, live=False):
         passive_parts.append("poly resistor sheet-resistance scaling and parallel multiplier")
     if n_cap:
         passive_parts.append("single/multi-layer MOM linear capacitance formula")
+    if n_bjt:
+        passive_parts.append("vertical PNP and DNW vertical NPN Gummel-Poon DC anchors and beta sweeps")
     passive_desc = ("; plus " + " and ".join(passive_parts)) if passive_parts else ""
 
     def _checked_in_e2e(sub):
@@ -896,6 +901,7 @@ def qa_summary(pdk, spec, *, live=False):
         )
         epdk_live_ok = not epdk_errs
 
+    cb_list = "`opdkMosCB`/`opdkResCB`/`opdkMomCB`/`opdkBjtCB`" if n_bjt else "`opdkMosCB`/`opdkResCB`/`opdkMomCB`"
     domain_defs = [
         (
             "oa_pcell",
@@ -905,9 +911,9 @@ def qa_summary(pdk, spec, *, live=False):
                 f"Reopens `INCLUDE oa/cds.lib` from an isolated workspace and verifies `libInit.il` auto-loading all {n_pkts} display packets, "
                 f"manufacturing grid ({m['grid']:g} µm) and {len(routes)}-layer routing constraints, {n_vias} standard contact/tap/metal vias, "
                 "all 4 views (`symbol`/`spectre`/`auCdl`/`auLvs`) and pin orders per device, "
-                "CDF defaults and interactive callbacks (`opdkMosCB`/`opdkResCB`/`opdkMomCB`), plus 3-stage edit/restore across 32 axial PCell instances."
+                f"CDF defaults and interactive callbacks ({cb_list}), plus 3-stage edit/restore across {n_axial} axial PCell instances."
             ),
-            f"{n_pkts} packets · {n_vias} std vias · 32 axial PCell edit/restore",
+            f"{n_pkts} packets · {n_vias} std vias · {n_axial} axial PCell edit/restore",
         ),
         (
             "model",
@@ -1327,11 +1333,12 @@ def document(pdk, spec, texts, *, live=False):
         metals=len(m["metals"]),
         corners=len(spec["corners"]),
         rules=len(spec["rules"]),
-        devices=len(spec["mos"]) * 2 + len(spec["resistors"]) + len(spec["capacitors"]),
+        devices=len(spec["mos"]) * 2 + len(spec["resistors"]) + len(spec["capacitors"]) + len(spec.get("bjt", {})),
         qa_cases=qa_data["total_cases"],
         metrics=m,
         resistors=spec.get("resistors", {}),
         capacitors=spec.get("capacitors", {}),
+        bjt=spec.get("bjt", {}),
         corner_r={c: d["r"] for c, d in spec["corners"].items()},
     )
     return dict(
@@ -1393,15 +1400,27 @@ def render(pdk, spec, texts):
                 "Each MOSFET uses an `inline subckt` wrapping the TT BSIM4 core model (`<dev>_mc_core`) so existing schematic netlists and operating-point saves (`M1:gm`, `M1:gds`) work unchanged. "
                 "Local mismatch follows Pelgrom area scaling: `sigma(dVth) = Avt / sqrt(W*L)` and `sigma(dBeta/Beta) = Abeta / sqrt(W*L)` (area in µm²)."
             )
+            mc_rows = [
+                f"| Global Process (1σ) | Threshold shift `dvth` | {pr['dvth_n_V']*1e3:g} | {pr['dvth_p_V']*1e3:g} | mV |",
+                f"| Global Process (1σ) | Mobility shift `du0/u0` | {pr['du0_n_rel']*100:g} | {pr['du0_p_rel']*100:g} | % |",
+                f"| Global Process (1σ) | Passive `dR/R`, `dC/C` | {pr['dr_rel']*100:g} | {pr['dc_rel']*100:g} | % |",
+                f"| Local Mismatch (1σ) | Pelgrom `Avt` | {ms['avt_n_mV_um']:g} | {ms['avt_p_mV_um']:g} | mV·µm |",
+                f"| Local Mismatch (1σ) | Pelgrom `Abeta` | {ms['abeta_n_pct_um']:g} | {ms['abeta_p_pct_um']:g} | %·µm |",
+                f"| Local Mismatch (1σ) | Passive `Ar`, `Ac` | {ms['ar_pct_um']:g} | {ms['ac_pct_um']:g} | %·µm |",
+            ]
+            if spec.get("bjt"):
+                dis_bjt = pr.get("dis_bjt_rel", 0.04)
+                avbe = ms.get("avbe_mV_um", 1.5)
+                mc_rows.append(
+                    f"| Global Process (1σ) | BJT `dIS/IS` | {dis_bjt*100:g} | {dis_bjt*100:g} | % |"
+                )
+                mc_rows.append(
+                    f"| Local Mismatch (1σ) | BJT `Avbe` | {avbe:g} | {avbe:g} | mV·µm |"
+                )
             out.append(
                 "| Variation Scope | Parameter | NMOS / R | PMOS / C | Unit |\n"
                 "| --- | --- | ---: | ---: | --- |\n"
-                f"| Global Process (1σ) | Threshold shift `dvth` | {pr['dvth_n_V']*1e3:g} | {pr['dvth_p_V']*1e3:g} | mV |\n"
-                f"| Global Process (1σ) | Mobility shift `du0/u0` | {pr['du0_n_rel']*100:g} | {pr['du0_p_rel']*100:g} | % |\n"
-                f"| Global Process (1σ) | Passive `dR/R`, `dC/C` | {pr['dr_rel']*100:g} | {pr['dc_rel']*100:g} | % |\n"
-                f"| Local Mismatch (1σ) | Pelgrom `Avt` | {ms['avt_n_mV_um']:g} | {ms['avt_p_mV_um']:g} | mV·µm |\n"
-                f"| Local Mismatch (1σ) | Pelgrom `Abeta` | {ms['abeta_n_pct_um']:g} | {ms['abeta_p_pct_um']:g} | %·µm |\n"
-                f"| Local Mismatch (1σ) | Passive `Ar`, `Ac` | {ms['ar_pct_um']:g} | {ms['ac_pct_um']:g} | %·µm |"
+                + "\n".join(mc_rows)
             )
             out.append(
                 "```spectre\n"

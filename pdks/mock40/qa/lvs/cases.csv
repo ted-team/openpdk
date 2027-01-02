@@ -10,9 +10,15 @@ lvs/test_mom_l4_m2,labelled GDS + auCdl,CORRECT
 lvs/test_mom_l4_m5,labelled GDS + auCdl,CORRECT
 lvs/test_mom_l4_m8,labelled GDS + auCdl,CORRECT
 lvs/test_mom_l4_m4_b1t3,labelled GDS + auCdl,CORRECT
-lvs/inv_svt.bad,alter W or NFINGER,property mismatch
-lvs/test_rpoly_2.bad,alter W or NFINGER,property mismatch
-lvs/test_mom_l2_m4.bad,alter W or NFINGER,property mismatch
+lvs/test_pnp_2x2,labelled GDS + auCdl,CORRECT
+lvs/test_pnp_4x2,labelled GDS + auCdl,CORRECT
+lvs/test_npn_2x2,labelled GDS + auCdl,CORRECT
+lvs/test_npn_4x2,labelled GDS + auCdl,CORRECT
+lvs/inv_svt.bad,"alter W, NFINGER, or EA",property mismatch
+lvs/test_rpoly_2.bad,"alter W, NFINGER, or EA",property mismatch
+lvs/test_mom_l2_m4.bad,"alter W, NFINGER, or EA",property mismatch
+lvs/test_pnp_2x2.bad,"alter W, NFINGER, or EA",property mismatch
+lvs/test_npn_2x2.bad,"alter W, NFINGER, or EA",property mismatch
 lvs/inv_svt.notap,delete PTAP OD,missing body tap
 lvs/nch.standalone,"standalone OA PCell + mapfile GDS (M1 S/D, PO G, 250:0 _vss_) + 4-pin CDL","CORRECT, 4/4 ports (D/G/S/_vss_), 0 unattached labels"
 lvs/pch.standalone,"standalone OA PCell + mapfile GDS (M1 S/D, PO G, NW 5:0 _vdd_) + 4-pin CDL","CORRECT, 4/4 ports (D/G/S/_vdd_), 0 unattached labels"

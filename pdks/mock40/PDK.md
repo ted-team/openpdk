@@ -1,6 +1,6 @@
 # mock40 Process Design Manual
 
-Manual Spec v1 · 17 layers · 5 corners · 44 DRC rules
+Manual Spec v1 · 20 layers · 5 corners · 50 DRC rules
 
 [1 Process Overview](#sec-1) · [2 Installation and Usage](#sec-2) · [3 Layer Definitions](#sec-3) · [4 Models and Process Corners](#sec-4) · [5 Schematic Symbols and Parameterized Layouts](#sec-5) · [6 Design Rule Checking (DRC)](#sec-6) · [7 Layout Versus Schematic (LVS)](#sec-7) · [8 Parasitic Extraction (PEX)](#sec-8) · [9 Verification and Limitations](#sec-9) · [10 Quality Assurance (QA) and Measured Results](#sec-10) · [11 Changes and Provenance](#sec-11)
 
@@ -9,9 +9,9 @@ Manual Spec v1 · 17 layers · 5 corners · 44 DRC rules
 ## 1. Process Overview
 
 <!-- pdk:overview -->
-mock40 is an open-source synthetic planar CMOS PDK based on 40 nm-class self-consistent design rules (nominal supply 1.1 V, minimum gate length `PO.W = 0.04 µm`). It provides 17 physical and marker layers, 4 routing metals (M1–M4), NP/PP implant layers, multi-finger/multi-contact MOS, poly resistor, and stacked MOM capacitor PCells, standard substrate/well vias (`M1_NW`/`M1_SUB`) and guardring templates (`NTAP_RING`/`PTAP_RING`), unified interactive CDF callbacks (Layout XL ready), and `VIRTUAL CONNECT`-free physical-substrate Calibre DRC/LVS/xRC decks.
+mock40 is an open-source synthetic planar CMOS PDK based on 40 nm-class self-consistent design rules (nominal supply 1.1 V, minimum gate length `PO.W = 0.04 µm`). It provides 20 physical and marker layers (including Deep N-Well `DNW` and bipolar markers `PNP`/`NPN`), 4 routing metals (M1–M4), NP/PP implant layers, multi-finger/multi-contact MOS, poly resistor, stacked MOM capacitor, vertical parasitic PNP, and Deep N-Well isolated vertical NPN PCells, standard substrate/well vias (`M1_NW`/`M1_SUB`) and guardring templates (`NTAP_RING`/`PTAP_RING`), unified interactive CDF callbacks (Layout XL ready), and `VIRTUAL CONNECT`-free physical-substrate Calibre DRC/LVS/xRC decks.
 
-**Scope and Units** — Device models use original synthetic BSIM4 4.8.1 parameters not calibrated to silicon foundry measurements and are not qualified for commercial tapeout signoff. Geometric dimensions are in µm; both CDF and PCells accept unit-suffixed strings (e.g., `1u`, `0.04u`) and snap automatically to the manufacturing grid of 0.005 µm. Capacitance is reported in fF and resistance in Ω.
+**Scope and Units** — Device models use original synthetic BSIM4 4.8.1 and textbook Gummel-Poon (SPICE Level 1) parameters with zero foundry NDA content, are not calibrated to silicon foundry measurements, and are not qualified for commercial tapeout signoff. Geometric dimensions are in µm; both CDF and PCells accept unit-suffixed strings (e.g., `1u`, `0.04u`, `2u`) and snap automatically to the manufacturing grid of 0.005 µm. Capacitance is reported in fF, resistance in Ω, and BJT emitter area/perimeter (`EA`/`EP`) in µm² and µm.
 <!-- /pdk -->
 
 <a id="sec-2"></a>
@@ -19,9 +19,9 @@ mock40 is an open-source synthetic planar CMOS PDK based on 40 nm-class self-con
 ## 2. Installation and Usage
 
 <!-- pdk:usage -->
-The [Calibre usage guide](README.md#calibre-rules) lists inputs and commands for [DRC](oa/Calibre/drc/mock40.drc), [LVS](oa/Calibre/lvs/mock40.lvs), and [xRC](oa/Calibre/rcx/mock40.pex). The full acceptance gate verifies all 44 geometric rules, physical-substrate LVS across 11 circuits (including parallel multi-finger reduction, multi-layer MOM extraction, and missing-substrate-tap negative controls), and RC extraction on physical-tap inverters across M1 and V1/M2 spurs. xRC uses synthetic metal sheet resistance, screened ground capacitance, lateral and interlayer coupling, and via resistance without corner variation.
+The [Calibre usage guide](README.md#calibre-rules) lists inputs and commands for [DRC](oa/Calibre/drc/mock40.drc), [LVS](oa/Calibre/lvs/mock40.lvs), and [xRC](oa/Calibre/rcx/mock40.pex). The full acceptance gate verifies all 50 geometric rules, physical-substrate LVS across 15 circuits (including parallel multi-finger reduction, multi-layer MOM extraction, vertical PNP/NPN BJT extraction, and missing-substrate-tap negative controls), and RC extraction on physical-tap inverters across M1 and V1/M2 spurs. xRC uses synthetic metal sheet resistance, screened ground capacitance, lateral and interlayer coupling, and via resistance without corner variation.
 
-Each PDK directory delivers both a **Cadence OA kit** (`oa/`) and a **TED TPDK kit** (`ted/`, generated directly by the SDK from the process spec to bypass slow TED process adaptation while preserving full hardware verification), with room for future `aether/` and `westdb/` kits. Offline preview builds and TED generation require only Python 3.9+ from the repository root; full regressions require licensed Virtuoso, Spectre, and Calibre (verified on IC6.1.8, Spectre 19.1, and Calibre 2023.2).
+Each PDK directory delivers a **Cadence OA kit** (`oa/`), a **TED TPDK kit** (`ted/`), and an **Empyrean ePDK kit** (`epdk/`), generated directly by the SDK from the process spec. Offline preview builds, TED generation, and ePDK conversion require only Python 3.9+ from the repository root; full regressions require licensed Virtuoso, Spectre, and Calibre (verified on IC6.1.8, Spectre 19.1, and Calibre 2023.2).
 
 ```bash
 python3 -m sdk check mock40
@@ -30,13 +30,13 @@ python3 -m sdk ted mock40 --verify
 python3 -m sdk test mock40
 ```
 
-1. **Cadence OA flow (`oa/`)**: Add `INCLUDE /path/to/openpdk/pdks/mock40/oa/cds.lib` to a separate design workspace `cds.lib` and launch Virtuoso. `oa/mock40/libInit.il` automatically loads `oa/display.drf` and `oa/skill/callbacks.il` (`opdkMosCB`, `opdkResCB`, `opdkMomCB`). Editing `w`/`wf`/`l`/`nf`/`m` or `botLayer`/`topLayer` triggers grid snapping, minimum clamping, and linked parameter updates; place `M1_NW`/`M1_SUB` vias or `NTAP_RING`/`PTAP_RING` guardrings for physical well and substrate contacts.
+1. **Cadence OA flow (`oa/`)**: Add `INCLUDE /path/to/openpdk/pdks/mock40/oa/cds.lib` to a separate design workspace `cds.lib` and launch Virtuoso. `oa/mock40/libInit.il` automatically loads `oa/display.drf` and `oa/skill/callbacks.il` (`opdkMosCB`, `opdkResCB`, `opdkMomCB`, `opdkBjtCB`). Editing `w`/`wf`/`l`/`nf`/`m`, `botLayer`/`topLayer`, or BJT `we`/`le`/`m` triggers grid snapping, minimum clamping, and linked parameter updates (`ea`/`ep`); place `M1_NW`/`M1_SUB` vias or `NTAP_RING`/`PTAP_RING` guardrings for physical well and substrate contacts.
 2. **TED flow (`ted/`)**: `ted/` bundles complete TPDK outputs ([main config](ted/mock40.yaml), [DRC rules](ted/drc.yaml), [guardring specs](ted/guardring_types.yaml), [integrity manifest](ted/tpdk.json), `layers/`, `cells/`, `models/`, `calibre/`, and `foundry/`). Run `python3 -m sdk ted mock40 --check` for offline SHA-256 tree auditing, or `python3 -m sdk ted mock40 --verify` on a local TED runtime for full GDS/DRC/LVS/OA PCell/Spectre verification.
 3. **Dual-backend E2E layouts**: `qa/e2e/ota5t` (shared-diffusion ABBA mirror, 2D common-centroid diff pair, compact four-sided closed guardrings, and full-height side M3 power rails) and `qa/e2e/ring5` (continuous shared-diffusion 5-stage inverter array with top/bottom NTAP/PTAP tap rails) use TED by default with full Calibre DRC/LVS/xRC verification; when `ted/` or a local TED runtime is absent, they automatically fall back to an equivalent pure Virtuoso OA generator (also selectable explicitly via `--backend oa`).
 
 PDKs with `technology` enabled require `strmout`, `strmin`, and KLayout Python (`klayout.db`). `oa/mapfile` maps `drawing` (datatype 0), `pin` (datatype 1), and `label` (datatype 2) for `PO` and `M1`–`M4`, streaming port text natively for Calibre LVS/xRC. See the [auto-generated display legend](manual/display.svg).
 
-The delivery tree binds [oa/mock40](oa/mock40/) via [oa/cds.lib](oa/cds.lib) with per-device [PCell](oa/skill/pcell/), [CDF](oa/skill/cdf/), [symbol](oa/skill/symbol/), and [callbacks](oa/skill/callbacks.il), alongside [ted/](ted/) for TED. From source-only installs, run `python3 -m sdk deliver mock40 --oa` to build a standalone runtime tree. To rebuild and verify deliverables independently in an empty directory, run `python3 -m sdk reproduce mock40 --oa`.
+The delivery tree binds [oa/mock40](oa/mock40/) via [oa/cds.lib](oa/cds.lib) with per-device [PCell](oa/skill/pcell/), [CDF](oa/skill/cdf/), [symbol](oa/skill/symbol/), and [callbacks](oa/skill/callbacks.il), alongside [ted/](ted/) for TED and [epdk/](epdk/) for Empyrean Aether/ALPS/Argus/RCE. From source-only installs, run `python3 -m sdk deliver mock40 --oa` to build a standalone runtime tree. To rebuild and verify deliverables independently in an empty directory, run `python3 -m sdk reproduce mock40 --oa`.
 <!-- /pdk -->
 
 <a id="sec-3"></a>
@@ -178,6 +178,30 @@ Exact square via cut between M3 and M4 (0.08 × 0.08 µm), placed through standa
 <!-- /pdk -->
 
 OA layer number 17, purpose `drawing`. GDS layer/datatype `15/0`, color `#ef76ff`, fill `cross`.
+
+### DNW
+
+<!-- pdk:layer/DNW -->
+Deep N-Well isolation layer used by isolated vertical `npn` bipolar devices. Combined with a surrounding `NW` sinker ring (`SCONNECT g_NW g_DNW`), `DNW` forms an isolated buried collector tub and encloses an isolated P-well pocket (`pwell_iso = g_DNW NOT g_NW`) electrically decoupled from the global P-substrate (`psub = die NOT g_DNW`). Subject to `DNW.W` and `DNW.S`.
+<!-- /pdk -->
+
+OA layer number 18, purpose `drawing`. GDS layer/datatype `8/0`, color `#e8b838`, fill `outline`.
+
+### PNP
+
+<!-- pdk:layer/PNP -->
+Vertical parasitic PNP recognition marker enclosing the center P+ emitter (`PP` in `NW`), concentric N+ base tap ring (`NP` in `NW`), and outer P+ collector ring (`PP` in P-substrate). Subject to `PNP.W` and strict non-overlap with `NPN` (`PNP.DISJOINT.NPN`).
+<!-- /pdk -->
+
+OA layer number 19, purpose `drawing`. GDS layer/datatype `24/1`, color `#ff7b9c`, fill `outline`.
+
+### NPN
+
+<!-- pdk:layer/NPN -->
+Deep N-Well vertical NPN recognition marker enclosing the center N+ emitter (`NP` in `pwell_iso`), concentric P+ base tap ring (`PP` in `pwell_iso`), outer N+ collector sinker ring (`NP` in `NW`), and `DNW` isolation tub (`NPN.ENC.DNW`). Subject to `NPN.W` and strict non-overlap with `PNP` (`PNP.DISJOINT.NPN`).
+<!-- /pdk -->
+
+OA layer number 20, purpose `drawing`. GDS layer/datatype `25/1`, color `#68d8ff`, fill `outline`.
 
 ### Manufacturing Grid and Routing
 
@@ -366,6 +390,38 @@ Edge-capacitance analytical model: C (fF) = `nlayer × (nfinger − 1) × (l_um 
 | SF | edge_ff_um = 0.2, mom_fw_um = 0.14 |
 | FS | edge_ff_um = 0.2, mom_fw_um = 0.14 |
 
+### pnp
+
+<!-- pdk:model/pnp -->
+Synthetic vertical parasitic substrate PNP modeled with standard SPICE Level 1 Gummel-Poon (`pnp_core`, textbook low-gain CMOS parasitic `BF = 10` at TT) wrapped by a 3-terminal `subckt pnp (c b e)` with geometry-scaled emitter area factor `area = (we × le) / (2u × 2u)` and parallel multiplier `m`. At 27 °C forward-active bias (`Veb = 0.70 V`, `Vec = 0.80 V`, default `2 × 2 µm`), TT collector current is ~6.20 µA (`β ≈ 9.44`); `SF` follows fast-P (`+25% IS`, `+20% BF`) and `FS` follows slow-P (`−20% IS`, `−20% BF`). Intended for bandgap references (`ΔVbe`), PTAT current sources, and teaching flows; 100% original synthetic parameters with zero foundry NDA content.
+
+`Q1 (c b e) pnp we=2u le=2u m=1`
+<!-- /pdk -->
+
+| Corner | Model Parameters |
+| --- | --- |
+| TT | level = 1, is_A = 1.5e-17, bf = 10, vaf_V = 50, ikf_A = 0.005, rb_ohm = 40, re_ohm = 4, rc_ohm = 20, ic_anchor_uA = 6.1948, beta_anchor = 9.441, kf = 1e-15, af = 1 |
+| FF | level = 1, is_A = 1.875e-17, bf = 12, vaf_V = 50, ikf_A = 0.005, rb_ohm = 36, re_ohm = 3.6, rc_ohm = 18, ic_anchor_uA = 7.7406, beta_anchor = 11.303, kf = 1e-15, af = 1 |
+| SS | level = 1, is_A = 1.2e-17, bf = 8, vaf_V = 50, ikf_A = 0.005, rb_ohm = 44, re_ohm = 4.4, rc_ohm = 22, ic_anchor_uA = 4.9571, beta_anchor = 7.571, kf = 1e-15, af = 1 |
+| SF | level = 1, is_A = 1.875e-17, bf = 12, vaf_V = 50, ikf_A = 0.005, rb_ohm = 40, re_ohm = 4, rc_ohm = 20, ic_anchor_uA = 7.7388, beta_anchor = 11.303, kf = 1e-15, af = 1 |
+| FS | level = 1, is_A = 1.2e-17, bf = 8, vaf_V = 50, ikf_A = 0.005, rb_ohm = 40, re_ohm = 4, rc_ohm = 20, ic_anchor_uA = 4.9581, beta_anchor = 7.571, kf = 1e-15, af = 1 |
+
+### npn
+
+<!-- pdk:model/npn -->
+Synthetic Deep N-Well isolated vertical NPN modeled with standard SPICE Level 1 Gummel-Poon (`npn_core`, textbook moderate-gain `BF = 80` at TT) wrapped by a 3-terminal `subckt npn (c b e)` with geometry-scaled emitter area factor `area = (we × le) / (2u × 2u)` and parallel multiplier `m`. At 27 °C forward-active bias (`Vbe = 0.70 V`, `Vce = 0.80 V`, default `2 × 2 µm`), TT collector current is ~8.17 µA (`β ≈ 71.0`); `FS` follows fast-N (`+25% IS`, `+20% BF`) and `SF` follows slow-N (`−20% IS`, `−20% BF`). Because the collector is isolated inside `DNW`, `npn` supports arbitrary collector bias for differential pairs, bandgap cores, and output buffers; 100% original synthetic parameters with zero foundry NDA content.
+
+`Q1 (c b e) npn we=2u le=2u m=1`
+<!-- /pdk -->
+
+| Corner | Model Parameters |
+| --- | --- |
+| TT | level = 1, is_A = 2e-17, bf = 80, vaf_V = 45, ikf_A = 0.008, rb_ohm = 25, re_ohm = 3, rc_ohm = 12, ic_anchor_uA = 8.1706, beta_anchor = 70.946, kf = 5e-16, af = 1 |
+| FF | level = 1, is_A = 2.5e-17, bf = 96, vaf_V = 45, ikf_A = 0.008, rb_ohm = 22.5, re_ohm = 2.7, rc_ohm = 10.8, ic_anchor_uA = 10.2094, beta_anchor = 84.112, kf = 5e-16, af = 1 |
+| SS | level = 1, is_A = 1.6e-17, bf = 64, vaf_V = 45, ikf_A = 0.008, rb_ohm = 27.5, re_ohm = 3.3, rc_ohm = 13.2, ic_anchor_uA = 6.5385, beta_anchor = 57.452, kf = 5e-16, af = 1 |
+| SF | level = 1, is_A = 1.6e-17, bf = 64, vaf_V = 45, ikf_A = 0.008, rb_ohm = 25, re_ohm = 3, rc_ohm = 12, ic_anchor_uA = 6.5391, beta_anchor = 57.452, kf = 5e-16, af = 1 |
+| FS | level = 1, is_A = 2.5e-17, bf = 96, vaf_V = 45, ikf_A = 0.008, rb_ohm = 25, re_ohm = 3, rc_ohm = 12, ic_anchor_uA = 10.208, beta_anchor = 84.112, kf = 5e-16, af = 1 |
+
 ### Device Noise Models (BSIM4 1/f + Thermal & Resistor Johnson Noise)
 
 BSIM4 unified flicker noise (`fnoimod=1`, `ef=1`, `em=4.1e+07`) and charge-based channel thermal noise (`tnoimod=0`, `ntnoi=1`) are embedded in every corner `.sp` deck and `mc.sp`. Poly resistors include `isnoisy=yes` for Johnson thermal noise `4kT/R`.
@@ -387,6 +443,8 @@ Statistical simulation is provided by `oa/models/spectre/mc.scs` (and `section=m
 | Local Mismatch (1σ) | Pelgrom `Avt` | 2.4 | 2.7 | mV·µm |
 | Local Mismatch (1σ) | Pelgrom `Abeta` | 1 | 1.2 | %·µm |
 | Local Mismatch (1σ) | Passive `Ar`, `Ac` | 1.5 | 0.8 | %·µm |
+| Global Process (1σ) | BJT `dIS/IS` | 4 | 4 | % |
+| Local Mismatch (1σ) | BJT `Avbe` | 1.5 | 1.5 | mV·µm |
 
 ```spectre
 include "oa/models/spectre/toplevel.scs" section=mc
@@ -479,6 +537,26 @@ Pin order `A B` · CDF defaults `l=4, m=4, botLayer=2, topLayer=2, nlayer=1` · 
 
 ![mom structure and dimensions](manual/symbol/mom.svg)
 
+### pnp · symbol
+
+<!-- pdk:symbol/pnp -->
+Three-terminal IEEE vertical PNP bipolar symbol: collector `C` at bottom, base `B` at left, emitter `E` at top with an inward emitter arrow. Supports `we` (emitter width), `le` (emitter length), and `m` (multiplier), with derived read-only `ea` (µm²) and `ep` (µm) kept grid-snapped and synchronized by `opdkBjtCB`.
+<!-- /pdk -->
+
+Pin order `C B E` · CDF defaults `we=2u, le=2u, ea=4, ep=8, m=1` · Views `symbol, spectre, auCdl, auLvs`
+
+![pnp structure and dimensions](manual/symbol/pnp.svg)
+
+### npn · symbol
+
+<!-- pdk:symbol/npn -->
+Three-terminal IEEE Deep N-Well vertical NPN bipolar symbol: collector `C` at top, base `B` at left, emitter `E` at bottom with an outward emitter arrow. Supports `we` (emitter width), `le` (emitter length), and `m` (multiplier), with derived read-only `ea` (µm²) and `ep` (µm) kept grid-snapped and synchronized by `opdkBjtCB`.
+<!-- /pdk -->
+
+Pin order `C B E` · CDF defaults `we=2u, le=2u, ea=4, ep=8, m=1` · Views `symbol, spectre, auCdl, auLvs`
+
+![npn structure and dimensions](manual/symbol/npn.svg)
+
 ### nch · layout
 
 <!-- pdk:pcell/nch -->
@@ -558,6 +636,26 @@ Configurable single/multi-layer interdigitated MOM capacitor PCell. Generates un
 Ports `A B` · Marker layer `MOM`
 
 ![mom structure and dimensions](manual/pcell/mom.svg)
+
+### pnp · layout
+
+<!-- pdk:pcell/pnp -->
+Three-terminal concentric-ring vertical parasitic PNP PCell. Builds a centered `we × le` P+ emitter (`OD` + `PP` + 2D `CT` array + `M1` emitter plate) inside an `NW` base tub surrounded by a closed N+ base contact ring (`OD`/`NP`/`CT`/`M1`) and an outer closed P+ collector guard ring (`OD`/`PP`/`CT`/`M1`) in P-substrate, enclosed by the `PNP` recognition marker (default `we=2u, le=2u`, minimum `0.5u`). All clearances are derived directly from `mock40` design rules (`OD.S`, `M1.S`, `NP.DISJOINT.PP`, `NW.ENC.OD`, `NW.S.OD`).
+<!-- /pdk -->
+
+Ports `C B E` · Marker layer `PNP`
+
+![pnp structure and dimensions](manual/pcell/pnp.svg)
+
+### npn · layout
+
+<!-- pdk:pcell/npn -->
+Three-terminal Deep N-Well isolated vertical NPN PCell. Builds a centered `we × le` N+ emitter (`OD` + `NP` + 2D `CT` array + `M1` emitter plate) inside an isolated P-well pocket (`pwell_iso = DNW NOT NW`) surrounded by a closed P+ base contact ring (`OD`/`PP`/`CT`/`M1`) and an outer closed N+ collector ring (`OD`/`NP`/`CT`/`M1`) inside a 4-bar `NW` sinker ring tied to the buried `DNW` layer, enclosed by the `NPN` marker (`NPN.ENC.DNW`; default `we=2u, le=2u`, minimum `0.5u`).
+<!-- /pdk -->
+
+Ports `C B E` · Marker layer `NPN`
+
+![npn structure and dimensions](manual/pcell/npn.svg)
 
 <a id="sec-6"></a>
 
@@ -1003,6 +1101,66 @@ Minimum `M4` enclosure on all four sides of `V3` cuts, guaranteeing a single-via
 
 ![M4.ENC.V3 structure and dimensions](manual/drc/M4.ENC.V3.svg)
 
+### DNW.W
+
+<!-- pdk:drc/DNW.W -->
+Minimum width of merged Deep N-Well (`DNW`) isolation regions to ensure continuous buried N-layer formation beneath isolated `npn` devices.
+<!-- /pdk -->
+
+**DNW** · `width` · Min **0.8 µm**
+
+![DNW.W structure and dimensions](manual/drc/DNW.W.svg)
+
+### DNW.S
+
+<!-- pdk:drc/DNW.S -->
+Minimum edge-to-edge spacing between distinct Deep N-Well (`DNW`) tubs to prevent lateral well-to-well punchthrough.
+<!-- /pdk -->
+
+**DNW** · `spacing` · Min **0.8 µm**
+
+![DNW.S structure and dimensions](manual/drc/DNW.S.svg)
+
+### PNP.W
+
+<!-- pdk:drc/PNP.W -->
+Minimum width of the vertical PNP recognition marker (`PNP`).
+<!-- /pdk -->
+
+**PNP** · `width` · Min **0.5 µm**
+
+![PNP.W structure and dimensions](manual/drc/PNP.W.svg)
+
+### NPN.W
+
+<!-- pdk:drc/NPN.W -->
+Minimum width of the Deep N-Well vertical NPN recognition marker (`NPN`).
+<!-- /pdk -->
+
+**NPN** · `width` · Min **0.5 µm**
+
+![NPN.W structure and dimensions](manual/drc/NPN.W.svg)
+
+### PNP.DISJOINT.NPN
+
+<!-- pdk:drc/PNP.DISJOINT.NPN -->
+`PNP` and `NPN` recognition markers must not overlap (zero-width abutment is permitted) so bipolar polarity extraction remains unambiguous.
+<!-- /pdk -->
+
+**PNP / NPN** · `disjoint` · **No Overlap**
+
+![PNP.DISJOINT.NPN structure and dimensions](manual/drc/PNP.DISJOINT.NPN.svg)
+
+### NPN.ENC.DNW
+
+<!-- pdk:drc/NPN.ENC.DNW -->
+Minimum four-sided enclosure of the `NPN` marker beyond `DNW`, ensuring the recognition region covers the complete Deep N-Well collector tub and surrounding sinker boundary.
+<!-- /pdk -->
+
+**NPN / DNW** · `enclosure` · Min **0.1 µm**
+
+![NPN.ENC.DNW structure and dimensions](manual/drc/NPN.ENC.DNW.svg)
+
 <a id="sec-7"></a>
 
 ## 7. Layout Versus Schematic (LVS)
@@ -1071,6 +1229,22 @@ Extracts interdigitated metal fingers inside `MOM` to compute `NFINGER`, `L_UM`,
 
 Single/multi-layer M1-M4 dual buses and interdigitated fingers, bus via arrays across stacked layers, MOM marker coverage, comparing finger length l, total fingers m, and stack count nlayer.
 
+### pnp
+
+<!-- pdk:lvs/pnp -->
+Recognized by `seed_pnp = (psd AND g_PNP) NOT g_DNW` as native bipolar device `DEVICE Q(pnp)` with terminals `psub(C)`, `g_NW(B)`, and `psd(E)`. The base ring ties `g_NW` through `SCONNECT ntap g_NW` and the outer collector ring ties `psub` (`die NOT g_DNW`) through `SCONNECT ptap psub`; extracts emitter area `A` (µm², matched against CDL `$EA` via `TRACE PROPERTY Q(pnp) A A 0.001`) with `LVS REDUCE PARALLEL BIPOLAR YES`. PCell `C`/`B`/`E` terminal pins sit on `M1` (`10:0/1/2`).
+<!-- /pdk -->
+
+Concentric emitter/base/collector active rings with NP/PP implants, NW/DNW well isolation, BJT recognition marker (PNP/NPN), physical M1 terminals, extracted as native Q bipolar devices comparing emitter area A ($EA) with parallel bipolar reduction.
+
+### npn
+
+<!-- pdk:lvs/npn -->
+Recognized by `seed_npn = (nsd AND pwell_iso) AND g_NPN` as native bipolar device `DEVICE Q(npn)` with terminals `g_DNW(C)`, `pwell_iso(B)`, and `nsd(E)`. The base ring ties the isolated P-well pocket (`pwell_iso = g_DNW NOT g_NW`) through `SCONNECT ptap_iso pwell_iso` and the outer `NW` sinker ring ties the buried collector through `SCONNECT ntap g_NW` and `SCONNECT g_NW g_DNW`; extracts emitter area `A` (µm², matched against CDL `$EA` via `TRACE PROPERTY Q(npn) A A 0.001`) with `LVS REDUCE PARALLEL BIPOLAR YES`. PCell `C`/`B`/`E` terminal pins sit on `M1` (`10:0/1/2`).
+<!-- /pdk -->
+
+Concentric emitter/base/collector active rings with NP/PP implants, NW/DNW well isolation, BJT recognition marker (PNP/NPN), physical M1 terminals, extracted as native Q bipolar devices comparing emitter area A ($EA) with parallel bipolar reduction.
+
 <a id="sec-8"></a>
 
 ## 8. Parasitic Extraction (PEX)
@@ -1093,10 +1267,10 @@ Run Calibre xRC with `-rcc` for both `-pdb` and `-fmt`. Preserve the `pex.sp.*.p
 Run `tools/accept-pdk.sh mock40` to execute the full hardware acceptance gate:
 
 1. **SDK unit tests and standalone rebuild**: verifies the rule engine, geometry generator, CDF callbacks, Calibre SVRF, MIT provenance digest audit, and clean-directory standalone rebuild.
-2. **Standalone OA library reopen**: opens `INCLUDE cds.lib` in an isolated workspace and verifies `libInit.il` auto-loads `display.drf` (27 display packets) and `skill/callbacks.il` (`opdkMosCB`/`opdkResCB`/`opdkMomCB`), all 7 standard vias (`M1_OD`/`M1_PO`/`M1_NW`/`M1_SUB`/`VIA12`/`VIA23`/`VIA34`), and 32 axial PCell edit/restore cases.
-3. **Stream round-trip and 44 Calibre DRC rules**: checks `below`/`equal`/`above` boundary probes per rule (including two-sided `exact_width` and `disjoint` overlap/abut/separate) plus 0-violation `stream_check` across all devices and vias.
-4. **Physical-substrate LVS and xRC**: reads native OA port labels (`datatype 2`) from `mapfile`, verifying all 11 circuits (`inv_lvt` `nf=2` parallel merge and `test_mom_l4_m4_b1t3` 3-layer MOM) `LVS CORRECT`, wrong-parameter controls, deleted-`PTAP` control, physical bulk DC paths in xRC, and `V1`/`M2` spur RC increases.
-5. **End-to-end circuit benchmarks**: [five-stage ring oscillator](qa/e2e/ring5/README.md) verifies 44 DRC rules, physical `NTAP`/`PTAP` LVS, `Vtie`-free xRC, and TT/FF/SS 5 fF / 20 fF pre/post simulation; [five-transistor OTA](qa/e2e/ota5t/README.md) verifies 44 DRC rules, physical `NTAP`/`PTAP` LVS, `Vtie`-free xRC, three-corner pre/post simulation, and five control experiments (`narrow`, `wrong_w`, `no_tap`, `extra_m2`, `small_r`).
+2. **Standalone OA library reopen**: opens `INCLUDE cds.lib` in an isolated workspace and verifies `libInit.il` auto-loads `display.drf` (30 display packets) and `skill/callbacks.il` (`opdkMosCB`/`opdkResCB`/`opdkMomCB`/`opdkBjtCB`), all 7 standard vias (`M1_OD`/`M1_PO`/`M1_NW`/`M1_SUB`/`VIA12`/`VIA23`/`VIA34`), and 40 axial PCell edit/restore cases across all 10 primitives (`nch`/`pch` + `_lvt`/`_hvt`, `rpoly`, `mom`, `pnp`, `npn`).
+3. **Stream round-trip and 50 Calibre DRC rules**: checks `below`/`equal`/`above` boundary probes per rule (including two-sided `exact_width`, `disjoint` overlap/abut/separate, and `DNW`/`PNP`/`NPN` bipolar rules) plus 0-violation `stream_check` across all devices and vias.
+4. **Physical-substrate LVS and xRC**: reads native OA port labels (`datatype 2`) from `mapfile`, verifying all 15 circuits (including `inv_lvt` `nf=2` parallel merge, `test_mom_l4_m4_b1t3` 3-layer MOM, and `test_pnp_*`/`test_npn_*` vertical BJTs) `LVS CORRECT`, wrong-parameter controls (`W`, `NFINGER`, `EA`), deleted-`PTAP` control, physical bulk DC paths in xRC, and `V1`/`M2` spur RC increases.
+5. **End-to-end circuit benchmarks**: [five-stage ring oscillator](qa/e2e/ring5/README.md) verifies 50 DRC rules, physical `NTAP`/`PTAP` LVS, `Vtie`-free xRC, and TT/FF/SS 5 fF / 20 fF pre/post simulation; [five-transistor OTA](qa/e2e/ota5t/README.md) verifies 50 DRC rules, physical `NTAP`/`PTAP` LVS, `Vtie`-free xRC, three-corner pre/post simulation, and five control experiments (`narrow`, `wrong_w`, `no_tap`, `extra_m2`, `small_r`).
 <!-- /pdk -->
 
 ### End-to-End Circuit Captures (Schematic · Layout · Waveforms)
@@ -1127,7 +1301,7 @@ Check local acceptance status with `python3 -m sdk audit mock40 --missing`.
 
 ## 10. Quality Assurance (QA) and Measured Results
 
-This PDK bundles **568** automatically derived QA acceptance cases across **8 engineering verification domains**. View the offline plan via `python3 pdks/mock40/qa/run.py --list`, or run full hardware acceptance via `tools/accept-pdk.sh mock40`. Current status: static contract and manual audit passed (run `python3 pdks/mock40/qa/run.py` or `python3 -m sdk qa mock40 --missing` to verify live hardware results).
+This PDK bundles **676** automatically derived QA acceptance cases across **8 engineering verification domains**. View the offline plan via `python3 pdks/mock40/qa/run.py --list`, or run full hardware acceptance via `tools/accept-pdk.sh mock40`. Current status: static contract and manual audit passed (run `python3 pdks/mock40/qa/run.py` or `python3 -m sdk qa mock40 --missing` to verify live hardware results).
 
 ![End-to-end QA verification architecture and per-domain case coverage overview](manual/qa/overview.svg)
 
@@ -1135,42 +1309,42 @@ This PDK bundles **568** automatically derived QA acceptance cases across **8 en
 
 | Domain | Verification Scope (What QA Checks) | Modules | Cases | Status & Key Results |
 | --- | --- | --- | ---: | --- |
-| **OA Reopen, PCells, and CDF/Symbols** | Reopens `INCLUDE oa/cds.lib` from an isolated workspace and verifies `libInit.il` auto-loading all 27 display packets, manufacturing grid (0.005 µm) and 4-layer routing constraints, 7 standard contact/tap/metal vias, all 4 views (`symbol`/`spectre`/`auCdl`/`auLvs`) and pin orders per device, CDF defaults and interactive callbacks (`opdkMosCB`/`opdkResCB`/`opdkMomCB`), plus 3-stage edit/restore across 32 axial PCell instances. | `technology`, `display`, `pcell`, `cdf`, `symbol`, `delivery` | 152 | **Static PASS · Pending Local Gate** — 27 packets · 7 std vias · 32 axial PCell edit/restore |
-| **Device Models and Corner Anchors** | Covers 27 °C Spectre sweep characterization (CSV/SVG) and standalone anchor regression across TT/FF/SS/SF/FS: checks transfer/output/gm/gds curves and `Ion` saturation anchors for 6 MOS variants; plus poly resistor sheet-resistance scaling and parallel multiplier and single/multi-layer MOM linear capacitance formula. | `model` | 88 | **Static PASS · Pending Local Gate** — 27 °C TT/FF/SS/SF/FS sweeps + standalone Spectre anchors (rel ≤ 1e-5) |
-| **Calibre DRC Probes and Stream Round-Trip** | Runs `below` / `equal` / `above` 3-point boundary probes across all 44 DRC rules (covering two-sided `exact_width`, `disjoint` overlap/abut/separate, and extension/blind-spot guards) plus 0-violation full-device/via `stream_check` layout; verifies 17-layer GDS round-trip via `strmout`/`strmin`/KLayout. | `drc`, `stream` | 193 | **Static PASS · Pending Local Gate** — 44 rules × 4 boundary phases + 17-layer GDS round-trip |
-| **Physical-Bulk Calibre LVS and Netlists** | Reads native port labels (`PO`/`M1`–`M4` pin/label plus `NW`/`250` bulk text) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement, `VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all 11 circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM), and 4/4-port standalone OA MOS PCell LVS across all 6 MOS variants; verifies wrong dimensions, deleted `PTAP` contacts, and short/open/bulk faults are rejected. | `lvs`, `netlist` | 35 | **Static PASS · Pending Local Gate** — 11 circuits + 6 standalone MOS LVS CORRECT + param/no-tap/connectivity controls |
-| **Calibre xRC Extraction and Pre/Post Sim** | Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters and all standalone 4-port OA MOS PCells, verifying positive mutual capacitance and inverter ground capacitance within 1% of the exposed metal area estimate, resistive DC paths for every MOSFET bulk, strict RC increase when adding a `V1`/`M2` spur, and standalone MOS post-layout Spectre `Ion` agreement; runs all-corner fixture and cross-library `mirror12` pre/post simulations. | `pex`, `design` | 70 | **Static PASS · Pending Local Gate** — Zero-Vtie xRC (inv + 6 standalone MOS) + TT/FF/SS/SF/FS mirror12 pre/post |
+| **OA Reopen, PCells, and CDF/Symbols** | Reopens `INCLUDE oa/cds.lib` from an isolated workspace and verifies `libInit.il` auto-loading all 30 display packets, manufacturing grid (0.005 µm) and 4-layer routing constraints, 7 standard contact/tap/metal vias, all 4 views (`symbol`/`spectre`/`auCdl`/`auLvs`) and pin orders per device, CDF defaults and interactive callbacks (`opdkMosCB`/`opdkResCB`/`opdkMomCB`/`opdkBjtCB`), plus 3-stage edit/restore across 40 axial PCell instances. | `technology`, `display`, `pcell`, `cdf`, `symbol`, `delivery` | 183 | **Static PASS · Pending Local Gate** — 30 packets · 7 std vias · 40 axial PCell edit/restore |
+| **Device Models and Corner Anchors** | Covers 27 °C Spectre sweep characterization (CSV/SVG) and standalone anchor regression across TT/FF/SS/SF/FS: checks transfer/output/gm/gds curves and `Ion` saturation anchors for 6 MOS variants; plus poly resistor sheet-resistance scaling and parallel multiplier and single/multi-layer MOM linear capacitance formula and vertical PNP and DNW vertical NPN Gummel-Poon DC anchors and beta sweeps. | `model` | 108 | **Static PASS · Pending Local Gate** — 27 °C TT/FF/SS/SF/FS sweeps + standalone Spectre anchors (rel ≤ 1e-5) |
+| **Calibre DRC Probes and Stream Round-Trip** | Runs `below` / `equal` / `above` 3-point boundary probes across all 50 DRC rules (covering two-sided `exact_width`, `disjoint` overlap/abut/separate, and extension/blind-spot guards) plus 0-violation full-device/via `stream_check` layout; verifies 20-layer GDS round-trip via `strmout`/`strmin`/KLayout. | `drc`, `stream` | 220 | **Static PASS · Pending Local Gate** — 50 rules × 4 boundary phases + 20-layer GDS round-trip |
+| **Physical-Bulk Calibre LVS and Netlists** | Reads native port labels (`PO`/`M1`–`M4` pin/label plus `NW`/`250` bulk text) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement, `VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all 15 circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM), and 4/4-port standalone OA MOS PCell LVS across all 6 MOS variants; verifies wrong dimensions, deleted `PTAP` contacts, and short/open/bulk faults are rejected. | `lvs`, `netlist` | 45 | **Static PASS · Pending Local Gate** — 15 circuits + 6 standalone MOS LVS CORRECT + param/no-tap/connectivity controls |
+| **Calibre xRC Extraction and Pre/Post Sim** | Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters and all standalone 4-port OA MOS PCells, verifying positive mutual capacitance and inverter ground capacitance within 1% of the exposed metal area estimate, resistive DC paths for every MOSFET bulk, strict RC increase when adding a `V1`/`M2` spur, and standalone MOS post-layout Spectre `Ion` agreement; runs all-corner fixture and cross-library `mirror12` pre/post simulations. | `pex`, `design` | 90 | **Static PASS · Pending Local Gate** — Zero-Vtie xRC (inv + 6 standalone MOS) + TT/FF/SS/SF/FS mirror12 pre/post |
 | **TED TPDK Digest Audit and Runtime Verify** | Recomputes the canonical SHA-256 tree digest across all `ted/` configs, rules, guardrings, layers, cells, models, and Calibre outputs against `ted/tpdk.json`; when a local TED runtime is present, mounts the TPDK and runs GDS export, host KLayout audit, Calibre DRC/LVS, OA PCell, and Spectre verification. | `ted` | 1 | **Static PASS · Pending Local Gate** — Offline SHA-256 tree digest + OA-TED parity audit |
-| **Empyrean ePDK (Aether / ALPS / Argus / RCE)** | Audits `epdk/epdk.json` SHA-256 digests and OA parity, then verifies the full Empyrean toolchain: Aether (`tech.db`, 7 std vias, `NTAP_RING`/`PTAP_RING`, Tcl callbacks, standalone `.pcpcell_<lib>.zip` + `gdsOut`, `emy2netlist` Spectre/HSPICE/CDL), ALPS (5-corner HSPICE/Spectre quantitative anchors + Ring5), Argus (44-rule 3-point DRC + 7 integrity controls + physical-bulk LVS + negative controls), and RCExplorer (2.5D DSPF parasitic extraction + `V1`/`M2` spur RC delta + 3-corner ALPS pre/post delay). | `epdk` | 11 | **Static PASS · Pending Local Gate** — Aether + ALPS + Argus + RCExplorer (RCE) 2.5D DSPF & post-layout QA |
+| **Empyrean ePDK (Aether / ALPS / Argus / RCE)** | Audits `epdk/epdk.json` SHA-256 digests and OA parity, then verifies the full Empyrean toolchain: Aether (`tech.db`, 7 std vias, `NTAP_RING`/`PTAP_RING`, Tcl callbacks, standalone `.pcpcell_<lib>.zip` + `gdsOut`, `emy2netlist` Spectre/HSPICE/CDL), ALPS (5-corner HSPICE/Spectre quantitative anchors + Ring5), Argus (50-rule 3-point DRC + 7 integrity controls + physical-bulk LVS + negative controls), and RCExplorer (2.5D DSPF parasitic extraction + `V1`/`M2` spur RC delta + 3-corner ALPS pre/post delay). | `epdk` | 11 | **Static PASS · Pending Local Gate** — Aether + ALPS + Argus + RCExplorer (RCE) 2.5D DSPF & post-layout QA |
 | **End-to-End Circuits (OTA5 & Ring5)** | Verifies `ota5` (shared-diffusion ABBA mirror, 2D common-centroid diff pair, compact guardrings, side M3 power rails) and `ring5` (shared-diffusion 5-stage inverter array with top/bottom NTAP/PTAP tap rails) with dual-backend layout (TED primary / OA fallback), full Calibre DRC, physical-bulk LVS, `Vtie`-free xRC, TT/FF/SS pre/post simulation, and fault controls. | `e2e/ota5t`, `e2e/ring5` | 18 | **Static PASS · Pending Local Gate** — OTA5 (1 pF pre/post + 5 controls) + Ring5 (5/20 fF 3-corner check) |
 
 ### QA Domain Verification Diagrams
 
-#### OA Reopen, PCells, and CDF/Symbols (152 cases · Static PASS · Pending Local Gate)
+#### OA Reopen, PCells, and CDF/Symbols (183 cases · Static PASS · Pending Local Gate)
 
-Reopens `INCLUDE oa/cds.lib` from an isolated workspace and verifies `libInit.il` auto-loading all 27 display packets, manufacturing grid (0.005 µm) and 4-layer routing constraints, 7 standard contact/tap/metal vias, all 4 views (`symbol`/`spectre`/`auCdl`/`auLvs`) and pin orders per device, CDF defaults and interactive callbacks (`opdkMosCB`/`opdkResCB`/`opdkMomCB`), plus 3-stage edit/restore across 32 axial PCell instances.
+Reopens `INCLUDE oa/cds.lib` from an isolated workspace and verifies `libInit.il` auto-loading all 30 display packets, manufacturing grid (0.005 µm) and 4-layer routing constraints, 7 standard contact/tap/metal vias, all 4 views (`symbol`/`spectre`/`auCdl`/`auLvs`) and pin orders per device, CDF defaults and interactive callbacks (`opdkMosCB`/`opdkResCB`/`opdkMomCB`/`opdkBjtCB`), plus 3-stage edit/restore across 40 axial PCell instances.
 
 ![OA library reopen, standard via stack, guardring MPP templates, and CDF callbacks](manual/qa/technology.svg)
 
-#### Device Models and Corner Anchors (88 cases · Static PASS · Pending Local Gate)
+#### Device Models and Corner Anchors (108 cases · Static PASS · Pending Local Gate)
 
-Covers 27 °C Spectre sweep characterization (CSV/SVG) and standalone anchor regression across TT/FF/SS/SF/FS: checks transfer/output/gm/gds curves and `Ion` saturation anchors for 6 MOS variants; plus poly resistor sheet-resistance scaling and parallel multiplier and single/multi-layer MOM linear capacitance formula.
+Covers 27 °C Spectre sweep characterization (CSV/SVG) and standalone anchor regression across TT/FF/SS/SF/FS: checks transfer/output/gm/gds curves and `Ion` saturation anchors for 6 MOS variants; plus poly resistor sheet-resistance scaling and parallel multiplier and single/multi-layer MOM linear capacitance formula and vertical PNP and DNW vertical NPN Gummel-Poon DC anchors and beta sweeps.
 
 ![Device models, 5-corner anchors (TT/FF/SS/SF/FS), BSIM4/resistor noise, and Monte Carlo QA](manual/qa/model.svg)
 
-#### Calibre DRC Probes and Stream Round-Trip (193 cases · Static PASS · Pending Local Gate)
+#### Calibre DRC Probes and Stream Round-Trip (220 cases · Static PASS · Pending Local Gate)
 
-Runs `below` / `equal` / `above` 3-point boundary probes across all 44 DRC rules (covering two-sided `exact_width`, `disjoint` overlap/abut/separate, and extension/blind-spot guards) plus 0-violation full-device/via `stream_check` layout; verifies 17-layer GDS round-trip via `strmout`/`strmin`/KLayout.
+Runs `below` / `equal` / `above` 3-point boundary probes across all 50 DRC rules (covering two-sided `exact_width`, `disjoint` overlap/abut/separate, and extension/blind-spot guards) plus 0-violation full-device/via `stream_check` layout; verifies 20-layer GDS round-trip via `strmout`/`strmin`/KLayout.
 
 ![Calibre DRC 3-point boundary probes, four foundry blind-spot controls, and operator coverage](manual/qa/drc.svg)
 
-#### Physical-Bulk Calibre LVS and Netlists (35 cases · Static PASS · Pending Local Gate)
+#### Physical-Bulk Calibre LVS and Netlists (45 cases · Static PASS · Pending Local Gate)
 
-Reads native port labels (`PO`/`M1`–`M4` pin/label plus `NW`/`250` bulk text) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement, `VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all 11 circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM), and 4/4-port standalone OA MOS PCell LVS across all 6 MOS variants; verifies wrong dimensions, deleted `PTAP` contacts, and short/open/bulk faults are rejected.
+Reads native port labels (`PO`/`M1`–`M4` pin/label plus `NW`/`250` bulk text) directly from `oa/mapfile` GDS export, verifying OCEAN/SI/vlink netlist agreement, `VIRTUAL CONNECT`-free physical-substrate `LVS CORRECT` across all 15 circuits (including multi-finger `inv_lvt` and 3-layer stacked MOM), and 4/4-port standalone OA MOS PCell LVS across all 6 MOS variants; verifies wrong dimensions, deleted `PTAP` contacts, and short/open/bulk faults are rejected.
 
 ![VIRTUAL CONNECT-free physical-substrate Calibre LVS topology and negative/isolation controls](manual/qa/lvs.svg)
 
-#### Calibre xRC Extraction and Pre/Post Sim (70 cases · Static PASS · Pending Local Gate)
+#### Calibre xRC Extraction and Pre/Post Sim (90 cases · Static PASS · Pending Local Gate)
 
 Runs 3-stage Calibre xRC (`Vtie`-free) on physical-tap inverters and all standalone 4-port OA MOS PCells, verifying positive mutual capacitance and inverter ground capacitance within 1% of the exposed metal area estimate, resistive DC paths for every MOSFET bulk, strict RC increase when adding a `V1`/`M2` spur, and standalone MOS post-layout Spectre `Ion` agreement; runs all-corner fixture and cross-library `mirror12` pre/post simulations.
 
@@ -1184,7 +1358,7 @@ Recomputes the canonical SHA-256 tree digest across all `ted/` configs, rules, g
 
 #### Empyrean ePDK (Aether / ALPS / Argus / RCE) (11 cases · Static PASS · Pending Local Gate)
 
-Audits `epdk/epdk.json` SHA-256 digests and OA parity, then verifies the full Empyrean toolchain: Aether (`tech.db`, 7 std vias, `NTAP_RING`/`PTAP_RING`, Tcl callbacks, standalone `.pcpcell_<lib>.zip` + `gdsOut`, `emy2netlist` Spectre/HSPICE/CDL), ALPS (5-corner HSPICE/Spectre quantitative anchors + Ring5), Argus (44-rule 3-point DRC + 7 integrity controls + physical-bulk LVS + negative controls), and RCExplorer (2.5D DSPF parasitic extraction + `V1`/`M2` spur RC delta + 3-corner ALPS pre/post delay).
+Audits `epdk/epdk.json` SHA-256 digests and OA parity, then verifies the full Empyrean toolchain: Aether (`tech.db`, 7 std vias, `NTAP_RING`/`PTAP_RING`, Tcl callbacks, standalone `.pcpcell_<lib>.zip` + `gdsOut`, `emy2netlist` Spectre/HSPICE/CDL), ALPS (5-corner HSPICE/Spectre quantitative anchors + Ring5), Argus (50-rule 3-point DRC + 7 integrity controls + physical-bulk LVS + negative controls), and RCExplorer (2.5D DSPF parasitic extraction + `V1`/`M2` spur RC delta + 3-corner ALPS pre/post delay).
 
 ![Empyrean Aether / ALPS / Argus / RCExplorer (RCE) ePDK verification pipeline](manual/qa/epdk.svg)
 
@@ -1233,3 +1407,5 @@ Audits `epdk/epdk.json` SHA-256 digests and OA parity, then verifies the full Em
 **`80-noise.json`** — Add BSIM4 unified flicker (1/f) and channel thermal noise plus poly-resistor Johnson thermal noise. Source: Synthetic planar-CMOS BSIM4 4.8.1 noise parameters (fnoimod=1, tnoimod=0) and Spectre resistor thermal noise.
 
 **`90-montecarlo.json`** — Add Spectre Monte Carlo global process and Pelgrom area-scaled local mismatch statistics. Source: Synthetic Gaussian global process 1-sigma spreads and oxide-scaled Pelgrom mismatch coefficients.
+
+**`100-bjt.json`** — Add three-terminal vertical parasitic PNP and Deep N-Well isolated vertical NPN bipolar devices with rule-derived concentric ring PCells, IEEE symbols, Gummel-Poon corner/MC models, and physical-bulk DRC/LVS/ePDK/TED verification. Source: 100% original synthetic textbook silicon Gummel-Poon parameters and rule-derived geometry for mock40 (MIT, zero foundry NDA data).

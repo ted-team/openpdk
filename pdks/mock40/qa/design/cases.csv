@@ -54,6 +54,26 @@ design/test_mom_l4_m4_b1t3.ff,Spectre,timing or passive value
 design/test_mom_l4_m4_b1t3.ss,Spectre,timing or passive value
 design/test_mom_l4_m4_b1t3.sf,Spectre,timing or passive value
 design/test_mom_l4_m4_b1t3.fs,Spectre,timing or passive value
+design/test_pnp_2x2.tt,Spectre,timing or passive value
+design/test_pnp_2x2.ff,Spectre,timing or passive value
+design/test_pnp_2x2.ss,Spectre,timing or passive value
+design/test_pnp_2x2.sf,Spectre,timing or passive value
+design/test_pnp_2x2.fs,Spectre,timing or passive value
+design/test_pnp_4x2.tt,Spectre,timing or passive value
+design/test_pnp_4x2.ff,Spectre,timing or passive value
+design/test_pnp_4x2.ss,Spectre,timing or passive value
+design/test_pnp_4x2.sf,Spectre,timing or passive value
+design/test_pnp_4x2.fs,Spectre,timing or passive value
+design/test_npn_2x2.tt,Spectre,timing or passive value
+design/test_npn_2x2.ff,Spectre,timing or passive value
+design/test_npn_2x2.ss,Spectre,timing or passive value
+design/test_npn_2x2.sf,Spectre,timing or passive value
+design/test_npn_2x2.fs,Spectre,timing or passive value
+design/test_npn_4x2.tt,Spectre,timing or passive value
+design/test_npn_4x2.ff,Spectre,timing or passive value
+design/test_npn_4x2.ss,Spectre,timing or passive value
+design/test_npn_4x2.sf,Spectre,timing or passive value
+design/test_npn_4x2.fs,Spectre,timing or passive value
 design/mirror.tt,mirror12,pre + post
 design/mirror.ff,mirror12,pre + post
 design/mirror.ss,mirror12,pre + post

@@ -1,6 +1,6 @@
 {
   "pdk": "mock40",
-  "origin": "Original node-scaled 17-layer / 4-metal / 44-rule geometry and QA based on mini. Independent BSIM4 behavior fit to local simulation observations. No vendor cards, rule files or raw traces included.",
-  "definition_sha256": "7c6761d6f6e313d4bd5e12c509ebd3551eae3c8b8c9cfa905046420339fdfc95",
+  "origin": "Original node-scaled 20-layer / 4-metal / 50-rule geometry and QA based on mini, with 100% original synthetic textbook Gummel-Poon vertical PNP and Deep N-Well vertical NPN models. Independent BSIM4 behavior fit to local simulation observations. No vendor cards, rule files or raw traces included.",
+  "definition_sha256": "4560bfa37e514e2696ebca0e05bff00b19590b648429550625427dd17b6c5a39",
   "license": "MIT"
 }

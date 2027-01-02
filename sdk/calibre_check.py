@@ -88,6 +88,8 @@ def probes(spec, delta):
             box(k, 0, 0, limit, h)
             if k == "OD":
                 cover_od_implant(0, 0, limit, h)
+            elif k == "DNW":
+                cover_enclosures("DNW", 0, 0, limit, h)
         elif op == "exact_width":
             box(k, 0, 0, limit, limit)
             cover_enclosures(k, 0, 0, limit, limit)
@@ -111,6 +113,8 @@ def probes(spec, delta):
                 box(k, sz + limit, 0, 2 * sz + limit, sz)
                 if k == "OD":
                     cover_od_implant(0, 0, 2 * sz + limit, sz)
+                elif k == "DNW":
+                    cover_enclosures("DNW", 0, 0, 2 * sz + limit, sz)
         elif op == "spacing2":
             other = args[0]
             if k == "PO" and other == "CT":
@@ -342,7 +346,7 @@ def verify(spec, lib, run, work):
         shutil.copyfile(gds, folder / "layout.gds")
         source = (run / (cell + ".cdl")).read_text()
         if negative:
-            source, n = re.subn(r"(?i)\b(W|NFINGER)=[^\s]+", r"\1=7", source, count=1)
+            source, n = re.subn(r"(?i)\b(W|NFINGER|EA)=[^\s]+", r"\1=7", source, count=1)
             check(n == 1, "negative test parameter absent")
         (folder / "source.cdl").write_text(source)
         log = execute(
@@ -360,7 +364,7 @@ def verify(spec, lib, run, work):
         lvs(cell)
     bad = ["inv_svt"] + [
         next(c for c in cells if c.startswith(f"test_{k}_"))
-        for k in (*spec["resistors"], *spec["capacitors"])
+        for k in (*spec["resistors"], *spec["capacitors"], *spec.get("bjt", {}))
     ]
     for cell in bad:
         lvs(cell, True)

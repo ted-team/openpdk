@@ -16,7 +16,14 @@ import webbrowser
 from . import manual
 from .spec import check, load, supply
 
-BROWSERS = ("chromium-browser", "chromium", "google-chrome", "google-chrome-stable")
+BROWSERS = (
+    "chromium-browser",
+    "chromium",
+    "google-chrome",
+    "google-chrome-stable",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+)
 
 
 def _inline_md(text):
@@ -366,17 +373,30 @@ def _svg_qa_technology(pdk, spec, qa_data):
             f'<text x="{gx + 68}" y="209" text-anchor="middle" class="tiny">W ≥ {m["min_wf"]:g} µm · CT array</text>'
         )
 
-    # Right Bottom: CDF Callbacks & 32-axis PCell cycle
+    # Right Bottom: CDF Callbacks & axial PCell cycle
+    from . import bjt as bjt_mod
+
+    n_dev = len(spec["mos"]) * 2 + len(spec["resistors"]) + len(spec["capacitors"]) + len(spec.get("bjt", {}))
+    n_ax = 4 * n_dev
     out.append(
         '<rect x="596" y="232" width="344" height="170" rx="8" fill="#ffffff" stroke="#d9e2ef"/>'
-        '<text x="612" y="254" class="h2">CDF Callbacks &amp; 32-Instance Axial Edit/Restore</text>'
+        f'<text x="612" y="254" class="h2">CDF Callbacks &amp; {n_ax}-Instance Axial Edit/Restore</text>'
     )
-    cb_rows = [
-        ("opdkMosCB", f"L≥{m['po_w']:g} · wf≥{m['min_wf']:g} µm · w=wf×nf"),
-        ("opdkResCB", f"W≥{m['min_res_w']:g} · L≥{m['res_w']:g} µm · grid snap"),
-        ("opdkMomCB", f"l>{m['mom_fw']:g} · m≥2 · nlayer sync"),
-        ("3-Stage PCell", "acceptance → edited → restored"),
-    ]
+    if spec.get("bjt"):
+        bm = bjt_mod.metrics(spec)
+        cb_rows = [
+            ("opdkMosCB", f"L≥{m['po_w']:g} · wf≥{m['min_wf']:g} µm · w=wf×nf"),
+            ("opdkResCB", f"W≥{m['min_res_w']:g} · L≥{m['res_w']:g} µm · grid snap"),
+            ("opdkMomCB", f"l>{m['mom_fw']:g} · m≥2 · nlayer sync"),
+            ("opdkBjtCB", f"we/le≥{bm['min_e']:g} · EA/EP sync · 3-stage"),
+        ]
+    else:
+        cb_rows = [
+            ("opdkMosCB", f"L≥{m['po_w']:g} · wf≥{m['min_wf']:g} µm · w=wf×nf"),
+            ("opdkResCB", f"W≥{m['min_res_w']:g} · L≥{m['res_w']:g} µm · grid snap"),
+            ("opdkMomCB", f"l>{m['mom_fw']:g} · m≥2 · nlayer sync"),
+            ("3-Stage PCell", "acceptance → edited → restored"),
+        ]
     for i, (ck, cv) in enumerate(cb_rows):
         cy = 270 + i * 31
         out.append(
@@ -2401,9 +2421,13 @@ const OPDK = {stats_json};
 
 def find_chromium():
     for name in BROWSERS:
-        found = shutil.which(name)
-        if found:
-            return found
+        if "/" in name:
+            if Path(name).is_file():
+                return name
+        else:
+            found = shutil.which(name)
+            if found:
+                return found
     return None
 
 

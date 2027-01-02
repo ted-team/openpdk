@@ -20,7 +20,7 @@
 <text x="266" y="232" class="tiny">• LVT &gt; SVT &gt; HVT ordering</text>
 <text x="266" y="262" class="tiny">• Ring5 5/20 fF within ±5%</text>
 <rect x="488" y="58" width="218" height="248" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/><rect x="488" y="58" width="218" height="32" rx="8" fill="#7c3aed"/><text x="500" y="79" class="lbl" fill="#ffffff" font-weight="700">3. Argus DRC + LVS</text>
-<text x="500" y="112" class="tiny">• 44 DRC rules × below/equal/above</text>
+<text x="500" y="112" class="tiny">• 50 DRC rules × below/equal/above</text>
 <text x="500" y="142" class="tiny">• 7 foundry-integrity neg controls</text>
 <text x="500" y="172" class="tiny">• 5 full circuits 0 DRC violations</text>
 <text x="500" y="202" class="tiny">• Physical-bulk LVS PASS 1V1</text>

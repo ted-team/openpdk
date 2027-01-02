@@ -10,3 +10,7 @@ RpolySingle:
   - rpoly
 MomCap:
   - mom
+VerticalPNP:
+  - pnp
+VerticalNPN:
+  - npn
